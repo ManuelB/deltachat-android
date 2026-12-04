@@ -62,6 +62,7 @@ public class DcHelper {
   public static final String CONFIG_STATS_SENDING = "stats_sending";
   public static final String CONFIG_STATS_ID = "stats_id";
   public static final String CONFIG_FORCE_ENCRYPTION = "force_encryption";
+  public static final String CONFIG_SIGN_UNENCRYPTED = "sign_unencrypted";
 
   public static DcContext getContext(@NonNull Context context) {
     return ApplicationContext.getInstance(context).getDcContext();

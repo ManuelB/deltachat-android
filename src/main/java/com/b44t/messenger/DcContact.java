@@ -74,6 +74,12 @@ public class DcContact {
 
   public native boolean isKeyContact();
 
+  /**
+   * Space-separated IDs of the trusted third parties that certified the OpenPGP key of the contact,
+   * e.g. "governikus"; empty if the key is not certified.
+   */
+  public native String getKeyCertifiers();
+
   public native boolean isBot();
 
   // working with raw c-data

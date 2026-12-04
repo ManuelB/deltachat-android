@@ -19,6 +19,12 @@ public class Contact {
   public Boolean isBot;
   /** Is the contact a key contact. */
   public Boolean isKeyContact;
+
+  /**
+   * IDs of the trusted certifiers that certified the OpenPGP key of the contact, e.g. "governikus"
+   * for https://pgp.governikus.de.
+   */
+  public java.util.List<String> keyCertifiers;
   /** the contact's last seen timestamp */
   public Integer lastSeen;
   public String name;

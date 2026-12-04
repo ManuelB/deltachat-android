@@ -31,6 +31,12 @@
             android:title="@string/key_import_title"
             android:summary="@string/key_import_summary" />
 
+        <org.thoughtcrime.securesms.components.SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="pref_sign_unencrypted"
+            android:title="@string/pref_sign_unencrypted"
+            android:summary="@string/pref_sign_unencrypted_explain" />
+
         <Preference
             android:key="pref_certify_key"
             android:title="@string/key_certify_title"

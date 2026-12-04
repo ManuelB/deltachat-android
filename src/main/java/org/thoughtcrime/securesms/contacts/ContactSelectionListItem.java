@@ -11,6 +11,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import com.b44t.messenger.DcContact;
 import com.b44t.messenger.DcContext;
+import java.util.Collections;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.components.AvatarView;
 import org.thoughtcrime.securesms.connect.DcHelper;
@@ -30,6 +31,7 @@ public class ContactSelectionListItem extends LinearLayout {
   private View subtitleContainer;
   private TextView subtitleView;
   private TextView nameView;
+  private ContactBadgesView badgesView;
   private CheckBox checkBox;
 
   private int specialId;
@@ -51,6 +53,7 @@ public class ContactSelectionListItem extends LinearLayout {
     this.subtitleContainer = findViewById(R.id.subtitle_container);
     this.subtitleView = findViewById(R.id.subtitle);
     this.nameView = findViewById(R.id.name);
+    this.badgesView = findViewById(R.id.badges);
     this.checkBox = findViewById(R.id.check_box);
 
     ViewUtil.setTextViewGravityStart(this.nameView, getContext());
@@ -85,6 +88,7 @@ public class ContactSelectionListItem extends LinearLayout {
     this.nameView.setTypeface(null, Typeface.NORMAL);
     String subtitle = DateUtils.getStatusLine(getContext(), contact, true);
     setText(name, subtitle);
+    this.badgesView.setBadges(ContactBadge.of(contact));
 
     if (multiSelect) this.checkBox.setVisibility(View.VISIBLE);
     else this.checkBox.setVisibility(View.GONE);
@@ -107,6 +111,7 @@ public class ContactSelectionListItem extends LinearLayout {
 
     this.nameView.setTypeface(null, Typeface.BOLD);
     setText(title, null);
+    this.badgesView.setBadges(Collections.emptyList());
 
     this.checkBox.setVisibility(View.GONE);
   }
@@ -128,6 +133,7 @@ public class ContactSelectionListItem extends LinearLayout {
 
     this.nameView.setTypeface(null, Typeface.NORMAL);
     setText(inviteData.getDisplayTitle(), inviteData.getDisplaySubtitle());
+    this.badgesView.setBadges(Collections.emptyList());
     this.checkBox.setVisibility(View.GONE);
   }
 

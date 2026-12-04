@@ -1269,4 +1269,8 @@
     <string name="profile_qr_key_included">aus dem QR-Code</string>
     <string name="profile_qr_key_generated">wird neu erzeugt</string>
     <string name="profile_qr_invalid">Dieser Profil-QR-Code kann nicht verwendet werden: %1$s</string>
+    <string name="pref_sign_unencrypted">Unverschlüsselte E-Mails signieren</string>
+    <string name="pref_sign_unencrypted_explain">Nachrichten, die nicht verschlüsselt werden können, mit deinem OpenPGP-Schlüssel signieren, damit Empfänger prüfen können, dass sie von dir stammen und nicht verändert wurden</string>
+    <string name="contact_badge_governikus_certified_key">Schlüssel von Governikus beglaubigt: Der Name wurde mit dem Personalausweis bestätigt</string>
+    <string name="contact_badge_solana_eurc_wallet">Solana-Wallet für EURC</string>
 </resources>

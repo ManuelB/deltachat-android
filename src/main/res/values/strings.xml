@@ -1274,4 +1274,8 @@
     <string name="profile_qr_key_included">from the QR code</string>
     <string name="profile_qr_key_generated">a new one is generated</string>
     <string name="profile_qr_invalid">This profile QR code cannot be used: %1$s</string>
+    <string name="pref_sign_unencrypted">Sign Unencrypted E-Mails</string>
+    <string name="pref_sign_unencrypted_explain">Sign messages that cannot be encrypted with your OpenPGP key, so that recipients can verify that they come from you and were not modified</string>
+    <string name="contact_badge_governikus_certified_key">Key certified by Governikus: the name was confirmed with the German ID card</string>
+    <string name="contact_badge_solana_eurc_wallet">Solana wallet for EURC</string>
 </resources>

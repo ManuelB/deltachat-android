@@ -26,19 +26,38 @@
         android:paddingEnd="16dp"
         android:orientation="vertical">
 
-        <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/name"
+        <!-- The name shrinks if needed so that the badges stay visible. -->
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:checkMark="?android:attr/listChoiceIndicatorMultiple"
-            android:drawablePadding="5dp"
-            android:ellipsize="marquee"
-            android:singleLine="true"
-            android:fontFamily="sans-serif"
-            android:textSize="16sp"
-            tools:text="Frieeeeeeedrich Nieeeeeeeeeetzsche" />
-        <!-- Attention: Using android:maxLines="1", if the name is an emoji followed by a long word and
-            the chat is muted, then the long word is not shown at all (instead of using `…`). That's why we use android:singleLine="true" -->
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:checkMark="?android:attr/listChoiceIndicatorMultiple"
+                android:drawablePadding="5dp"
+                android:ellipsize="marquee"
+                android:singleLine="true"
+                android:fontFamily="sans-serif"
+                android:textSize="16sp"
+                tools:text="Frieeeeeeedrich Nieeeeeeeeeetzsche" />
+            <!-- Attention: Using android:maxLines="1", if the name is an emoji followed by a long word
+                and the chat is muted, then the long word is not shown at all (instead of using `…`). That's why we use
+                android:singleLine="true" -->
+
+            <org.thoughtcrime.securesms.contacts.ContactBadgesView
+                android:id="@+id/badges"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_marginLeft="6dp"
+                android:visibility="gone" />
+
+        </LinearLayout>
 
         <LinearLayout
             android:id="@+id/subtitle_container"

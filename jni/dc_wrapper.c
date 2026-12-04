@@ -1817,6 +1817,14 @@ JNIEXPORT jboolean Java_com_b44t_messenger_DcContact_isKeyContact(JNIEnv *env, j
     return dc_contact_is_key_contact(get_dc_contact(env, obj))==1;
 }
 
+JNIEXPORT jstring Java_com_b44t_messenger_DcContact_getKeyCertifiers(JNIEnv *env, jobject obj)
+{
+    char* temp = dc_contact_get_key_certifiers(get_dc_contact(env, obj));
+        jstring ret = JSTRING_NEW(temp);
+    dc_str_unref(temp);
+    return ret;
+}
+
 JNIEXPORT jboolean Java_com_b44t_messenger_DcContact_isBot(JNIEnv *env, jobject obj)
 {
     return dc_contact_is_bot(get_dc_contact(env, obj)) != 0;

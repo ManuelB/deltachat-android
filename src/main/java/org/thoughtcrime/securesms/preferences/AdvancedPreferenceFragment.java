@@ -3,6 +3,7 @@ package org.thoughtcrime.securesms.preferences;
 import static android.app.Activity.RESULT_OK;
 import static android.text.InputType.TYPE_TEXT_VARIATION_URI;
 import static org.thoughtcrime.securesms.connect.DcHelper.CONFIG_BCC_SELF;
+import static org.thoughtcrime.securesms.connect.DcHelper.CONFIG_SIGN_UNENCRYPTED;
 import static org.thoughtcrime.securesms.connect.DcHelper.CONFIG_STATS_SENDING;
 
 import android.content.Context;
@@ -46,6 +47,7 @@ public class AdvancedPreferenceFragment extends ListSummaryPreferenceFragment
 
   CheckBoxPreference selfReportingCheckbox;
   CheckBoxPreference multiDeviceCheckbox;
+  CheckBoxPreference signUnencryptedCheckbox;
   private ActivityResultLauncher<Intent> screenLockLauncher;
   private KeyImportHelper keyImportHelper;
 
@@ -78,6 +80,15 @@ public class AdvancedPreferenceFragment extends ListSummaryPreferenceFragment
       certifyKey.setOnPreferenceClickListener(
           (preference) -> {
             startActivity(new Intent(requireActivity(), KeyCertifyActivity.class));
+            return true;
+          });
+    }
+
+    signUnencryptedCheckbox = (CheckBoxPreference) this.findPreference("pref_sign_unencrypted");
+    if (signUnencryptedCheckbox != null) {
+      signUnencryptedCheckbox.setOnPreferenceChangeListener(
+          (preference, newValue) -> {
+            dcContext.setConfigInt(CONFIG_SIGN_UNENCRYPTED, (Boolean) newValue ? 1 : 0);
             return true;
           });
     }
@@ -200,6 +211,8 @@ public class AdvancedPreferenceFragment extends ListSummaryPreferenceFragment
 
     selfReportingCheckbox.setChecked(0 != dcContext.getConfigInt(CONFIG_STATS_SENDING));
     multiDeviceCheckbox.setChecked(0 != dcContext.getConfigInt(CONFIG_BCC_SELF));
+    // the setting is kept per profile in the core, where it is enabled by default
+    signUnencryptedCheckbox.setChecked(0 != dcContext.getConfigInt(CONFIG_SIGN_UNENCRYPTED));
   }
 
   protected File copyToCacheDir(Uri uri) throws IOException {
