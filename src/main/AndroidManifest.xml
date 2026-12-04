@@ -420,6 +420,24 @@
             android:theme="@style/TextSecure.LightTheme"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize" />
 
+        <!-- exported to receive the result of the identification from the AusweisApp, which opens the
+            "refresh address" in the app that started it -->
+        <activity
+            android:name=".keys.KeyCertifyActivity"
+            android:theme="@style/TextSecure.LightTheme"
+            android:launchMode="singleTop"
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data
+                    android:scheme="https"
+                    android:host="pgp.governikus.de"
+                    android:pathPrefix="/refresh-address" />
+            </intent-filter>
+        </activity>
+
         <activity
             android:name=".LocalHelpActivity"
             android:theme="@style/TextSecure.LightTheme"
@@ -599,6 +617,11 @@
     </application>
 
     <queries>
+        <!-- AusweisApp, used to certify the OpenPGP key -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="eid" />
+        </intent>
         <intent>
             <action android:name="android.media.action.IMAGE_CAPTURE" />
         </intent>

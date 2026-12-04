@@ -32,6 +32,8 @@ import org.thoughtcrime.securesms.LogViewActivity;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.StatsSending;
 import org.thoughtcrime.securesms.connect.DcEventCenter;
+import org.thoughtcrime.securesms.keys.KeyCertifyActivity;
+import org.thoughtcrime.securesms.keys.KeyImportHelper;
 import org.thoughtcrime.securesms.proxy.ProxySettingsActivity;
 import org.thoughtcrime.securesms.relay.RelayListActivity;
 import org.thoughtcrime.securesms.util.Prefs;
@@ -45,6 +47,7 @@ public class AdvancedPreferenceFragment extends ListSummaryPreferenceFragment
   CheckBoxPreference selfReportingCheckbox;
   CheckBoxPreference multiDeviceCheckbox;
   private ActivityResultLauncher<Intent> screenLockLauncher;
+  private KeyImportHelper keyImportHelper;
 
   @Override
   public void onCreate(Bundle paramBundle) {
@@ -58,6 +61,26 @@ public class AdvancedPreferenceFragment extends ListSummaryPreferenceFragment
                 openRelayListActivity();
               }
             });
+
+    keyImportHelper = new KeyImportHelper(this, this::getActivity);
+
+    Preference importKey = this.findPreference("pref_import_key");
+    if (importKey != null) {
+      importKey.setOnPreferenceClickListener(
+          (preference) -> {
+            keyImportHelper.showImportDialog();
+            return true;
+          });
+    }
+
+    Preference certifyKey = this.findPreference("pref_certify_key");
+    if (certifyKey != null) {
+      certifyKey.setOnPreferenceClickListener(
+          (preference) -> {
+            startActivity(new Intent(requireActivity(), KeyCertifyActivity.class));
+            return true;
+          });
+    }
 
     multiDeviceCheckbox = (CheckBoxPreference) this.findPreference("pref_bcc_self");
     if (multiDeviceCheckbox != null) {

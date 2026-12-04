@@ -1254,4 +1254,18 @@
     <string name="update_downloading">Downloading %1$s …</string>
     <string name="update_now">Update Now</string>
     <string name="update_install_permission_explain">To install the update, please first allow Delta Chat to install apps in the system settings.</string>
+    <!-- OpenPGP key import and certification -->
+    <string name="pref_openpgp_key">OpenPGP Key</string>
+    <string name="key_import_title">Import OpenPGP Key</string>
+    <string name="key_import_summary">Use an existing private key, e.g. from GnuPG, for this profile</string>
+    <string name="key_import_explain">You can use an existing private OpenPGP key, e.g. one created by GnuPG, for this profile.\n\n• The key must be exported ASCII-armored and without passphrase protection.\n• Only a profile that does not have a key yet can import one. The key cannot be replaced afterwards.\n\nScan a QR code containing the armored private key or choose the key file.</string>
+    <string name="key_import_done">Key imported. It is now used for this profile.</string>
+    <string name="key_import_already_has_key">This profile already has a key; it cannot be replaced.\n\nTo use your own key, create a new profile and import the key on the login screen, before logging in.</string>
+    <string name="key_import_not_a_key">No private OpenPGP key found. The key must be ASCII-armored, starting with \"-----BEGIN PGP PRIVATE KEY BLOCK-----\".</string>
+    <string name="key_import_public_key">This is a public key. To use the key for this profile, the private key is needed.</string>
+    <string name="key_import_protected">This key is protected by a passphrase or does not contain all secret key parts, so it cannot be used here.\n\nRemove the passphrase before exporting the key.</string>
+    <string name="key_certify_title">Certify Key with ID Card</string>
+    <string name="key_certify_summary">Let Governikus confirm your name on your key using the online ID function of the German ID card</string>
+    <string name="key_certify_exported">Your public key was saved to the \"Downloads\" folder as:\n\n%1$s\n\nChoose this file in the upload form on the following page.\n\nGovernikus only certifies keys that contain your name as written on your ID card. For the identification, you need the AusweisApp.</string>
+    <string name="key_certify_ausweisapp_missing">For the identification, the AusweisApp is needed. Install it now?</string>
 </resources>

@@ -27,6 +27,15 @@ public class RegistrationQrActivity extends BaseActionBarActivity {
   public static final String ADD_AS_SECOND_DEVICE_EXTRA = "add_as_second_device";
   public static final String QRDATA_EXTRA = "qrdata";
 
+  /**
+   * If set, the scanned or pasted text is returned as-is without passing it to the core's QR code
+   * parser first. Used for scanning data that are not Delta Chat QR codes, e.g. OpenPGP keys.
+   */
+  public static final String RAW_SCAN_EXTRA = "raw_scan";
+
+  /** Optional title to show instead of the default one. */
+  public static final String TITLE_EXTRA = "title";
+
   private CustomCaptureManager capture;
 
   private CompoundBarcodeView barcodeScannerView;
@@ -44,6 +53,10 @@ public class RegistrationQrActivity extends BaseActionBarActivity {
     } else {
       setContentView(R.layout.activity_registration_qr);
       getSupportActionBar().setTitle(R.string.scan_invitation_code);
+    }
+    String title = getIntent().getStringExtra(TITLE_EXTRA);
+    if (title != null) {
+      getSupportActionBar().setTitle(title);
     }
     getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
@@ -112,6 +125,12 @@ public class RegistrationQrActivity extends BaseActionBarActivity {
 
   private void showConfirmDialog(
       String rawQr, @NonNull Runnable okCallback, @Nullable Runnable cancelCallback) {
+    if (getIntent().getBooleanExtra(RAW_SCAN_EXTRA, false)) {
+      // the data are not meant for the core's QR code parser (and may be secret)
+      okCallback.run();
+      return;
+    }
+
     DcLot qrParsed = dcContext.checkQr(rawQr);
     boolean isContactInvite = qrParsed.getState() == DcContext.DC_QR_ASK_VERIFYCONTACT;
     boolean isJoinInvite =

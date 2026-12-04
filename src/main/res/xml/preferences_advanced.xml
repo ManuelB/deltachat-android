@@ -24,6 +24,20 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="@string/pref_openpgp_key">
+
+        <Preference
+            android:key="pref_import_key"
+            android:title="@string/key_import_title"
+            android:summary="@string/key_import_summary" />
+
+        <Preference
+            android:key="pref_certify_key"
+            android:title="@string/key_certify_title"
+            android:summary="@string/key_certify_summary" />
+
+    </PreferenceCategory>
+
     <PreferenceCategory android:title="@string/pref_experimental_features">
 
         <Preference

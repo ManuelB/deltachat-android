@@ -1249,4 +1249,18 @@
     <string name="update_downloading">Lade %1$s herunter …</string>
     <string name="update_now">Jetzt aktualisieren</string>
     <string name="update_install_permission_explain">Um das Update zu installieren, erlaube Delta Chat bitte zunächst in den Systemeinstellungen, Apps zu installieren.</string>
+    <!-- OpenPGP key import and certification -->
+    <string name="pref_openpgp_key">OpenPGP-Schlüssel</string>
+    <string name="key_import_title">OpenPGP-Schlüssel importieren</string>
+    <string name="key_import_summary">Vorhandenen privaten Schlüssel, z. B. aus GnuPG, für dieses Profil verwenden</string>
+    <string name="key_import_explain">Du kannst einen vorhandenen privaten OpenPGP-Schlüssel, z. B. aus GnuPG, für dieses Profil verwenden.\n\n• Der Schlüssel muss ASCII-armored und ohne Passphrase exportiert sein.\n• Nur ein Profil, das noch keinen Schlüssel hat, kann einen importieren. Der Schlüssel kann danach nicht mehr ersetzt werden.\n\nScanne einen QR-Code, der den privaten Schlüssel enthält, oder wähle die Schlüsseldatei aus.</string>
+    <string name="key_import_done">Schlüssel importiert. Er wird jetzt für dieses Profil verwendet.</string>
+    <string name="key_import_already_has_key">Dieses Profil hat bereits einen Schlüssel; er kann nicht ersetzt werden.\n\nUm deinen eigenen Schlüssel zu verwenden, erstelle ein neues Profil und importiere den Schlüssel auf dem Anmeldebildschirm, bevor du dich anmeldest.</string>
+    <string name="key_import_not_a_key">Kein privater OpenPGP-Schlüssel gefunden. Der Schlüssel muss ASCII-armored sein und mit \"-----BEGIN PGP PRIVATE KEY BLOCK-----\" beginnen.</string>
+    <string name="key_import_public_key">Das ist ein öffentlicher Schlüssel. Um den Schlüssel für dieses Profil zu verwenden, wird der private Schlüssel benötigt.</string>
+    <string name="key_import_protected">Dieser Schlüssel ist mit einer Passphrase geschützt oder enthält nicht alle geheimen Schlüsselteile und kann daher hier nicht verwendet werden.\n\nEntferne die Passphrase, bevor du den Schlüssel exportierst.</string>
+    <string name="key_certify_title">Schlüssel mit Personalausweis beglaubigen</string>
+    <string name="key_certify_summary">Deinen Namen im Schlüssel von Governikus mit der Online-Ausweisfunktion bestätigen lassen</string>
+    <string name="key_certify_exported">Dein öffentlicher Schlüssel wurde im Ordner \"Downloads\" gespeichert als:\n\n%1$s\n\nWähle diese Datei im Upload-Formular auf der folgenden Seite aus.\n\nGovernikus beglaubigt nur Schlüssel, die deinen Namen so enthalten, wie er auf dem Ausweis steht. Für die Identifizierung brauchst du die AusweisApp.</string>
+    <string name="key_certify_ausweisapp_missing">Für die Identifizierung wird die AusweisApp benötigt. Jetzt installieren?</string>
 </resources>

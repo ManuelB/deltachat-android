@@ -10,4 +10,9 @@
         android:icon="?menu_accept_icon"
         app:showAsAction="always|withText" />
 
+    <item
+        android:title="@string/key_import_title"
+        android:id="@+id/import_key"
+        app:showAsAction="never" />
+
 </menu>

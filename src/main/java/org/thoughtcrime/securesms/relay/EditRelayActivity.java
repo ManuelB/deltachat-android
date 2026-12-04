@@ -38,6 +38,7 @@ import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.WelcomeActivity;
 import org.thoughtcrime.securesms.connect.DcEventCenter;
 import org.thoughtcrime.securesms.connect.DcHelper;
+import org.thoughtcrime.securesms.keys.KeyImportHelper;
 import org.thoughtcrime.securesms.permissions.LocalNetworkPermission;
 import org.thoughtcrime.securesms.permissions.Permissions;
 import org.thoughtcrime.securesms.util.Util;
@@ -68,12 +69,14 @@ public class EditRelayActivity extends BaseActionBarActivity
 
   Rpc rpc;
   int accId;
+  private KeyImportHelper keyImportHelper;
 
   @Override
   public void onCreate(Bundle bundle) {
     super.onCreate(bundle);
     rpc = DcHelper.getRpc(this);
     accId = DcHelper.getContext(this).getAccountId();
+    keyImportHelper = new KeyImportHelper(this, () -> this);
 
     setContentView(R.layout.activity_edittransport);
 
@@ -226,6 +229,9 @@ public class EditRelayActivity extends BaseActionBarActivity
 
     if (id == R.id.do_register) {
       onLogin();
+      return true;
+    } else if (id == R.id.import_key) {
+      keyImportHelper.showImportDialog();
       return true;
     } else if (id == android.R.id.home) {
       // handle close button click here
