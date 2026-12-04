@@ -1268,4 +1268,10 @@
     <string name="key_certify_summary">Let Governikus confirm your name on your key using the online ID function of the German ID card</string>
     <string name="key_certify_exported">Your public key was saved to the \"Downloads\" folder as:\n\n%1$s\n\nChoose this file in the upload form on the following page.\n\nGovernikus only certifies keys that contain your name as written on your ID card. For the identification, you need the AusweisApp.</string>
     <string name="key_certify_ausweisapp_missing">For the identification, the AusweisApp is needed. Install it now?</string>
+    <!-- QR code that sets up a complete profile: name, address, password, servers and OpenPGP key -->
+    <string name="profile_qr_title">Set Up Profile</string>
+    <string name="profile_qr_confirm">Set up this profile from the QR code?\n\nName: %1$s\nE-mail address: %2$s\nIMAP server: %3$s\nSMTP server: %4$s\nOpenPGP key: %5$s</string>
+    <string name="profile_qr_key_included">from the QR code</string>
+    <string name="profile_qr_key_generated">a new one is generated</string>
+    <string name="profile_qr_invalid">This profile QR code cannot be used: %1$s</string>
 </resources>

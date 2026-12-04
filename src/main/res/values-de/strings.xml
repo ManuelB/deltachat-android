@@ -1263,4 +1263,10 @@
     <string name="key_certify_summary">Deinen Namen im Schlüssel von Governikus mit der Online-Ausweisfunktion bestätigen lassen</string>
     <string name="key_certify_exported">Dein öffentlicher Schlüssel wurde im Ordner \"Downloads\" gespeichert als:\n\n%1$s\n\nWähle diese Datei im Upload-Formular auf der folgenden Seite aus.\n\nGovernikus beglaubigt nur Schlüssel, die deinen Namen so enthalten, wie er auf dem Ausweis steht. Für die Identifizierung brauchst du die AusweisApp.</string>
     <string name="key_certify_ausweisapp_missing">Für die Identifizierung wird die AusweisApp benötigt. Jetzt installieren?</string>
+    <!-- QR code that sets up a complete profile: name, address, password, servers and OpenPGP key -->
+    <string name="profile_qr_title">Profil einrichten</string>
+    <string name="profile_qr_confirm">Dieses Profil aus dem QR-Code einrichten?\n\nName: %1$s\nE-Mail-Adresse: %2$s\nIMAP-Server: %3$s\nSMTP-Server: %4$s\nOpenPGP-Schlüssel: %5$s</string>
+    <string name="profile_qr_key_included">aus dem QR-Code</string>
+    <string name="profile_qr_key_generated">wird neu erzeugt</string>
+    <string name="profile_qr_invalid">Dieser Profil-QR-Code kann nicht verwendet werden: %1$s</string>
 </resources>

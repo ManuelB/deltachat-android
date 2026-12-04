@@ -125,7 +125,8 @@ public class RegistrationQrActivity extends BaseActionBarActivity {
 
   private void showConfirmDialog(
       String rawQr, @NonNull Runnable okCallback, @Nullable Runnable cancelCallback) {
-    if (getIntent().getBooleanExtra(RAW_SCAN_EXTRA, false)) {
+    if (getIntent().getBooleanExtra(RAW_SCAN_EXTRA, false)
+        || ProfileSetupQr.isProfileSetupQr(rawQr)) {
       // the data are not meant for the core's QR code parser (and may be secret)
       okCallback.run();
       return;

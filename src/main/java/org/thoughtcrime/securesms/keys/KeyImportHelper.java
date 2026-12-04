@@ -176,19 +176,10 @@ public class KeyImportHelper {
       return;
     }
 
-    switch (OpenPgpKeyInspector.inspect(armored)) {
-      case NOT_A_KEY:
-        showMessage(activity, activity.getString(R.string.key_import_not_a_key));
-        return;
-      case PUBLIC_KEY:
-        showMessage(activity, activity.getString(R.string.key_import_public_key));
-        return;
-      case PROTECTED_SECRET_KEY:
-        showMessage(activity, activity.getString(R.string.key_import_protected));
-        return;
-      case UNPROTECTED_SECRET_KEY:
-      case UNKNOWN:
-        break;
+    String problem = getKeyProblem(activity, armored);
+    if (problem != null) {
+      showMessage(activity, problem);
+      return;
     }
 
     // check again, the key may have been generated while the user picked the key
@@ -203,25 +194,11 @@ public class KeyImportHelper {
     Util.runOnAnyBackgroundThread(
         () -> {
           String error = null;
-          // the core imports keys from files only; use a private directory and remove it at once
-          File dir = new File(appContext.getCacheDir(), "key-import-" + System.nanoTime());
-          File file = new File(dir, "private-key.asc");
           try {
-            if (!dir.mkdirs()) {
-              throw new IOException("Cannot create " + dir);
-            }
-            try (FileOutputStream out = new FileOutputStream(file)) {
-              out.write(armored.getBytes(StandardCharsets.ISO_8859_1));
-            }
-            rpc.importSelfKeys(accountId, file.getAbsolutePath(), null);
+            importKey(appContext, rpc, accountId, armored);
           } catch (Exception e) {
             Log.w(TAG, "Key import failed", e);
             error = TextUtils.isEmpty(e.getMessage()) ? e.toString() : e.getMessage();
-          } finally {
-            if (file.exists() && !file.delete()) {
-              Log.e(TAG, "Cannot delete temporary key file");
-            }
-            dir.delete();
           }
 
           final String finalError = error;
@@ -241,6 +218,52 @@ public class KeyImportHelper {
       showMessage(activity, activity.getString(R.string.key_import_already_has_key));
     } else {
       showMessage(activity, activity.getString(R.string.error_x, error));
+    }
+  }
+
+  /**
+   * Checks whether the given text is a private key that can be used for a profile.
+   *
+   * @return a message for the user explaining why the key cannot be used, or null if it can
+   */
+  public static @Nullable String getKeyProblem(@NonNull Context context, @Nullable String armored) {
+    switch (OpenPgpKeyInspector.inspect(armored)) {
+      case NOT_A_KEY:
+        return context.getString(R.string.key_import_not_a_key);
+      case PUBLIC_KEY:
+        return context.getString(R.string.key_import_public_key);
+      case PROTECTED_SECRET_KEY:
+        return context.getString(R.string.key_import_protected);
+      case UNPROTECTED_SECRET_KEY:
+      case UNKNOWN:
+      default:
+        return null;
+    }
+  }
+
+  /**
+   * Imports the given ASCII-armored private key as the key of the profile. Blocking, to be called
+   * from a background thread; throws if the import fails, e.g. because the profile has a key.
+   */
+  public static void importKey(
+      @NonNull Context context, @NonNull Rpc rpc, int accountId, @NonNull String armored)
+      throws Exception {
+    // the core imports keys from files only; use a private directory and remove it at once
+    File dir = new File(context.getCacheDir(), "key-import-" + System.nanoTime());
+    File file = new File(dir, "private-key.asc");
+    try {
+      if (!dir.mkdirs()) {
+        throw new IOException("Cannot create " + dir);
+      }
+      try (FileOutputStream out = new FileOutputStream(file)) {
+        out.write(armored.getBytes(StandardCharsets.ISO_8859_1));
+      }
+      rpc.importSelfKeys(accountId, file.getAbsolutePath(), null);
+    } finally {
+      if (file.exists() && !file.delete()) {
+        Log.e(TAG, "Cannot delete temporary key file");
+      }
+      dir.delete();
     }
   }
 

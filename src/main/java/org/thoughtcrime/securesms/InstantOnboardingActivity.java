@@ -25,6 +25,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.loader.app.LoaderManager;
 import chat.delta.rpc.Rpc;
 import chat.delta.rpc.RpcException;
+import chat.delta.rpc.types.EnteredLoginParam;
 import com.b44t.messenger.DcContext;
 import com.b44t.messenger.DcEvent;
 import com.b44t.messenger.DcLot;
@@ -43,11 +44,13 @@ import org.thoughtcrime.securesms.components.AvatarSelector;
 import org.thoughtcrime.securesms.connect.DcEventCenter;
 import org.thoughtcrime.securesms.connect.DcHelper;
 import org.thoughtcrime.securesms.contacts.avatars.ResourceContactPhoto;
+import org.thoughtcrime.securesms.keys.KeyImportHelper;
 import org.thoughtcrime.securesms.mms.AttachmentManager;
 import org.thoughtcrime.securesms.mms.GlideApp;
 import org.thoughtcrime.securesms.permissions.Permissions;
 import org.thoughtcrime.securesms.profiles.AvatarHelper;
 import org.thoughtcrime.securesms.proxy.ProxySettingsActivity;
+import org.thoughtcrime.securesms.qr.ProfileSetupQr;
 import org.thoughtcrime.securesms.qr.RegistrationQrActivity;
 import org.thoughtcrime.securesms.relay.EditRelayActivity;
 import org.thoughtcrime.securesms.relay.RelayListActivity;
@@ -231,6 +234,12 @@ public class InstantOnboardingActivity extends BaseActionBarActivity
   }
 
   private void setProviderFromQr(String rawQr) {
+    if (ProfileSetupQr.isProfileSetupQr(rawQr)) {
+      // contains password and private key and is handled here, the core does not know the format
+      confirmProfileSetup(rawQr);
+      return;
+    }
+
     DcLot qrParsed = dcContext.checkQr(rawQr);
     switch (qrParsed.getState()) {
       case DcContext.DC_QR_LOGIN:
@@ -520,7 +529,109 @@ public class InstantOnboardingActivity extends BaseActionBarActivity
         });
   }
 
-  private void startQrAccountCreation() {
+  private void confirmProfileSetup(String rawQr) {
+    final ProfileSetupQr qr;
+    try {
+      qr = ProfileSetupQr.parse(rawQr);
+    } catch (ProfileSetupQr.InvalidQrException e) {
+      showMessage(getString(R.string.profile_qr_invalid, e.getMessage()));
+      return;
+    }
+
+    // a key that cannot be used is rejected before anything is set up:
+    // once imported, the key of a profile cannot be replaced
+    if (qr.armoredKey != null) {
+      String keyProblem = KeyImportHelper.getKeyProblem(this, qr.armoredKey);
+      if (keyProblem != null) {
+        showMessage(keyProblem);
+        return;
+      }
+    }
+
+    String automatic = getString(R.string.automatic);
+    String message =
+        getString(
+            R.string.profile_qr_confirm,
+            qr.getDisplayName(),
+            qr.addr,
+            formatServer(qr.imapServer, qr.imapPort, automatic),
+            formatServer(qr.smtpServer, qr.smtpPort, automatic),
+            getString(
+                qr.armoredKey != null
+                    ? R.string.profile_qr_key_included
+                    : R.string.profile_qr_key_generated));
+    new AlertDialog.Builder(this)
+        .setTitle(R.string.profile_qr_title)
+        .setMessage(message)
+        .setPositiveButton(R.string.ok, (dialog, which) -> startProfileSetup(qr))
+        .setNegativeButton(R.string.cancel, null)
+        .show();
+  }
+
+  private static String formatServer(
+      @Nullable String server, @Nullable Integer port, String automatic) {
+    if (server == null) {
+      return automatic;
+    }
+    return port == null ? server : server + ":" + port;
+  }
+
+  private void showMessage(String message) {
+    new AlertDialog.Builder(this).setMessage(message).setPositiveButton(R.string.ok, null).show();
+  }
+
+  /** Sets up name, key and server of the new profile as given by a scanned profile QR code. */
+  private void startProfileSetup(ProfileSetupQr qr) {
+    final String displayName = qr.getDisplayName();
+    if (!displayName.isEmpty()) {
+      // also shown in the form as it is saved from there in onPause()
+      name.setText(displayName);
+    }
+
+    showConfigureProgressDialog();
+
+    final Context appContext = getApplicationContext();
+    final Rpc rpc = DcHelper.getRpc(this);
+    final int accountId = dcContext.getAccountId();
+    new Thread(
+            () -> {
+              try {
+                if (!displayName.isEmpty()) {
+                  DcHelper.set(appContext, DcHelper.CONFIG_DISPLAY_NAME, displayName);
+                }
+
+                // The key has to be imported before logging in as otherwise a key may be generated.
+                // If a previous attempt already imported the key and then failed to log in
+                // (e.g. no network), the import is skipped: a second import is refused by the core.
+                if (qr.armoredKey != null && !KeyImportHelper.hasKey(appContext)) {
+                  KeyImportHelper.importKey(appContext, rpc, accountId, qr.armoredKey);
+                }
+
+                EnteredLoginParam param = new EnteredLoginParam();
+                param.addr = qr.addr;
+                param.password = qr.password;
+                param.imapServer = qr.imapServer;
+                param.imapPort = qr.imapPort;
+                param.imapSecurity = qr.imapSecurity;
+                param.smtpServer = qr.smtpServer;
+                param.smtpPort = qr.smtpPort;
+                param.smtpSecurity = qr.smtpSecurity;
+                rpc.addOrUpdateTransport(accountId, param);
+
+                DcHelper.getEventCenter(this).endCaptureNextError();
+                Util.runOnMain(this::progressSuccess);
+              } catch (Exception e) {
+                Log.w(TAG, "Profile setup failed: " + e.getClass().getSimpleName());
+                DcHelper.getEventCenter(this).endCaptureNextError();
+                if (!cancelled) {
+                  Util.runOnMain(() -> progressError(e.getMessage()));
+                }
+              }
+            })
+        .start();
+  }
+
+  private void showConfigureProgressDialog() {
     if (progressDialog != null) {
       progressDialog.dismiss();
       progressDialog = null;
@@ -542,6 +653,10 @@ public class InstantOnboardingActivity extends BaseActionBarActivity
     progressDialog.show();
 
     DcHelper.getEventCenter(this).captureNextError();
+  }
+
+  private void startQrAccountCreation() {
+    showConfigureProgressDialog();
 
     String qrCode = TextUtils.isEmpty(providerQrData) ? inviteQr : providerQrData;
     new Thread(
