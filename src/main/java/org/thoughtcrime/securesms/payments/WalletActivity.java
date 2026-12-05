@@ -96,21 +96,25 @@ public class WalletActivity extends PassphraseRequiredActionBarActivity {
     SolanaKeypair wallet = WalletStore.getKeypair(dcContext);
 
     certifyButton.setVisibility(certified ? View.GONE : View.VISIBLE);
-    createSection.setVisibility(certified && wallet == null ? View.VISIBLE : View.GONE);
+    // A wallet does not need a certified key; without one, contacts are warned before paying.
+    createSection.setVisibility(wallet == null ? View.VISIBLE : View.GONE);
     walletSection.setVisibility(wallet != null ? View.VISIBLE : View.GONE);
     claimView.setVisibility(View.GONE);
     claimButton.setVisibility(View.GONE);
 
+    String status =
+        getString(
+            wallet == null
+                ? R.string.payments_wallet_intro
+                : WalletStore.isFromOpenPgpKey(dcContext)
+                    ? R.string.payments_wallet_from_key
+                    : R.string.payments_wallet_own_key);
     if (!certified) {
-      statusView.setText(R.string.payments_self_not_certified);
-    } else if (wallet == null) {
-      statusView.setText(R.string.payments_wallet_intro);
-    } else {
-      statusView.setText(
-          WalletStore.isFromOpenPgpKey(dcContext)
-              ? R.string.payments_wallet_from_key
-              : R.string.payments_wallet_own_key);
+      status += "\n\n" + getString(R.string.payments_self_not_certified);
     }
+    statusView.setText(status);
+    // contacts waiting for the wallet or knowing another one are told automatically
+    PaymentIdentityExchange.onSelfStateMaybeChanged(this, dcContext.getAccountId());
     networkView.setText(
         getString(
             R.string.payments_network_x,
@@ -130,8 +134,7 @@ public class WalletActivity extends PassphraseRequiredActionBarActivity {
     final int generation = ++refreshGeneration;
     balanceView.setText(R.string.one_moment);
     SolanaRpc rpc = WalletStore.getRpc(dcContext);
-    boolean checkKeyWallet =
-        !WalletStore.isFromOpenPgpKey(dcContext) && PaymentAccess.isSelfCertified(dcContext);
+    boolean checkKeyWallet = !WalletStore.isFromOpenPgpKey(dcContext);
     Rpc dcRpc = DcHelper.getRpc(this);
     int accountId = dcContext.getAccountId();
 
@@ -193,9 +196,6 @@ public class WalletActivity extends PassphraseRequiredActionBarActivity {
   // Creating
 
   private void createNewWallet() {
-    if (!PaymentAccess.isSelfCertified(dcContext)) {
-      return;
-    }
     WalletStore.setKeypair(dcContext, SolanaKeypair.generate(), false);
     render();
     PaymentFlows.showMessage(this, getString(R.string.payments_wallet_created));
@@ -211,9 +211,6 @@ public class WalletActivity extends PassphraseRequiredActionBarActivity {
   }
 
   private void createWalletFromKey() {
-    if (!PaymentAccess.isSelfCertified(dcContext)) {
-      return;
-    }
     Rpc dcRpc = DcHelper.getRpc(this);
     int accountId = dcContext.getAccountId();
     Util.runOnAnyBackgroundThread(
@@ -248,9 +245,6 @@ public class WalletActivity extends PassphraseRequiredActionBarActivity {
   // Importing
 
   private void askImport() {
-    if (!PaymentAccess.isSelfCertified(dcContext)) {
-      return;
-    }
     EditText input = new EditText(this);
     input.setInputType(
         InputType.TYPE_CLASS_TEXT
@@ -355,10 +349,8 @@ public class WalletActivity extends PassphraseRequiredActionBarActivity {
         .setPositiveButton(
             R.string.payments_import_now,
             (d, w) -> {
-              if (PaymentAccess.isSelfCertified(dcContext)) {
-                WalletStore.setKeypair(dcContext, keypair, false);
-                render();
-              }
+              WalletStore.setKeypair(dcContext, keypair, false);
+              render();
             })
         .setNegativeButton(R.string.cancel, null)
         .show();
@@ -487,7 +479,7 @@ public class WalletActivity extends PassphraseRequiredActionBarActivity {
    */
   private void claimFromOpenPgpKey() {
     SolanaKeypair wallet = WalletStore.getKeypair(dcContext);
-    if (wallet == null || !PaymentAccess.isSelfCertified(dcContext)) {
+    if (wallet == null) {
       return;
     }
     claimButton.setEnabled(false);

@@ -39,6 +39,7 @@ public class DcContext {
   public static final int DC_EVENT_OUTGOING_CALL_ACCEPTED = 2570;
   public static final int DC_EVENT_CALL_ENDED = 2580;
   public static final int DC_EVENT_TRANSPORTS_MODIFIED = 2600;
+  public static final int DC_EVENT_INCOMING_PAYMENT_INFO = 2700;
 
   public static final int DC_IMEX_EXPORT_SELF_KEYS = 1;
   public static final int DC_IMEX_IMPORT_SELF_KEYS = 2;

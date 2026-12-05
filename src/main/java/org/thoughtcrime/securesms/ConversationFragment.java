@@ -67,6 +67,7 @@ import org.thoughtcrime.securesms.connect.DcEventCenter;
 import org.thoughtcrime.securesms.connect.DcHelper;
 import org.thoughtcrime.securesms.database.Address;
 import org.thoughtcrime.securesms.mms.GlideApp;
+import org.thoughtcrime.securesms.payments.PaymentFlows;
 import org.thoughtcrime.securesms.reactions.AddReactionView;
 import org.thoughtcrime.securesms.reactions.ReactionsDetailsFragment;
 import org.thoughtcrime.securesms.recipients.Recipient;
@@ -1030,6 +1031,8 @@ public class ConversationFragment extends MessageSelectorFragment {
         if (messageRecord.getParent() != null) {
           scrollMaybeSmoothToMsgId(messageRecord.getParent().getId());
         }
+      } else if (messageRecord.getInfoType() == DcMsg.DC_INFO_PAYMENT_NOTICE) {
+        PaymentFlows.showStatus(getActivity(), (int) chatId);
       } else if (messageRecord.getInfoType() == DcMsg.DC_INFO_LOCATIONSTREAMING_ENABLED) {
         WebxdcActivity.openMaps(getContext(), (int) chatId);
       } else if (messageRecord.getInfoType() == DcMsg.DC_INFO_CHAT_DESCRIPTION_CHANGED) {

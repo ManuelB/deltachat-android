@@ -1238,6 +1238,36 @@ public class Rpc {
     return transport.callForResult(new TypeReference<java.util.List<Integer>>(){}, "import_vcard_contents", mapper.valueToTree(accountId), mapper.valueToTree(vcard));
   }
 
+  /**
+   * Sends `text` as a hidden message exchanging payment data to the 1:1 chat.
+   * <p>
+   * The message is sent end-to-end encrypted and signed only;
+   * the receiver gets an `IncomingPaymentInfo` event instead of a visible message.
+   */
+  public Integer sendPaymentInfo(Integer accountId, Integer chatId, String text) throws RpcException {
+    return transport.callForResult(new TypeReference<Integer>(){}, "send_payment_info", mapper.valueToTree(accountId), mapper.valueToTree(chatId), mapper.valueToTree(text));
+  }
+
+  /**
+   * Adds a local notice about the exchange of payment data to the chat.
+   * <p>
+   * The notice is an info message of the type `PaymentNotice` and is not sent to anyone.
+   */
+  public Integer addPaymentNotice(Integer accountId, Integer chatId, String text) throws RpcException {
+    return transport.callForResult(new TypeReference<Integer>(){}, "add_payment_notice", mapper.valueToTree(accountId), mapper.valueToTree(chatId), mapper.valueToTree(text));
+  }
+
+  /**
+   * Returns the upper-case hex fingerprint of the OpenPGP key of the contact,
+   * `None` if the contact has no key.
+   * <p>
+   * For `DC_CONTACT_ID_SELF`, the fingerprint of the own key is returned
+   * if there is one; no key is generated.
+   */
+  public String getContactKeyFingerprint(Integer accountId, Integer contactId) throws RpcException {
+    return transport.callForResult(new TypeReference<String>(){}, "get_contact_key_fingerprint", mapper.valueToTree(accountId), mapper.valueToTree(contactId));
+  }
+
   /** Returns a vCard containing contacts with the given ids. */
   public String makeVcard(Integer accountId, java.util.List<Integer> contacts) throws RpcException {
     return transport.callForResult(new TypeReference<String>(){}, "make_vcard", mapper.valueToTree(accountId), mapper.valueToTree(contacts));

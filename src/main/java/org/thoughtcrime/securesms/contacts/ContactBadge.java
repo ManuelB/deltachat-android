@@ -27,8 +27,9 @@ public enum ContactBadge {
   /**
    * The contact has a Solana wallet that EURC can be sent to.
    *
-   * <p>Shown if a wallet is linked with the contact, which happens when a verified payment request
-   * of the contact is received, see {@link org.thoughtcrime.securesms.payments.PaymentRequests}.
+   * <p>Shown if a wallet is linked with the contact that the contact proved to own, see {@link
+   * org.thoughtcrime.securesms.payments.PaymentIdentityExchange}. Wallets that were only mentioned
+   * in a payment request do not count.
    */
   SOLANA_EURC_WALLET(
       R.drawable.ic_badge_solana_eurc_wallet, R.string.contact_badge_solana_eurc_wallet);
@@ -57,7 +58,8 @@ public enum ContactBadge {
       badges.add(GOVERNIKUS_CERTIFIED_KEY);
     }
 
-    if (WalletStore.getContactWallet(dcContext, contact.getId()) != null) {
+    if (WalletStore.getContactWallet(dcContext, contact.getId()) != null
+        && WalletStore.isContactWalletConfirmed(dcContext, contact.getId())) {
       badges.add(SOLANA_EURC_WALLET);
     }
 

@@ -7,8 +7,8 @@ import com.b44t.messenger.DcContext;
 import java.util.Arrays;
 
 /**
- * Decides who may use payments: they are only available between people whose OpenPGP key is
- * certified by Governikus, i.e. whose name was confirmed with their ID card.
+ * Tells whose OpenPGP key is certified by Governikus, i.e. whose name was confirmed with their ID
+ * card. Payments are possible without, but the user is warned, see {@link PartnerStatus}.
  */
 public final class PaymentAccess {
   private static final String CERTIFIER_GOVERNIKUS = "governikus";
@@ -25,19 +25,8 @@ public final class PaymentAccess {
         && Arrays.asList(certifiers.split(" ")).contains(CERTIFIER_GOVERNIKUS);
   }
 
-  /** Whether the own key is certified by Governikus, the precondition for all payment functions. */
+  /** Whether the own key is certified by Governikus. */
   public static boolean isSelfCertified(@NonNull DcContext dcContext) {
     return isCertified(dcContext.getContact(DcContact.DC_CONTACT_ID_SELF));
-  }
-
-  /**
-   * Whether money can be exchanged with the contact: the contact must be identified by a key
-   * (messages are end-to-end encrypted and signed) that is certified by Governikus.
-   */
-  public static boolean isPaymentPartner(@Nullable DcContact contact) {
-    return contact != null
-        && contact.getId() > DcContact.DC_CONTACT_ID_LAST_SPECIAL
-        && contact.isKeyContact()
-        && isCertified(contact);
   }
 }

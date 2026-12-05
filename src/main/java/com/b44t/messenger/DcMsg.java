@@ -36,6 +36,7 @@ public class DcMsg {
   public static final int DC_INFO_CHAT_DESCRIPTION_CHANGED = 70;
   public static final int DC_INFO_MESSAGE_PINNED = 71;
   public static final int DC_INFO_MESSAGE_UNPINNED = 72;
+  public static final int DC_INFO_PAYMENT_NOTICE = 90;
 
   public static final int DC_STATE_UNDEFINED = 0;
   public static final int DC_STATE_IN_FRESH = 10;

@@ -1274,14 +1274,12 @@
     <string name="contact_badge_governikus_certified_key">Schlüssel von Governikus beglaubigt: Der Name wurde mit dem Personalausweis bestätigt</string>
     <string name="contact_badge_solana_eurc_wallet">Solana-Wallet für EURC</string>
     <string name="payments_title">Zahlungen (EURC)</string>
-    <string name="payments_summary">Euro als EURC über Solana senden und anfragen; setzt einen von Governikus beglaubigten Schlüssel voraus</string>
+    <string name="payments_summary">Euro als EURC über Solana senden und anfragen; am sichersten mit von Governikus beglaubigten Schlüsseln</string>
     <string name="payments_send_money">Geld senden</string>
     <string name="payments_request_money">Geld anfragen</string>
     <string name="payments_open_wallet">Wallet öffnen</string>
-    <string name="payments_self_not_certified">Zahlungen stehen nur zur Verfügung, wenn dein OpenPGP-Schlüssel von Governikus beglaubigt ist. So wissen alle, mit wem sie Geld austauschen.\n\nDie Beglaubigung kommt mit deinem Schlüssel in dieses Profil: Importiere den beglaubigten Schlüssel beim Einrichten des Profils.</string>
+    <string name="payments_self_not_certified">Dein OpenPGP-Schlüssel ist nicht von Governikus beglaubigt. Kontakte sehen dich deshalb als „nicht identifiziert“ und werden vor Zahlungen gewarnt.\n\nLass deinen Schlüssel mit dem Personalausweis beglaubigen: Die Bestätigung von Governikus kommt per E-Mail und wird automatisch in dieses Profil übernommen.</string>
     <string name="payments_no_wallet">Du hast noch keine Wallet. Lege zuerst eine an.</string>
-    <string name="payments_partner_not_certified">Zahlungen sind nur mit Kontakten möglich, deren Schlüssel von Governikus beglaubigt ist und mit denen du Ende-zu-Ende-verschlüsselt schreibst.\n\nFür %1$s trifft das nicht zu.</string>
-    <string name="payments_partner_no_wallet">%1$s hat noch keine Wallet mitgeteilt und der OpenPGP-Schlüssel eignet sich nicht als Wallet (kein Ed25519-Schlüssel). Bitte um eine Zahlungsanforderung.</string>
     <string name="payments_chat_not_encrypted">Geld kann nur in Ende-zu-Ende-verschlüsselten Chats angefragt werden.</string>
     <string name="payments_send_to">Geld an %1$s senden</string>
     <string name="payments_request_from">Geld von %1$s anfragen</string>
@@ -1289,7 +1287,7 @@
     <string name="payments_purpose_hint">Wofür? (optional)</string>
     <string name="payments_amount_invalid">Gib einen Betrag wie 12,50 ein</string>
     <string name="payments_confirm_send">%1$s an %2$s senden?\n\nWallet: %3$s\nNetzwerk: %4$s\n\nZahlungen können nicht rückgängig gemacht werden.</string>
-    <string name="payments_confirm_openpgp_wallet">Dieser Kontakt hat noch keine Wallet mitgeteilt. Das Geld geht an die Wallet, die zu seinem beglaubigten OpenPGP-Schlüssel gehört; dort kann er es mit seinem Schlüssel abholen.</string>
+    <string name="payments_confirm_openpgp_wallet">Dieser Kontakt hat noch keine Wallet mitgeteilt. Das Geld geht an die Wallet, die zu seinem OpenPGP-Schlüssel gehört; dort kann er es mit seinem Schlüssel abholen.</string>
     <string name="payments_send_now">Senden</string>
     <string name="payments_sending">Zahlung wird gesendet …</string>
     <string name="payments_done">Zahlung gesendet.</string>
@@ -1302,7 +1300,7 @@
     <string name="payments_msg_request">💶 Zahlungsanforderung: %1$s</string>
     <string name="payments_request_invalid">Das ist keine gültige Zahlungsanforderung für EURC.</string>
     <string name="payments_request_own">Das ist deine eigene Zahlungsanforderung.</string>
-    <string name="payments_request_not_signed">Dieser Zahlungsanforderung kann nicht vertraut werden: Die Nachricht ist nicht Ende-zu-Ende-verschlüsselt und vom Absender signiert.</string>
+    <string name="payments_request_not_signed">Diese Zahlungsanforderung kann nicht bezahlt werden: Die Nachricht ist nicht Ende-zu-Ende-verschlüsselt und vom Absender signiert. Jeder könnte sie gefälscht und eine eigene Wallet eingetragen haben.</string>
     <string name="payments_wallet_intro">Lege eine Wallet an, um Euro als EURC über Solana zu senden und zu empfangen.</string>
     <string name="payments_create_new">Neue Wallet anlegen (empfohlen)</string>
     <string name="payments_create_from_key">Wallet meines OpenPGP-Schlüssels verwenden</string>
@@ -1341,4 +1339,31 @@
     <string name="payments_import_confirm">Die Wallet mit dieser Adresse importieren?\n\n%1$s</string>
     <string name="payments_import_now">Importieren</string>
     <string name="profile_qr_wallet">Solana-Wallet: %1$s\n%2$s</string>
+    <string name="payments_exchange_msg">🔐 Automatische Nachricht: Austausch von Zahlungsdaten (Schlüssel und Wallet). Du siehst sie, weil deine App die Zahlungsfunktion nicht unterstützt.</string>
+    <string name="payments_exchange_requested">Die fehlenden Angaben wurden automatisch bei %1$s angefragt. Sobald die Antwort da ist, erscheint ein Hinweis im Chat.</string>
+    <string name="payments_proceed_anyway">Trotzdem fortfahren</string>
+    <string name="payments_send_anyway">Trotzdem senden</string>
+    <string name="payments_request_anyway">Trotzdem anfragen</string>
+    <string name="payments_request_self_not_certified">Dein Schlüssel ist nicht von Governikus beglaubigt. %1$s sieht dich deshalb als „nicht identifiziert“ und wird vor der Zahlung gewarnt.</string>
+    <string name="payments_request_partner_not_certified">%1$s ist nicht identifiziert: Der Schlüssel ist nicht von Governikus beglaubigt. Du weißt also nicht sicher, von wem du Geld anfragst.</string>
+    <string name="payments_status_title">Zahlungsstatus</string>
+    <string name="payments_status_self_certified">✅ Dein Schlüssel ist von Governikus beglaubigt.</string>
+    <string name="payments_status_self_not_certified">⚠️ Dein Schlüssel ist nicht von Governikus beglaubigt. Kontakte werden vor Zahlungen gewarnt.</string>
+    <string name="payments_status_self_wallet">✅ Du hast eine Wallet.</string>
+    <string name="payments_status_self_no_wallet">⚠️ Du hast noch keine Wallet.</string>
+    <string name="payments_status_no_key_no_wallet">%1$s ist nicht identifiziert und hat keine Wallet mitgeteilt. Ihr schreibt nicht Ende-zu-Ende-verschlüsselt, daher können die Angaben nicht automatisch und geprüft angefragt werden. Stellt zuerst die Verschlüsselung her, z. B. über den QR-Code.</string>
+    <string name="payments_status_no_key_unconfirmed_wallet">Eine Wallet wurde genannt, aber %1$s ist nicht identifiziert und die Nachricht ist nicht signiert: Der Eigentümer der Wallet ist unsicher, jeder könnte die Angabe gefälscht haben. Zahlungen sind so nicht möglich.</string>
+    <string name="payments_status_key_no_wallet">%1$s ist nicht identifiziert (Schlüssel nicht von Governikus beglaubigt) und hat keine Wallet mitgeteilt. Der Schlüssel eignet sich auch nicht als Wallet.</string>
+    <string name="payments_status_key_key_wallet">Die Wallet gehört sicher zum Schlüssel von %1$s (Wallet-Schlüssel = OpenPGP-Schlüssel). Die Person ist aber nicht identifiziert: Der Schlüssel ist nicht von Governikus beglaubigt.</string>
+    <string name="payments_status_key_confirmed_wallet">Die Wallet ist vom Schlüssel von %1$s bestätigt. Die Person ist aber nicht identifiziert: Der Schlüssel ist nicht von Governikus beglaubigt.</string>
+    <string name="payments_status_key_unconfirmed_wallet">Weder ist %1$s identifiziert (Schlüssel nicht von Governikus beglaubigt), noch ist bestätigt, dass die Wallet dieser Person gehört.</string>
+    <string name="payments_status_certified_no_wallet">%1$s ist identifiziert (Schlüssel von Governikus beglaubigt), hat aber keine Wallet mitgeteilt. Der Schlüssel eignet sich auch nicht als Wallet.</string>
+    <string name="payments_status_certified_key_wallet">%1$s ist identifiziert (Schlüssel von Governikus beglaubigt) und die Wallet gehört sicher zu diesem Schlüssel.</string>
+    <string name="payments_status_certified_confirmed_wallet">%1$s ist identifiziert (Schlüssel von Governikus beglaubigt) und hat bestätigt, dass die Wallet ihr bzw. ihm gehört.</string>
+    <string name="payments_status_certified_unconfirmed_wallet">Solana-Wallet vorhanden, aber nicht korrekt identifiziert: %1$s ist zwar identifiziert (Schlüssel von Governikus beglaubigt), hat aber nicht bestätigt, dass diese Wallet ihr bzw. ihm gehört.</string>
+    <string name="payments_notice_need_cert">%1$s möchte Geld mit dir austauschen. Dein Schlüssel ist noch nicht beglaubigt. Tippe hier, um ihn mit dem Personalausweis beglaubigen zu lassen.</string>
+    <string name="payments_notice_need_wallet">%1$s möchte Geld mit dir austauschen. Du hast noch keine Wallet. Tippe hier, um eine anzulegen.</string>
+    <string name="payments_notice_need_both">%1$s möchte Geld mit dir austauschen. Dein Schlüssel ist noch nicht beglaubigt und du hast noch keine Wallet. Tippe hier, um beides einzurichten.</string>
+    <string name="payments_notice_received">Zahlungsdaten von %1$s erhalten. %2$s</string>
+    <string name="payments_self_certified_device_msg">✅ Dein OpenPGP-Schlüssel wurde von Governikus beglaubigt. Die Beglaubigung wurde automatisch in dein Profil übernommen; deine Kontakte sehen dich jetzt als identifiziert.</string>
 </resources>

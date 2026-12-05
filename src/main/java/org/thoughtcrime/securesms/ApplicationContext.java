@@ -42,6 +42,7 @@ import org.thoughtcrime.securesms.jobmanager.JobManager;
 import org.thoughtcrime.securesms.notifications.FcmReceiveService;
 import org.thoughtcrime.securesms.notifications.InChatSounds;
 import org.thoughtcrime.securesms.notifications.NotificationCenter;
+import org.thoughtcrime.securesms.payments.PaymentIdentityExchange;
 import org.thoughtcrime.securesms.payments.PaymentRequests;
 import org.thoughtcrime.securesms.util.AndroidSignalProtocolLogger;
 import org.thoughtcrime.securesms.util.DynamicTheme;
@@ -175,9 +176,20 @@ public class ApplicationContext extends Application {
                           }
                           if (isInitialized) {
                             if (event.getId() == DcContext.DC_EVENT_INCOMING_MSG) {
-                              // link wallets announced by verified payment requests
+                              // link wallets mentioned in signed payment requests
                               PaymentRequests.onIncomingMessage(
                                   this, event.getAccountId(), event.getData2Int());
+                            } else if (event.getId() == DcContext.DC_EVENT_INCOMING_PAYMENT_INFO) {
+                              // payment data of a contact or a request for the own ones
+                              PaymentIdentityExchange.onIncomingPaymentInfo(
+                                  this,
+                                  event.getAccountId(),
+                                  event.getData1Int(),
+                                  event.getData2Int());
+                            } else if (event.getId() == DcContext.DC_EVENT_CONTACTS_CHANGED) {
+                              // the certification of the own key may have arrived
+                              PaymentIdentityExchange.onSelfStateMaybeChanged(
+                                  this, event.getAccountId());
                             }
                             eventCenter.handleEvent(event);
                           } else {
@@ -254,6 +266,11 @@ public class ApplicationContext extends Application {
               DcHelper.setStockTranslations(this);
 
               dcAccounts.startIo();
+
+              // remember whether the keys are certified, to notice when a certification arrives
+              for (int accountId : dcAccounts.getAll()) {
+                PaymentIdentityExchange.onSelfStateMaybeChanged(this, accountId);
+              }
             } catch (Exception e) {
               Log.e(TAG, "Fatal error during DcAccounts initialization", e);
               // Mark as initialized even on error to avoid deadlock

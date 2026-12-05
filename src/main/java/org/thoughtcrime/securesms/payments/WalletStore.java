@@ -21,6 +21,9 @@ public final class WalletStore {
   private static final String KEY_NETWORK = "ui.solana.network";
   private static final String KEY_RPC_URL = "ui.solana.rpc_url";
   private static final String KEY_CONTACT_WALLET = "ui.solana.contact_wallet.";
+  private static final String KEY_CONTACT_WALLET_PROOF = "ui.solana.contact_wallet_proof.";
+  private static final String PROOF_CONFIRMED = "confirmed";
+  private static final String PROOF_CLAIMED = "claimed";
 
   /** The Solana networks. Money on Devnet is play money for testing. */
   public enum Network {
@@ -121,7 +124,8 @@ public final class WalletStore {
 
   /**
    * Returns the wallet linked with the contact or null. Wallets are linked by {@link
-   * PaymentRequests} after verifying who announced them.
+   * PaymentIdentityExchange} when the contact proved to own them, and by {@link PaymentRequests}
+   * when they were only mentioned in a signed message; see {@link #isContactWalletConfirmed}.
    */
   public static @Nullable SolanaPublicKey getContactWallet(
       @NonNull DcContext dcContext, int contactId) {
@@ -136,8 +140,26 @@ public final class WalletStore {
     }
   }
 
+  /**
+   * Whether the contact proved to own the wallet linked with them, see {@link WalletBinding}.
+   * Wallets linked by earlier versions count as not confirmed.
+   */
+  public static boolean isContactWalletConfirmed(@NonNull DcContext dcContext, int contactId) {
+    return PROOF_CONFIRMED.equals(dcContext.getConfig(KEY_CONTACT_WALLET_PROOF + contactId));
+  }
+
   static void setContactWallet(
-      @NonNull DcContext dcContext, int contactId, @NonNull SolanaPublicKey wallet) {
+      @NonNull DcContext dcContext,
+      int contactId,
+      @NonNull SolanaPublicKey wallet,
+      boolean confirmed) {
     dcContext.setConfig(KEY_CONTACT_WALLET + contactId, wallet.toBase58());
+    dcContext.setConfig(
+        KEY_CONTACT_WALLET_PROOF + contactId, confirmed ? PROOF_CONFIRMED : PROOF_CLAIMED);
+  }
+
+  static void removeContactWallet(@NonNull DcContext dcContext, int contactId) {
+    dcContext.setConfig(KEY_CONTACT_WALLET + contactId, null);
+    dcContext.setConfig(KEY_CONTACT_WALLET_PROOF + contactId, null);
   }
 }

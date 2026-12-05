@@ -2,11 +2,16 @@ package org.thoughtcrime.securesms.payments.solana;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
+import net.i2p.crypto.eddsa.EdDSAEngine;
+import net.i2p.crypto.eddsa.EdDSAPublicKey;
 import net.i2p.crypto.eddsa.math.GroupElement;
 import net.i2p.crypto.eddsa.spec.EdDSANamedCurveTable;
+import net.i2p.crypto.eddsa.spec.EdDSAParameterSpec;
+import net.i2p.crypto.eddsa.spec.EdDSAPublicKeySpec;
 
 /** A Solana address: an Ed25519 public key or an address derived by a program. */
 public final class SolanaPublicKey {
@@ -44,6 +49,23 @@ public final class SolanaPublicKey {
 
   public String toBase58() {
     return Base58.encode(bytes);
+  }
+
+  /**
+   * Whether the signature is an Ed25519 signature of the message made with the key of this address.
+   */
+  public boolean verify(byte[] message, byte[] signature) {
+    if (message == null || signature == null || signature.length != 64 || !isOnCurve()) {
+      return false;
+    }
+    try {
+      EdDSAParameterSpec spec = EdDSANamedCurveTable.getByName("Ed25519");
+      EdDSAEngine engine = new EdDSAEngine(MessageDigest.getInstance(spec.getHashAlgorithm()));
+      engine.initVerify(new EdDSAPublicKey(new EdDSAPublicKeySpec(bytes, spec)));
+      return engine.verifyOneShot(message, signature);
+    } catch (GeneralSecurityException | IllegalArgumentException e) {
+      return false;
+    }
   }
 
   /** Whether the bytes are a point on the Ed25519 curve, i.e. may be a public key. */

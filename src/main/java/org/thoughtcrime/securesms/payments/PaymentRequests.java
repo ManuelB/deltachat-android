@@ -8,15 +8,14 @@ import com.b44t.messenger.DcContact;
 import com.b44t.messenger.DcContext;
 import com.b44t.messenger.DcMsg;
 import org.thoughtcrime.securesms.connect.DcHelper;
-import org.thoughtcrime.securesms.payments.solana.SolanaPublicKey;
 
 /**
  * Handles received payment requests: messages containing a {@link PaymentRequestLink}.
  *
- * <p>A request tells the wallet of the sender. Before the wallet is linked with the contact and can
- * be paid to, the request is verified: the message must be end-to-end encrypted and signed with the
- * key of the contact, and this key must be certified by Governikus. Otherwise, anyone could make
- * money go to their own wallet by sending a request with a faked sender.
+ * <p>A request tells a wallet of the sender. It can only be paid if the message is end-to-end
+ * encrypted and signed with the key of the contact; otherwise, anyone could make money go to their
+ * own wallet by sending a request with a faked sender. Whether the sender is identified and proved
+ * to own the wallet is judged separately, see {@link PartnerStatus}.
  */
 public final class PaymentRequests {
   private static final String TAG = PaymentRequests.class.getSimpleName();
@@ -26,14 +25,10 @@ public final class PaymentRequests {
 
   /** Result of verifying a request. */
   public enum Verdict {
-    /** The request is authentic; the wallet is linked with the contact. */
-    VERIFIED,
-    /** The own key is not certified by Governikus: payments are not available. */
-    SELF_NOT_CERTIFIED,
+    /** The request was written by the owner of the key of the contact. */
+    SIGNED,
     /** The message is not end-to-end encrypted and signed. */
     NOT_SIGNED,
-    /** The key of the sender is not certified by Governikus. */
-    SENDER_NOT_CERTIFIED,
     /** The request was sent by oneself. */
     OWN_REQUEST,
     /** The message does not contain a valid request for EURC. */
@@ -57,8 +52,9 @@ public final class PaymentRequests {
   private PaymentRequests() {}
 
   /**
-   * Verifies the request in the given message and, if it is authentic, links the wallet with the
-   * sender.
+   * Verifies the request in the given message. If it is signed and no wallet is known for the
+   * sender yet, the wallet is linked with the sender as "not confirmed"; a link never replaces a
+   * wallet the sender proved to own.
    */
   public static @NonNull Received verifyAndLink(@NonNull DcContext dcContext, @NonNull DcMsg msg) {
     PaymentRequestLink link = PaymentRequestLink.findIn(msg.getText());
@@ -69,27 +65,22 @@ public final class PaymentRequests {
       return new Received(Verdict.OWN_REQUEST, link, null);
     }
     DcContact sender = dcContext.getContact(msg.getFromId());
-    if (!PaymentAccess.isSelfCertified(dcContext)) {
-      return new Received(Verdict.SELF_NOT_CERTIFIED, link, sender);
-    }
     // The padlock tells that the core decrypted the message and verified its signature
     // with the key of the sender; key-contacts are identified by that key.
-    if (msg.showPadlock() == 0 || !sender.isKeyContact()) {
+    if (msg.showPadlock() == 0
+        || !sender.isKeyContact()
+        || sender.getId() <= DcContact.DC_CONTACT_ID_LAST_SPECIAL) {
       return new Received(Verdict.NOT_SIGNED, link, sender);
     }
-    if (!PaymentAccess.isPaymentPartner(sender)) {
-      return new Received(Verdict.SENDER_NOT_CERTIFIED, link, sender);
-    }
 
-    SolanaPublicKey known = WalletStore.getContactWallet(dcContext, sender.getId());
-    if (!link.recipient.equals(known)) {
-      WalletStore.setContactWallet(dcContext, sender.getId(), link.recipient);
-      Log.i(TAG, "Linked wallet with contact " + sender.getId());
+    if (WalletStore.getContactWallet(dcContext, sender.getId()) == null) {
+      WalletStore.setContactWallet(dcContext, sender.getId(), link.recipient, false);
+      Log.i(TAG, "Linked unconfirmed wallet with contact " + sender.getId());
     }
-    return new Received(Verdict.VERIFIED, link, sender);
+    return new Received(Verdict.SIGNED, link, sender);
   }
 
-  /** Called for every incoming message: links wallets announced by authentic requests. */
+  /** Called for every incoming message: links wallets mentioned in signed requests. */
   public static void onIncomingMessage(@NonNull Context context, int accountId, int msgId) {
     try {
       DcContext dcContext = DcHelper.getAccounts(context).getAccount(accountId);

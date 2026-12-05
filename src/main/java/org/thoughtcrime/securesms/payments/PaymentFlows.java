@@ -2,6 +2,7 @@ package org.thoughtcrime.securesms.payments;
 
 import android.app.Activity;
 import android.app.ProgressDialog;
+import android.content.Context;
 import android.content.Intent;
 import android.text.InputType;
 import android.text.TextUtils;
@@ -28,7 +29,10 @@ import org.thoughtcrime.securesms.payments.solana.SolanaRpc;
 import org.thoughtcrime.securesms.util.Util;
 import org.thoughtcrime.securesms.util.ViewUtil;
 
-/** The dialogs for sending money, requesting money and paying requests in a chat. */
+/**
+ * The dialogs for sending money, requesting money and paying requests in a chat. Before money
+ * moves, the user is told what is known about the contact, see {@link PartnerStatus}.
+ */
 public final class PaymentFlows {
   private static final String TAG = PaymentFlows.class.getSimpleName();
 
@@ -48,21 +52,17 @@ public final class PaymentFlows {
     return !chat.isMultiUser() && !chat.isSelfTalk() && !chat.isDeviceTalk() && chat.canSend();
   }
 
+  private interface StatusCallback {
+    /**
+     * @param requested whether the payment data of the contact were requested automatically
+     */
+    void onStatus(@NonNull PartnerStatus status, boolean requested);
+  }
+
   // Preconditions
 
-  /** Checks that the own key is certified and that there is a wallet; explains what is missing. */
-  private static boolean checkReady(@NonNull Activity activity, @NonNull DcContext dcContext) {
-    if (!PaymentAccess.isSelfCertified(dcContext)) {
-      new AlertDialog.Builder(activity)
-          .setTitle(R.string.payments_title)
-          .setMessage(R.string.payments_self_not_certified)
-          .setPositiveButton(
-              R.string.key_certify_title,
-              (d, w) -> activity.startActivity(new Intent(activity, KeyCertifyActivity.class)))
-          .setNegativeButton(R.string.cancel, null)
-          .show();
-      return false;
-    }
+  /** Checks that there is a wallet; offers to create one otherwise. */
+  private static boolean checkWallet(@NonNull Activity activity, @NonNull DcContext dcContext) {
     if (!WalletStore.hasWallet(dcContext)) {
       new AlertDialog.Builder(activity)
           .setTitle(R.string.payments_title)
@@ -77,93 +77,177 @@ public final class PaymentFlows {
     return true;
   }
 
-  /** Returns the contact of the 1:1 chat if money can be exchanged with them, else explains. */
-  private static @Nullable DcContact getPartner(
-      @NonNull Activity activity, @NonNull DcContext dcContext, int chatId) {
+  /** Returns the contact of the 1:1 chat. */
+  private static @Nullable DcContact getPartner(@NonNull DcContext dcContext, int chatId) {
     int[] contactIds = dcContext.getChatContacts(chatId);
-    DcContact contact = contactIds.length == 1 ? dcContext.getContact(contactIds[0]) : null;
-    if (!PaymentAccess.isPaymentPartner(contact)) {
-      showMessage(
-          activity,
-          activity.getString(
-              R.string.payments_partner_not_certified,
-              contact == null ? "" : contact.getDisplayName()));
-      return null;
+    return contactIds.length == 1 ? dcContext.getContact(contactIds[0]) : null;
+  }
+
+  /**
+   * Finds out what is known about the contact and requests what is missing, see {@link
+   * PaymentIdentityExchange}.
+   *
+   * @param target the wallet from a payment link, null for the wallet of the contact
+   */
+  private static void withStatus(
+      @NonNull Activity activity,
+      int chatId,
+      @NonNull DcContact partner,
+      @Nullable SolanaPublicKey target,
+      @NonNull StatusCallback callback) {
+    DcContext dcContext = DcHelper.getContext(activity);
+    Rpc rpc = DcHelper.getRpc(activity);
+    Util.runOnAnyBackgroundThread(
+        () -> {
+          PartnerStatus status = PaymentIdentityExchange.getStatus(dcContext, rpc, partner, target);
+          boolean requested = false;
+          try {
+            requested =
+                PaymentIdentityExchange.requestIfNeeded(
+                    activity.getApplicationContext(), dcContext, rpc, chatId, partner, status);
+          } catch (Exception e) {
+            Log.w(TAG, "Cannot request payment data", e);
+          }
+          final boolean finalRequested = requested;
+          Util.runOnMain(
+              () -> {
+                if (!activity.isFinishing() && !activity.isDestroyed()) {
+                  callback.onStatus(status, finalRequested);
+                }
+              });
+        });
+  }
+
+  /**
+   * Explains to the user what is known about the contact, for every row of the table in
+   * docs/payment-identity-exchange.md.
+   */
+  static @NonNull String describe(
+      @NonNull Context context, @NonNull PartnerStatus status, @NonNull String name) {
+    int text;
+    switch (status.row()) {
+      case 1:
+        text = R.string.payments_status_no_key_no_wallet;
+        break;
+      case 2:
+        text = R.string.payments_status_no_key_unconfirmed_wallet;
+        break;
+      case 3:
+        text = R.string.payments_status_key_no_wallet;
+        break;
+      case 4:
+        text = R.string.payments_status_key_key_wallet;
+        break;
+      case 5:
+        text = R.string.payments_status_key_confirmed_wallet;
+        break;
+      case 6:
+        text = R.string.payments_status_key_unconfirmed_wallet;
+        break;
+      case 7:
+        text = R.string.payments_status_certified_no_wallet;
+        break;
+      case 8:
+        text = R.string.payments_status_certified_key_wallet;
+        break;
+      case 9:
+        text = R.string.payments_status_certified_confirmed_wallet;
+        break;
+      default:
+        text = R.string.payments_status_certified_unconfirmed_wallet;
+        break;
     }
-    return contact;
+    String description = context.getString(text, name);
+    if (status.walletState == PartnerStatus.WalletState.OPENPGP_KEY && !status.announced) {
+      description += "\n\n" + context.getString(R.string.payments_confirm_openpgp_wallet);
+    }
+    return description;
+  }
+
+  private static @NonNull String withRequestNote(
+      @NonNull Activity activity,
+      @NonNull String text,
+      boolean requested,
+      @NonNull DcContact partner) {
+    return requested
+        ? text
+            + "\n\n"
+            + activity.getString(R.string.payments_exchange_requested, partner.getDisplayName())
+        : text;
+  }
+
+  /**
+   * Shows what is known about the contact if that is not all fine, and continues if the payment is
+   * possible and the user wants to.
+   */
+  private static void warnAndContinue(
+      @NonNull Activity activity,
+      @NonNull DcContact partner,
+      @NonNull PartnerStatus status,
+      boolean requested,
+      @NonNull Runnable onContinue) {
+    PartnerStatus.Level level = status.level();
+    if (level == PartnerStatus.Level.OK || level == PartnerStatus.Level.HINT) {
+      onContinue.run();
+      return;
+    }
+    String message =
+        withRequestNote(
+            activity, describe(activity, status, partner.getDisplayName()), requested, partner);
+    AlertDialog.Builder builder =
+        new AlertDialog.Builder(activity).setTitle(R.string.payments_title).setMessage(message);
+    if (level == PartnerStatus.Level.WARNING) {
+      builder
+          .setPositiveButton(R.string.payments_proceed_anyway, (d, w) -> onContinue.run())
+          .setNegativeButton(R.string.cancel, null);
+    } else {
+      builder.setPositiveButton(R.string.ok, null);
+    }
+    builder.show();
   }
 
   // Send money
 
   public static void sendMoney(@NonNull Activity activity, int chatId) {
     DcContext dcContext = DcHelper.getContext(activity);
-    if (!checkReady(activity, dcContext)) {
+    DcContact partner = getPartner(dcContext, chatId);
+    if (partner == null || !checkWallet(activity, dcContext)) {
       return;
     }
-    DcContact partner = getPartner(activity, dcContext, chatId);
-    if (partner == null) {
-      return;
-    }
-    askAmount(
+    withStatus(
         activity,
-        activity.getString(R.string.payments_send_to, partner.getDisplayName()),
-        0,
-        "",
-        (units, purpose) -> resolveAndConfirm(activity, chatId, partner, units, purpose));
-  }
-
-  /** Finds out where the money for the contact has to go and asks for confirmation. */
-  private static void resolveAndConfirm(
-      @NonNull Activity activity,
-      int chatId,
-      @NonNull DcContact partner,
-      long units,
-      @NonNull String purpose) {
-    DcContext dcContext = DcHelper.getContext(activity);
-    Rpc rpc = DcHelper.getRpc(activity);
-    int accountId = dcContext.getAccountId();
-    SolanaPublicKey linked = WalletStore.getContactWallet(dcContext, partner.getId());
-    if (linked != null) {
-      confirmAndSend(activity, chatId, partner, linked, false, units, purpose);
-      return;
-    }
-
-    // The contact did not tell a wallet yet: use the one belonging to their OpenPGP key.
-    Util.runOnAnyBackgroundThread(
-        () -> {
-          SolanaPublicKey address = null;
-          try {
-            address = OpenPgpWalletKeys.contactAddress(rpc, accountId, partner.getId());
-          } catch (Exception e) {
-            Log.w(TAG, "No wallet for the key of the contact", e);
-          }
-          final SolanaPublicKey finalAddress = address;
-          Util.runOnMain(
-              () -> {
-                if (activity.isFinishing()) {
-                  return;
-                }
-                if (finalAddress == null) {
-                  showMessage(
-                      activity,
-                      activity.getString(
-                          R.string.payments_partner_no_wallet, partner.getDisplayName()));
-                } else {
-                  confirmAndSend(activity, chatId, partner, finalAddress, true, units, purpose);
-                }
-              });
-        });
+        chatId,
+        partner,
+        null,
+        (status, requested) ->
+            warnAndContinue(
+                activity,
+                partner,
+                status,
+                requested,
+                () ->
+                    askAmount(
+                        activity,
+                        activity.getString(R.string.payments_send_to, partner.getDisplayName()),
+                        0,
+                        "",
+                        (units, purpose) ->
+                            confirmAndSend(activity, chatId, partner, status, units, purpose))));
   }
 
   private static void confirmAndSend(
       @NonNull Activity activity,
       int chatId,
       @NonNull DcContact partner,
-      @NonNull SolanaPublicKey recipient,
-      boolean walletOfOpenPgpKey,
+      @NonNull PartnerStatus status,
       long units,
       @NonNull String purpose) {
+    SolanaPublicKey recipient = status.target;
+    if (recipient == null || status.level() == PartnerStatus.Level.BLOCKED) {
+      return;
+    }
     DcContext dcContext = DcHelper.getContext(activity);
+    boolean warning = status.level() == PartnerStatus.Level.WARNING;
     StringBuilder message = new StringBuilder();
     message.append(
         activity.getString(
@@ -175,14 +259,18 @@ public final class PaymentFlows {
     if (!purpose.isEmpty()) {
       message.append("\n\n").append(purpose);
     }
-    if (walletOfOpenPgpKey) {
-      message.append("\n\n").append(activity.getString(R.string.payments_confirm_openpgp_wallet));
-    }
+    message
+        .append("\n\n")
+        .append(warning ? "⚠️ " : "")
+        .append(describe(activity, status, partner.getDisplayName()));
+    // the contact has to claim money sent to the wallet of their OpenPGP key
+    boolean walletOfOpenPgpKey =
+        status.walletState == PartnerStatus.WalletState.OPENPGP_KEY && !status.announced;
     new AlertDialog.Builder(activity)
         .setTitle(R.string.payments_send_money)
         .setMessage(message)
         .setPositiveButton(
-            R.string.payments_send_now,
+            warning ? R.string.payments_send_anyway : R.string.payments_send_now,
             (d, w) -> send(activity, chatId, recipient, walletOfOpenPgpKey, units, purpose))
         .setNegativeButton(R.string.cancel, null)
         .show();
@@ -302,17 +390,71 @@ public final class PaymentFlows {
 
   public static void requestMoney(@NonNull Activity activity, int chatId) {
     DcContext dcContext = DcHelper.getContext(activity);
-    if (!checkReady(activity, dcContext)) {
+    DcContact partner = getPartner(dcContext, chatId);
+    if (partner == null || !checkWallet(activity, dcContext)) {
       return;
     }
-    DcContact partner = getPartner(activity, dcContext, chatId);
-    SolanaKeypair wallet = WalletStore.getKeypair(dcContext);
-    if (partner == null || wallet == null) {
-      return;
-    }
-    if (!dcContext.getChat(chatId).isEncrypted()) {
+    if (!dcContext.getChat(chatId).isEncrypted() || !partner.isKeyContact()) {
       // the request could not be verified by the receiver
       showMessage(activity, activity.getString(R.string.payments_chat_not_encrypted));
+      return;
+    }
+    if (!PaymentAccess.isSelfCertified(dcContext)) {
+      // the receiver will be warned
+      new AlertDialog.Builder(activity)
+          .setTitle(R.string.payments_title)
+          .setMessage(
+              activity.getString(
+                  R.string.payments_request_self_not_certified, partner.getDisplayName()))
+          .setPositiveButton(
+              R.string.key_certify_title,
+              (d, w) -> activity.startActivity(new Intent(activity, KeyCertifyActivity.class)))
+          .setNeutralButton(
+              R.string.payments_request_anyway,
+              (d, w) -> requestMoneyFrom(activity, chatId, partner))
+          .setNegativeButton(R.string.cancel, null)
+          .show();
+      return;
+    }
+    requestMoneyFrom(activity, chatId, partner);
+  }
+
+  private static void requestMoneyFrom(
+      @NonNull Activity activity, int chatId, @NonNull DcContact partner) {
+    // Sends the own payment data first, so that the receiver can verify the wallet of the request.
+    withStatus(
+        activity,
+        chatId,
+        partner,
+        null,
+        (status, requested) -> {
+          Runnable ask = () -> askAndSendRequest(activity, chatId, partner);
+          if (status.keyState == PartnerStatus.KeyState.CERTIFIED) {
+            ask.run();
+            return;
+          }
+          // who pays is not identified; their wallet does not matter for a request
+          new AlertDialog.Builder(activity)
+              .setTitle(R.string.payments_title)
+              .setMessage(
+                  withRequestNote(
+                      activity,
+                      activity.getString(
+                          R.string.payments_request_partner_not_certified,
+                          partner.getDisplayName()),
+                      requested,
+                      partner))
+              .setPositiveButton(R.string.payments_request_anyway, (d, w) -> ask.run())
+              .setNegativeButton(R.string.cancel, null)
+              .show();
+        });
+  }
+
+  private static void askAndSendRequest(
+      @NonNull Activity activity, int chatId, @NonNull DcContact partner) {
+    DcContext dcContext = DcHelper.getContext(activity);
+    SolanaKeypair wallet = WalletStore.getKeypair(dcContext);
+    if (wallet == null) {
       return;
     }
     askAmount(
@@ -355,7 +497,8 @@ public final class PaymentFlows {
     }
 
     PaymentRequests.Received received = PaymentRequests.verifyAndLink(dcContext, msg);
-    String sender = received.sender == null ? "" : received.sender.getDisplayName();
+    DcContact sender = received.sender;
+    PaymentRequestLink link = received.link;
     switch (received.verdict) {
       case NO_REQUEST:
         showMessage(activity, activity.getString(R.string.payments_request_invalid));
@@ -363,18 +506,24 @@ public final class PaymentFlows {
       case OWN_REQUEST:
         showMessage(activity, activity.getString(R.string.payments_request_own));
         break;
-      case SELF_NOT_CERTIFIED:
-        checkReady(activity, dcContext);
-        break;
       case NOT_SIGNED:
+        // row 2 of the table: anyone could have written the request
         showMessage(activity, activity.getString(R.string.payments_request_not_signed));
         break;
-      case SENDER_NOT_CERTIFIED:
-        showMessage(activity, activity.getString(R.string.payments_partner_not_certified, sender));
-        break;
-      case VERIFIED:
-        if (checkReady(activity, dcContext) && received.link != null && received.sender != null) {
-          payRequest(activity, chatId, received.sender, received.link);
+      case SIGNED:
+        if (sender != null && link != null && checkWallet(activity, dcContext)) {
+          withStatus(
+              activity,
+              chatId,
+              sender,
+              link.recipient,
+              (status, requested) ->
+                  warnAndContinue(
+                      activity,
+                      sender,
+                      status,
+                      requested,
+                      () -> payRequest(activity, chatId, sender, status, link)));
         }
         break;
     }
@@ -385,9 +534,10 @@ public final class PaymentFlows {
       @NonNull Activity activity,
       int chatId,
       @NonNull DcContact sender,
+      @NonNull PartnerStatus status,
       @NonNull PaymentRequestLink link) {
     if (link.amount > 0) {
-      confirmAndSend(activity, chatId, sender, link.recipient, false, link.amount, link.message);
+      confirmAndSend(activity, chatId, sender, status, link.amount, link.message);
     } else {
       // the link only tells the wallet
       askAmount(
@@ -395,9 +545,67 @@ public final class PaymentFlows {
           activity.getString(R.string.payments_send_to, sender.getDisplayName()),
           0,
           link.message,
-          (units, purpose) ->
-              confirmAndSend(activity, chatId, sender, link.recipient, false, units, purpose));
+          (units, purpose) -> confirmAndSend(activity, chatId, sender, status, units, purpose));
     }
+  }
+
+  // Status
+
+  /**
+   * Shows what is known about the own profile and the contact of the chat and offers what can be
+   * done about it: certify the key, open the wallet. Opened by tapping a payment notice in a chat.
+   */
+  public static void showStatus(@NonNull Activity activity, int chatId) {
+    DcContext dcContext = DcHelper.getContext(activity);
+    DcContact partner = getPartner(dcContext, chatId);
+    if (partner == null) {
+      return;
+    }
+    Rpc rpc = DcHelper.getRpc(activity);
+    Util.runOnAnyBackgroundThread(
+        () -> {
+          PartnerStatus status = PaymentIdentityExchange.getStatus(dcContext, rpc, partner, null);
+          Util.runOnMain(
+              () -> {
+                if (activity.isFinishing() || activity.isDestroyed()) {
+                  return;
+                }
+                boolean certified = PaymentAccess.isSelfCertified(dcContext);
+                boolean hasWallet = WalletStore.hasWallet(dcContext);
+                String name = partner.getDisplayName();
+                String message =
+                    activity.getString(
+                            certified
+                                ? R.string.payments_status_self_certified
+                                : R.string.payments_status_self_not_certified)
+                        + "\n\n"
+                        + activity.getString(
+                            hasWallet
+                                ? R.string.payments_status_self_wallet
+                                : R.string.payments_status_self_no_wallet)
+                        + "\n\n"
+                        + name
+                        + ":\n"
+                        + describe(activity, status, name);
+                AlertDialog.Builder builder =
+                    new AlertDialog.Builder(activity)
+                        .setTitle(R.string.payments_status_title)
+                        .setMessage(message)
+                        .setNegativeButton(R.string.close, null);
+                if (!certified) {
+                  builder.setPositiveButton(
+                      R.string.key_certify_title,
+                      (d, w) ->
+                          activity.startActivity(new Intent(activity, KeyCertifyActivity.class)));
+                }
+                if (!hasWallet || certified) {
+                  builder.setNeutralButton(
+                      R.string.payments_open_wallet,
+                      (d, w) -> activity.startActivity(new Intent(activity, WalletActivity.class)));
+                }
+                builder.show();
+              });
+        });
   }
 
   // Helpers

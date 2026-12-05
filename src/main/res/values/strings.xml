@@ -1279,14 +1279,12 @@
     <string name="contact_badge_governikus_certified_key">Key certified by Governikus: the name was confirmed with the German ID card</string>
     <string name="contact_badge_solana_eurc_wallet">Solana wallet for EURC</string>
     <string name="payments_title">Payments (EURC)</string>
-    <string name="payments_summary">Send and request euros as EURC on Solana; needs a key certified by Governikus</string>
+    <string name="payments_summary">Send and request euros as EURC on Solana; safest with keys certified by Governikus</string>
     <string name="payments_send_money">Send Money</string>
     <string name="payments_request_money">Request Money</string>
     <string name="payments_open_wallet">Open Wallet</string>
-    <string name="payments_self_not_certified">Payments are only available if your OpenPGP key is certified by Governikus, so that everyone knows who they exchange money with.\n\nThe certification reaches this profile with your key: import the certified key when setting up the profile.</string>
+    <string name="payments_self_not_certified">Your OpenPGP key is not certified by Governikus. Contacts therefore see you as \"not identified\" and are warned before payments.\n\nGet your key certified using your ID card: the confirmation of Governikus arrives by e-mail and is added to this profile automatically.</string>
     <string name="payments_no_wallet">You do not have a wallet yet. Create one first.</string>
-    <string name="payments_partner_not_certified">Payments are only possible with contacts whose key is certified by Governikus and with whom you chat end-to-end encrypted.\n\nThis is not the case for %1$s.</string>
-    <string name="payments_partner_no_wallet">%1$s did not tell a wallet yet and their OpenPGP key cannot be used as one (it is not an Ed25519 key). Ask them to send you a payment request.</string>
     <string name="payments_chat_not_encrypted">Money can only be requested in end-to-end encrypted chats.</string>
     <string name="payments_send_to">Send money to %1$s</string>
     <string name="payments_request_from">Request money from %1$s</string>
@@ -1294,7 +1292,7 @@
     <string name="payments_purpose_hint">What for? (optional)</string>
     <string name="payments_amount_invalid">Enter an amount like 12.50</string>
     <string name="payments_confirm_send">Send %1$s to %2$s?\n\nWallet: %3$s\nNetwork: %4$s\n\nPayments cannot be reversed.</string>
-    <string name="payments_confirm_openpgp_wallet">This contact did not tell a wallet yet. The money goes to the wallet belonging to their certified OpenPGP key; they can claim it there with their key.</string>
+    <string name="payments_confirm_openpgp_wallet">This contact did not tell a wallet yet. The money goes to the wallet that belongs to their OpenPGP key; they can claim it there with their key.</string>
     <string name="payments_send_now">Send</string>
     <string name="payments_sending">Sending payment…</string>
     <string name="payments_done">Payment sent.</string>
@@ -1307,7 +1305,7 @@
     <string name="payments_msg_request">💶 Payment request: %1$s</string>
     <string name="payments_request_invalid">This is not a valid payment request for EURC.</string>
     <string name="payments_request_own">This is your own payment request.</string>
-    <string name="payments_request_not_signed">This payment request cannot be trusted: the message is not end-to-end encrypted and signed by the sender.</string>
+    <string name="payments_request_not_signed">This payment request cannot be paid: the message is not end-to-end encrypted and signed by the sender. Anyone could have faked it and put in a wallet of their own.</string>
     <string name="payments_wallet_intro">Create a wallet to send and receive euros as EURC on Solana.</string>
     <string name="payments_create_new">Create New Wallet (Recommended)</string>
     <string name="payments_create_from_key">Use Wallet of My OpenPGP Key</string>
@@ -1346,4 +1344,31 @@
     <string name="payments_import_confirm">Import the wallet with this address?\n\n%1$s</string>
     <string name="payments_import_now">Import</string>
     <string name="profile_qr_wallet">Solana wallet: %1$s\n%2$s</string>
+    <string name="payments_exchange_msg">🔐 Automatic message: exchange of payment data (key and wallet). You see it because your app does not support payments.</string>
+    <string name="payments_exchange_requested">The missing data were requested from %1$s automatically. As soon as the answer arrives, a notice appears in the chat.</string>
+    <string name="payments_proceed_anyway">Continue anyway</string>
+    <string name="payments_send_anyway">Send anyway</string>
+    <string name="payments_request_anyway">Request anyway</string>
+    <string name="payments_request_self_not_certified">Your key is not certified by Governikus. %1$s therefore sees you as \"not identified\" and is warned before paying.</string>
+    <string name="payments_request_partner_not_certified">%1$s is not identified: the key is not certified by Governikus. You do not know for sure whom you request money from.</string>
+    <string name="payments_status_title">Payment status</string>
+    <string name="payments_status_self_certified">✅ Your key is certified by Governikus.</string>
+    <string name="payments_status_self_not_certified">⚠️ Your key is not certified by Governikus. Contacts are warned before payments.</string>
+    <string name="payments_status_self_wallet">✅ You have a wallet.</string>
+    <string name="payments_status_self_no_wallet">⚠️ You do not have a wallet yet.</string>
+    <string name="payments_status_no_key_no_wallet">%1$s is not identified and did not tell a wallet. Your chat is not end-to-end encrypted, so the data cannot be requested automatically and verified. Set up encryption first, e.g. using the QR code.</string>
+    <string name="payments_status_no_key_unconfirmed_wallet">A wallet was mentioned, but %1$s is not identified and the message is not signed: the owner of the wallet is not sure, anyone could have faked it. Payments are not possible this way.</string>
+    <string name="payments_status_key_no_wallet">%1$s is not identified (key not certified by Governikus) and did not tell a wallet. The key cannot be used as a wallet either.</string>
+    <string name="payments_status_key_key_wallet">The wallet surely belongs to the key of %1$s (wallet key = OpenPGP key). However, the person is not identified: the key is not certified by Governikus.</string>
+    <string name="payments_status_key_confirmed_wallet">The wallet is confirmed by the key of %1$s. However, the person is not identified: the key is not certified by Governikus.</string>
+    <string name="payments_status_key_unconfirmed_wallet">%1$s is not identified (key not certified by Governikus), and it is not confirmed that the wallet belongs to this person either.</string>
+    <string name="payments_status_certified_no_wallet">%1$s is identified (key certified by Governikus), but did not tell a wallet. The key cannot be used as a wallet either.</string>
+    <string name="payments_status_certified_key_wallet">%1$s is identified (key certified by Governikus) and the wallet surely belongs to this key.</string>
+    <string name="payments_status_certified_confirmed_wallet">%1$s is identified (key certified by Governikus) and confirmed to own the wallet.</string>
+    <string name="payments_status_certified_unconfirmed_wallet">Solana wallet present, but not correctly identified: %1$s is identified (key certified by Governikus), but did not confirm to own this wallet.</string>
+    <string name="payments_notice_need_cert">%1$s wants to exchange money with you. Your key is not certified yet. Tap here to get it certified using your ID card.</string>
+    <string name="payments_notice_need_wallet">%1$s wants to exchange money with you. You do not have a wallet yet. Tap here to create one.</string>
+    <string name="payments_notice_need_both">%1$s wants to exchange money with you. Your key is not certified yet and you do not have a wallet. Tap here to set up both.</string>
+    <string name="payments_notice_received">Payment data received from %1$s. %2$s</string>
+    <string name="payments_self_certified_device_msg">✅ Your OpenPGP key was certified by Governikus. The certification was added to your profile automatically; your contacts now see you as identified.</string>
 </resources>
