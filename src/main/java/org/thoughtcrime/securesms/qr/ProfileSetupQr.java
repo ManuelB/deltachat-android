@@ -97,7 +97,7 @@ public final class ProfileSetupQr {
     armoredKey = key.isEmpty() ? null : armorPrivateKey(key);
 
     walletSecret = emptyToNull(optional(params, "w", "").trim());
-    String network = optional(params, "wn", "devnet").trim().toLowerCase(Locale.ROOT);
+    String network = optional(params, "wn", "mainnet").trim().toLowerCase(Locale.ROOT);
     if (!network.equals("devnet") && !network.equals("mainnet")) {
       throw new InvalidQrException("unknown wallet network");
     }

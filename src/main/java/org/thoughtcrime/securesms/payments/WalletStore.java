@@ -25,7 +25,7 @@ public final class WalletStore {
   private static final String PROOF_CONFIRMED = "confirmed";
   private static final String PROOF_CLAIMED = "claimed";
 
-  /** The Solana networks. Money on Devnet is play money for testing. */
+  /** The Solana networks. Mainnet is the default; money on Devnet is play money for testing. */
   public enum Network {
     DEVNET("devnet", "https://api.devnet.solana.com"),
     MAINNET("mainnet", "https://api.mainnet-beta.solana.com");
@@ -84,11 +84,14 @@ public final class WalletStore {
     return "1".equals(dcContext.getConfig(KEY_FROM_OPENPGP));
   }
 
-  /** The network to use; Devnet (play money) unless Mainnet was chosen explicitly. */
+  /** The network to use; Mainnet (real money) unless Devnet was chosen explicitly. */
   public static @NonNull Network getNetwork(@NonNull DcContext dcContext) {
-    return Network.MAINNET.id.equals(dcContext.getConfig(KEY_NETWORK))
-        ? Network.MAINNET
-        : Network.DEVNET;
+    return networkOf(dcContext.getConfig(KEY_NETWORK));
+  }
+
+  /** The network for a stored setting; Mainnet if nothing or something unknown is stored. */
+  static @NonNull Network networkOf(@Nullable String setting) {
+    return Network.DEVNET.id.equals(setting) ? Network.DEVNET : Network.MAINNET;
   }
 
   public static void setNetwork(@NonNull DcContext dcContext, @NonNull Network network) {

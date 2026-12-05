@@ -80,6 +80,18 @@ public class SolanaNetworkTest {
       assertNull(rpc.simulateTransaction(EurcTransfer.build(holder, holder, other, 1, blockhash)));
     }
 
+    // the first payment sends SOL along so that the wallet exists and can pay fees
+    EurcTransfer.Costs costs = EurcTransfer.getCosts(rpc, holder, nobody);
+    assertTrue(costs.tokenAccountRent > 0);
+    assertTrue(costs.starterSol >= rpc.getMinimumBalanceForRentExemption(0));
+    assertTrue(costs.isAffordable());
+    assertNull(
+        rpc.simulateTransaction(
+            EurcTransfer.build(holder, holder, nobody, 1, costs.starterSol, blockhash)));
+    // less than the minimum balance of a wallet is rejected by the network
+    assertNotNull(
+        rpc.simulateTransaction(EurcTransfer.build(holder, holder, nobody, 1, 1000, blockhash)));
+
     // more than the balance: rejected by the token program
     String error =
         rpc.simulateTransaction(EurcTransfer.build(holder, holder, nobody, balance + 1, blockhash));

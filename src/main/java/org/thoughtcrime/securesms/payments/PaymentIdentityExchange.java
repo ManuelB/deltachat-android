@@ -41,6 +41,7 @@ public final class PaymentIdentityExchange {
   private static final String KEY_NOTICE_TIME = "ui.payments.notice_time.";
   private static final String KEY_LAST_INFO_TIME = "ui.payments.last_info_time.";
   private static final String KEY_PARTNER_STATE = "ui.payments.partner_state.";
+  private static final String KEY_STATUS_NOTICE = "ui.payments.status_notice.";
   private static final String KEY_SELF_STATE = "ui.payments.self_state";
 
   /** A request is not repeated before this time, the contact may just be offline. */
@@ -51,6 +52,19 @@ public final class PaymentIdentityExchange {
 
   /** The notice telling what is missing is shown at most once per chat in this time. */
   static final long NOTICE_INTERVAL_MS = 24 * 60 * 60 * 1000;
+
+  /** How often to look for the answer to a request while waiting for it. */
+  private static final long ANSWER_POLL_MS = 200;
+
+  /** Whether the payment data of a contact are requested. */
+  public enum Requested {
+    /** Nothing is requested: nothing is missing or the contact cannot be asked. */
+    NO,
+    /** The data were requested recently, the answer is still missing. */
+    EARLIER,
+    /** The data were requested just now. */
+    NOW
+  }
 
   /** Everything changing the stored state of the exchange is serialized. */
   private static final Object LOCK = new Object();
@@ -156,10 +170,10 @@ public final class PaymentIdentityExchange {
    * payment data of the contact if something is missing; otherwise makes sure the contact knows the
    * own data.
    *
-   * @return whether the data of the contact are requested now (or were requested recently)
+   * @return whether the data of the contact are requested now or were requested recently
    */
   @WorkerThread
-  public static boolean requestIfNeeded(
+  public static @NonNull Requested requestIfNeeded(
       @NonNull Context context,
       @NonNull DcContext dcContext,
       @NonNull Rpc rpc,
@@ -169,7 +183,7 @@ public final class PaymentIdentityExchange {
     if (status.keyState == PartnerStatus.KeyState.NONE
         || !dcContext.getChat(chatId).isEncrypted()) {
       // answers could not be verified
-      return false;
+      return Requested.NO;
     }
     synchronized (LOCK) {
       int contactId = partner.getId();
@@ -188,22 +202,50 @@ public final class PaymentIdentityExchange {
               pending == null ? "" : pending);
           clearPendingIfComplete(dcContext, contactId);
         }
-        return false;
+        return Requested.NO;
       }
 
       long now = System.currentTimeMillis();
       String requested = dcContext.getConfig(KEY_REQUESTED + contactId);
       if (now - timeOf(requested) < REQUEST_INTERVAL_MS && timeOf(requested) <= now) {
-        return true;
+        return Requested.EARLIER;
       }
       String id = PaymentInfoMessage.newId();
       if (!send(context, dcContext, rpc, chatId, contactId, PaymentInfoMessage.Type.REQUEST, id)) {
-        return false;
+        return Requested.NO;
       }
       dcContext.setConfig(KEY_REQUESTED + contactId, id + ":" + now);
       clearPendingIfComplete(dcContext, contactId);
-      return true;
+      return Requested.NOW;
     }
+  }
+
+  /** Whether the answer to a request sent to the contact is still missing. */
+  public static boolean isAnswerMissing(@NonNull DcContext dcContext, int contactId) {
+    return !TextUtils.isEmpty(dcContext.getConfig(KEY_REQUESTED + contactId));
+  }
+
+  /**
+   * Waits for the answer to a request sent to the contact. Contacts that are online answer within a
+   * few seconds, so that the user does not have to decide on outdated data.
+   *
+   * @return whether the answer arrived
+   */
+  @WorkerThread
+  public static boolean awaitAnswer(@NonNull DcContext dcContext, int contactId, long timeoutMs) {
+    long deadline = System.currentTimeMillis() + timeoutMs;
+    while (isAnswerMissing(dcContext, contactId)) {
+      if (System.currentTimeMillis() >= deadline) {
+        return false;
+      }
+      try {
+        Thread.sleep(ANSWER_POLL_MS);
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+        return false;
+      }
+    }
+    return true;
   }
 
   /** The time from a stored "ID:TIME" value, 0 if there is none. */
@@ -306,13 +348,22 @@ public final class PaymentIdentityExchange {
         dcContext.setConfig(KEY_REQUESTED + contactId, null);
       }
       if (waiting || changed) {
-        rpc.addPaymentNotice(
-            accountId,
-            chatId,
-            context.getString(
-                R.string.payments_notice_received,
-                sender.getDisplayName(),
-                PaymentFlows.describe(context, status, sender.getDisplayName())));
+        // The chat shows what is known now: a notice that is outdated, e.g. because the contact
+        // created a wallet right after answering, would contradict the new one.
+        int outdated = (int) getLong(dcContext, KEY_STATUS_NOTICE + contactId);
+        if (outdated != 0) {
+          dcContext.deleteMsgs(new int[] {outdated});
+        }
+        Integer notice =
+            rpc.addPaymentNotice(
+                accountId,
+                chatId,
+                context.getString(
+                    R.string.payments_notice_received,
+                    sender.getDisplayName(),
+                    PaymentFlows.describe(context, status, sender.getDisplayName())));
+        dcContext.setConfig(
+            KEY_STATUS_NOTICE + contactId, notice == null ? null : String.valueOf(notice));
       }
     }
   }

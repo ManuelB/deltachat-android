@@ -277,6 +277,15 @@ Beim Drücken von „Geld senden" oder „Geld anfragen" in einem verschlüsselt
 4. Der Nutzer sieht je nach Einstufung den Betragsdialog (OK), eine Warnung mit „Trotzdem
    fortfahren" oder die Erklärung, warum die Zahlung noch nicht möglich ist und dass die Daten
    angefragt wurden. Trifft die Antwort ein, erscheint der Hinweis aus 4.4 im Chat.
+5. Die Einstufung darf nicht veralten: Nach einer gerade gesendeten Anfrage wartet die App bis zu
+   6 Sekunden auf die Antwort und stuft dann neu ein, damit niemand vor etwas gewarnt wird, das
+   das Gegenüber gerade mitteilt. Unmittelbar vor der Bestätigung der Zahlung wird noch einmal neu
+   eingestuft; Zieladresse und Warnung entsprechen damit dem aktuellen Stand, auch wenn die Daten
+   erst während der Eingabe des Betrags eingetroffen sind.
+6. Im Chat steht je Kontakt nur der aktuelle Hinweis „Zahlungsdaten erhalten": Ein neuer Hinweis
+   ersetzt den vorherigen. Sonst stünde z. B. „hat noch keine Wallet mitgeteilt" neben „hat
+   bestätigt, dass die Wallet ihr gehört", wenn das Gegenüber direkt nach der ersten Antwort eine
+   Wallet anlegt.
 
 ### 4.7 Zahlungsanforderungen (Solana-Pay-Links)
 
@@ -293,6 +302,31 @@ gespeichert. Anforderungen in nicht signierten Nachrichten können nicht bezahlt
 
 Das Wallet-Symbol in der Kontaktliste erscheint nur für bestätigte Wallets.
 
+### 4.8 Netzwerk und Kosten einer Zahlung
+
+Standard ist **Solana Mainnet** (echtes Geld); Devnet (Spielgeld) gilt nur, wenn es in der Wallet
+ausdrücklich gewählt wurde (`ui.solana.network = devnet`).
+
+Eine Wallet, die zum ersten Mal Geld erhält, braucht mehr als die EURC:
+
+- ein EURC-Konto (Token-Konto), für das eine Hinterlegung nötig ist, und
+- eigenes SOL: Ohne SOL existiert die Wallet für das Netzwerk nicht und kann keine Gebühr
+  bezahlen, um das erhaltene Geld weiterzusenden. Das Netzwerk nimmt SOL für eine neue Wallet nur
+  an, wenn es mindestens das Mindestguthaben eines Kontos ist.
+
+Der Sender richtet die Wallet deshalb in derselben Transaktion ein:
+
+| Posten | Wann | Höhe |
+|---|---|---|
+| Netzwerkgebühr | immer | 5000 Lamports |
+| Hinterlegung EURC-Konto | Empfänger hat kein EURC-Konto | Mindestguthaben für 165 Bytes |
+| Startguthaben in SOL | Empfänger hat kein EURC-Konto oder kein SOL, und weniger als das Ziel | Auffüllen auf Mindestguthaben einer Wallet + 100 000 Lamports (20 Gebühren) |
+
+Die Mindestguthaben werden beim Netzwerk erfragt (Dezember 2026: 0,00065024 SOL für eine Wallet,
+0,00148844 SOL für ein EURC-Konto). Die Kosten stehen im Bestätigungsdialog; reicht das SOL des
+Senders nicht für Kosten plus eigenes Mindestguthaben, wird nicht gesendet. Die Nachricht im Chat
+nennt das mitgesendete Startguthaben.
+
 ## 5. Speicherung
 
 Alle Angaben liegen als `ui.`-Konfigurationswerte in der Datenbank des Profils und sind damit Teil
@@ -308,6 +342,7 @@ der Backups.
 | `ui.payments.informed.<Kontakt>` | Zuletzt mitgeteilte eigene Daten (`cert`/Wallet) |
 | `ui.payments.informed_contacts` | Liste der Kontakte, denen eigene Daten mitgeteilt wurden |
 | `ui.payments.partner_state.<Kontakt>` | Zuletzt festgestellte Einstufung, um Änderungen zu melden |
+| `ui.payments.status_notice.<Kontakt>` | Nachrichten-ID des aktuellen Hinweises „Zahlungsdaten erhalten", der vom nächsten ersetzt wird |
 | `ui.payments.notice_time.<Kontakt>` | Zeitpunkt des letzten Hinweises „… fehlt dir" |
 | `ui.payments.answered_time.<Kontakt>` | Zeitpunkt der letzten Antwort an den Kontakt |
 | `ui.payments.last_info_time.<Kontakt>` | Sendezeitpunkt der zuletzt verarbeiteten Protokollnachricht |

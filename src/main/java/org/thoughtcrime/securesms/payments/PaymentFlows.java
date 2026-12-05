@@ -41,6 +41,12 @@ public final class PaymentFlows {
 
   private static final long CONFIRMATION_POLL_MS = 2_000;
 
+  /** How long to wait for a contact to answer the request for their payment data. */
+  private static final long ANSWER_TIMEOUT_MS = 6_000;
+
+  /** Dialogs telling that something is in progress are not shown for shorter waits. */
+  private static final long PROGRESS_DELAY_MS = 400;
+
   private interface AmountCallback {
     void onAmount(long units, @NonNull String purpose);
   }
@@ -84,8 +90,36 @@ public final class PaymentFlows {
   }
 
   /**
+   * Shows that something is in progress if it takes longer than a moment.
+   *
+   * @return to be run on the main thread when it is done
+   */
+  private static @NonNull Runnable showProgress(@NonNull Activity activity, int text) {
+    ProgressDialog progress = new ProgressDialog(activity);
+    progress.setMessage(activity.getString(text));
+    progress.setCancelable(false);
+    boolean[] finished = {false};
+    Util.runOnMainDelayed(
+        () -> {
+          if (!finished[0] && !activity.isFinishing() && !activity.isDestroyed()) {
+            progress.show();
+          }
+        },
+        PROGRESS_DELAY_MS);
+    return () -> {
+      finished[0] = true;
+      try {
+        progress.dismiss();
+      } catch (IllegalArgumentException e) {
+        // the activity is gone
+      }
+    };
+  }
+
+  /**
    * Finds out what is known about the contact and requests what is missing, see {@link
-   * PaymentIdentityExchange}.
+   * PaymentIdentityExchange}. Waits a moment for the answer, so that the user does not get a
+   * warning about something the contact is just telling.
    *
    * @param target the wallet from a payment link, null for the wallet of the contact
    */
@@ -97,22 +131,33 @@ public final class PaymentFlows {
       @NonNull StatusCallback callback) {
     DcContext dcContext = DcHelper.getContext(activity);
     Rpc rpc = DcHelper.getRpc(activity);
+    Runnable done = showProgress(activity, R.string.payments_exchange_checking);
     Util.runOnAnyBackgroundThread(
         () -> {
           PartnerStatus status = PaymentIdentityExchange.getStatus(dcContext, rpc, partner, target);
           boolean requested = false;
           try {
-            requested =
+            PaymentIdentityExchange.Requested result =
                 PaymentIdentityExchange.requestIfNeeded(
                     activity.getApplicationContext(), dcContext, rpc, chatId, partner, status);
+            requested = result != PaymentIdentityExchange.Requested.NO;
+            if (result == PaymentIdentityExchange.Requested.NOW
+                && PaymentIdentityExchange.awaitAnswer(
+                    dcContext, partner.getId(), ANSWER_TIMEOUT_MS)) {
+              // the answer is there: judge what is known now
+              status = PaymentIdentityExchange.getStatus(dcContext, rpc, partner, target);
+              requested = false;
+            }
           } catch (Exception e) {
             Log.w(TAG, "Cannot request payment data", e);
           }
+          final PartnerStatus finalStatus = status;
           final boolean finalRequested = requested;
           Util.runOnMain(
               () -> {
+                done.run();
                 if (!activity.isFinishing() && !activity.isDestroyed()) {
-                  callback.onStatus(status, finalRequested);
+                  callback.onStatus(finalStatus, finalRequested);
                 }
               });
         });
@@ -232,7 +277,96 @@ public final class PaymentFlows {
                         0,
                         "",
                         (units, purpose) ->
-                            confirmAndSend(activity, chatId, partner, status, units, purpose))));
+                            confirmAndSend(activity, chatId, partner, null, units, purpose))));
+  }
+
+  /**
+   * Asks the user to confirm the payment. What is known about the contact is judged again: their
+   * payment data may have arrived while the user typed the amount. Also finds out what the payment
+   * costs, see {@link EurcTransfer.Costs}.
+   *
+   * @param target the wallet from a payment link, null for the wallet of the contact
+   */
+  private static void confirmAndSend(
+      @NonNull Activity activity,
+      int chatId,
+      @NonNull DcContact partner,
+      @Nullable SolanaPublicKey target,
+      long units,
+      @NonNull String purpose) {
+    DcContext dcContext = DcHelper.getContext(activity);
+    Rpc rpc = DcHelper.getRpc(activity);
+    SolanaKeypair wallet = WalletStore.getKeypair(dcContext);
+    if (wallet == null) {
+      return;
+    }
+    SolanaRpc solanaRpc = WalletStore.getRpc(dcContext);
+    Runnable done = showProgress(activity, R.string.payments_preparing);
+    Util.runOnAnyBackgroundThread(
+        () -> {
+          PartnerStatus status = PaymentIdentityExchange.getStatus(dcContext, rpc, partner, target);
+          EurcTransfer.Costs costs = null;
+          String error = null;
+          if (status.target != null && status.level() != PartnerStatus.Level.BLOCKED) {
+            try {
+              costs = EurcTransfer.getCosts(solanaRpc, wallet.getPublicKey(), status.target);
+            } catch (Exception e) {
+              Log.w(TAG, "Cannot get the costs of the payment", e);
+              error = TextUtils.isEmpty(e.getMessage()) ? e.toString() : e.getMessage();
+            }
+          }
+          final EurcTransfer.Costs finalCosts = costs;
+          final String finalError = error;
+          Util.runOnMain(
+              () -> {
+                done.run();
+                if (activity.isFinishing() || activity.isDestroyed()) {
+                  return;
+                }
+                if (finalError != null) {
+                  showMessage(activity, activity.getString(R.string.payments_failed, finalError));
+                } else if (finalCosts == null) {
+                  // not possible any longer, e.g. the contact removed their wallet
+                  showMessage(activity, describe(activity, status, partner.getDisplayName()));
+                } else {
+                  confirmAndSend(activity, chatId, partner, status, finalCosts, units, purpose);
+                }
+              });
+        });
+  }
+
+  /** Tells what a payment costs in SOL besides the network fee, empty if it is only the fee. */
+  private static @NonNull String describeCosts(
+      @NonNull Context context, @NonNull EurcTransfer.Costs costs) {
+    if (!costs.isSetup()) {
+      return "";
+    }
+    StringBuilder text = new StringBuilder();
+    text.append(context.getString(R.string.payments_costs_setup, formatSol(costs.total())));
+    if (costs.tokenAccountRent > 0) {
+      text.append("\n")
+          .append(
+              context.getString(
+                  R.string.payments_costs_token_account, formatSol(costs.tokenAccountRent)));
+    }
+    if (costs.starterSol > 0) {
+      text.append("\n")
+          .append(context.getString(R.string.payments_costs_starter, formatSol(costs.starterSol)));
+    }
+    text.append("\n").append(context.getString(R.string.payments_costs_fee, formatSol(costs.fee)));
+    return text.toString();
+  }
+
+  private static @NonNull String insufficientSol(
+      @NonNull Context context, @NonNull EurcTransfer.Costs costs) {
+    return context.getString(
+        costs.isSetup()
+            ? R.string.payments_insufficient_sol_setup
+            : R.string.payments_insufficient_sol_x,
+        formatSol(costs.senderBalance),
+        formatSol(costs.required()),
+        formatSol(costs.total()),
+        formatSol(costs.reserve));
   }
 
   private static void confirmAndSend(
@@ -240,6 +374,7 @@ public final class PaymentFlows {
       int chatId,
       @NonNull DcContact partner,
       @NonNull PartnerStatus status,
+      @NonNull EurcTransfer.Costs costs,
       long units,
       @NonNull String purpose) {
     SolanaPublicKey recipient = status.target;
@@ -247,6 +382,12 @@ public final class PaymentFlows {
       return;
     }
     DcContext dcContext = DcHelper.getContext(activity);
+    if (!costs.isAffordable()) {
+      String text = insufficientSol(activity, costs);
+      String details = describeCosts(activity, costs);
+      showMessage(activity, details.isEmpty() ? text : text + "\n\n" + details);
+      return;
+    }
     boolean warning = status.level() == PartnerStatus.Level.WARNING;
     StringBuilder message = new StringBuilder();
     message.append(
@@ -263,6 +404,10 @@ public final class PaymentFlows {
         .append("\n\n")
         .append(warning ? "⚠️ " : "")
         .append(describe(activity, status, partner.getDisplayName()));
+    String costsText = describeCosts(activity, costs);
+    if (!costsText.isEmpty()) {
+      message.append("\n\n").append(costsText);
+    }
     // the contact has to claim money sent to the wallet of their OpenPGP key
     boolean walletOfOpenPgpKey =
         status.walletState == PartnerStatus.WalletState.OPENPGP_KEY && !status.announced;
@@ -300,22 +445,23 @@ public final class PaymentFlows {
           String error = null;
           String transactionId = null;
           boolean confirmed = false;
+          long starterSol = 0;
           try {
             long balance = rpc.getTokenBalance(wallet.getPublicKey(), Eurc.MINT);
             if (balance < units) {
               throw new PaymentException(
                   activity.getString(R.string.payments_insufficient_eurc, formatAmount(balance)));
             }
-            long needed = EurcTransfer.FEE_PER_SIGNATURE;
-            if (!rpc.accountExists(SolanaPublicKey.associatedTokenAddress(recipient, Eurc.MINT))) {
-              needed += rpc.getMinimumBalanceForRentExemption(EurcTransfer.TOKEN_ACCOUNT_SIZE);
+            // A wallet getting its first payment also gets the SOL it needs to exist and to pay
+            // fees; the state is read again as it may have changed since the user was asked.
+            EurcTransfer.Costs costs = EurcTransfer.getCosts(rpc, wallet.getPublicKey(), recipient);
+            if (!costs.isAffordable()) {
+              throw new PaymentException(insufficientSol(activity, costs));
             }
-            if (rpc.getBalance(wallet.getPublicKey()) < needed) {
-              throw new PaymentException(
-                  activity.getString(R.string.payments_insufficient_sol, formatSol(needed)));
-            }
+            starterSol = costs.starterSol;
 
-            transactionId = EurcTransfer.send(rpc, wallet, wallet, recipient, units);
+            transactionId =
+                EurcTransfer.send(rpc, wallet, wallet, recipient, units, costs.starterSol);
             confirmed = waitForConfirmation(rpc, transactionId);
           } catch (PaymentException e) {
             error = e.getMessage();
@@ -327,6 +473,7 @@ public final class PaymentFlows {
           final String finalError = error;
           final String finalId = transactionId;
           final boolean finalConfirmed = confirmed;
+          final long finalStarterSol = starterSol;
           Util.runOnMain(
               () -> {
                 try {
@@ -348,6 +495,12 @@ public final class PaymentFlows {
                   text.append(activity.getString(R.string.payments_msg_sent, formatAmount(units)));
                   if (!purpose.isEmpty()) {
                     text.append("\n").append(purpose);
+                  }
+                  if (finalStarterSol > 0) {
+                    text.append("\n")
+                        .append(
+                            activity.getString(
+                                R.string.payments_msg_starter, formatSol(finalStarterSol)));
                   }
                   text.append("\n").append(WalletStore.getExplorerUrl(dcContext, finalId));
                   if (walletOfOpenPgpKey) {
@@ -523,7 +676,7 @@ public final class PaymentFlows {
                       sender,
                       status,
                       requested,
-                      () -> payRequest(activity, chatId, sender, status, link)));
+                      () -> payRequest(activity, chatId, sender, link)));
         }
         break;
     }
@@ -534,10 +687,9 @@ public final class PaymentFlows {
       @NonNull Activity activity,
       int chatId,
       @NonNull DcContact sender,
-      @NonNull PartnerStatus status,
       @NonNull PaymentRequestLink link) {
     if (link.amount > 0) {
-      confirmAndSend(activity, chatId, sender, status, link.amount, link.message);
+      confirmAndSend(activity, chatId, sender, link.recipient, link.amount, link.message);
     } else {
       // the link only tells the wallet
       askAmount(
@@ -545,7 +697,8 @@ public final class PaymentFlows {
           activity.getString(R.string.payments_send_to, sender.getDisplayName()),
           0,
           link.message,
-          (units, purpose) -> confirmAndSend(activity, chatId, sender, status, units, purpose));
+          (units, purpose) ->
+              confirmAndSend(activity, chatId, sender, link.recipient, units, purpose));
     }
   }
 

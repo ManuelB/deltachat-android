@@ -369,8 +369,8 @@ public class WalletActivity extends PassphraseRequiredActionBarActivity {
   private void chooseNetwork() {
     WalletStore.Network current = WalletStore.getNetwork(dcContext);
     CharSequence[] items = {
-      getString(R.string.payments_network_devnet),
       getString(R.string.payments_network_mainnet),
+      getString(R.string.payments_network_devnet),
       getString(R.string.payments_custom_node)
     };
     new AlertDialog.Builder(this)
@@ -378,11 +378,11 @@ public class WalletActivity extends PassphraseRequiredActionBarActivity {
         .setItems(
             items,
             (d, which) -> {
-              if (which == 0 && current != WalletStore.Network.DEVNET) {
+              if (which == 0 && current != WalletStore.Network.MAINNET) {
+                confirmMainnet();
+              } else if (which == 1 && current != WalletStore.Network.DEVNET) {
                 WalletStore.setNetwork(dcContext, WalletStore.Network.DEVNET);
                 render();
-              } else if (which == 1 && current != WalletStore.Network.MAINNET) {
-                confirmMainnet();
               } else if (which == 2) {
                 askCustomNode();
               }

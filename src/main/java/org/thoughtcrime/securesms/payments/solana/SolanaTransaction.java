@@ -200,6 +200,28 @@ public final class SolanaTransaction {
   // Instructions
 
   /**
+   * Transfers SOL between two wallets.
+   *
+   * @param lamports the amount; a wallet that did not exist before must get at least the minimum
+   *     balance for rent exemption, otherwise the network rejects the transaction
+   */
+  public static Instruction transferLamports(
+      SolanaPublicKey from, SolanaPublicKey to, long lamports) {
+    if (lamports <= 0) {
+      throw new IllegalArgumentException("the amount must be positive");
+    }
+    byte[] data = new byte[12];
+    data[0] = 2; // SystemInstruction::Transfer, a 32 bit little-endian index
+    for (int i = 0; i < 8; i++) {
+      data[4 + i] = (byte) (lamports >>> (8 * i));
+    }
+    return new Instruction(
+        SolanaPublicKey.SYSTEM_PROGRAM,
+        Arrays.asList(new AccountMeta(from, true, true), new AccountMeta(to, false, true)),
+        data);
+  }
+
+  /**
    * Creates the token account of the owner for the mint unless it exists. The payer pays the rent
    * for the new account.
    */

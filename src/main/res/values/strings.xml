@@ -1301,6 +1301,15 @@
     <string name="payments_unconfirmed">The payment was sent, but the network did not confirm it yet. Check later whether it arrived before sending again:\n\n%1$s</string>
     <string name="payments_insufficient_eurc">Your balance of %1$s is not sufficient.</string>
     <string name="payments_insufficient_sol">The wallet needs at least %1$s for the network fee. Send some SOL to your wallet address.</string>
+    <string name="payments_insufficient_sol_x">Your SOL balance of %1$s is not sufficient. You need %2$s: %3$s for the payment, and %4$s have to stay in your wallet so that it continues to exist. Send SOL to your wallet address.</string>
+    <string name="payments_insufficient_sol_setup">Your SOL balance of %1$s is not sufficient. You need %2$s: %3$s to set up the wallet of the recipient, and %4$s have to stay in your wallet so that it continues to exist. Send SOL to your wallet address.</string>
+    <string name="payments_costs_setup">The wallet of the recipient is not completely set up yet. This payment therefore costs you an additional %1$s:</string>
+    <string name="payments_costs_token_account">• %1$s deposit for the EURC account of the recipient</string>
+    <string name="payments_costs_starter">• %1$s starting balance for the recipient, so that their wallet continues to exist and can pay network fees</string>
+    <string name="payments_costs_fee">• %1$s network fee</string>
+    <string name="payments_msg_starter">Plus %1$s as starting balance for network fees.</string>
+    <string name="payments_preparing">Preparing payment…</string>
+    <string name="payments_exchange_checking">Checking payment data…</string>
     <string name="payments_msg_sent">💶 I sent you %1$s.</string>
     <string name="payments_msg_claim">You do not have a wallet yet? The money is at the wallet of your OpenPGP key. Create a wallet under Settings → Advanced → Payments to claim it.</string>
     <string name="payments_msg_request">💶 Payment request: %1$s</string>

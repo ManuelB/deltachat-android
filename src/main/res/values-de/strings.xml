@@ -1296,6 +1296,15 @@
     <string name="payments_unconfirmed">Die Zahlung wurde abgeschickt, aber vom Netzwerk noch nicht bestätigt. Prüfe später, ob sie angekommen ist, bevor du erneut sendest:\n\n%1$s</string>
     <string name="payments_insufficient_eurc">Dein Guthaben von %1$s reicht nicht aus.</string>
     <string name="payments_insufficient_sol">Die Wallet braucht mindestens %1$s für die Netzwerkgebühr. Sende etwas SOL an deine Wallet-Adresse.</string>
+    <string name="payments_insufficient_sol_x">Dein SOL-Guthaben von %1$s reicht nicht aus. Du brauchst %2$s: %3$s für die Zahlung, und %4$s müssen in deiner Wallet bleiben, damit sie bestehen bleibt. Sende SOL an deine Wallet-Adresse.</string>
+    <string name="payments_insufficient_sol_setup">Dein SOL-Guthaben von %1$s reicht nicht aus. Du brauchst %2$s: %3$s, um die Wallet des Empfängers einzurichten, und %4$s müssen in deiner Wallet bleiben, damit sie bestehen bleibt. Sende SOL an deine Wallet-Adresse.</string>
+    <string name="payments_costs_setup">Die Wallet des Empfängers ist noch nicht vollständig eingerichtet. Diese Zahlung kostet dich deshalb zusätzlich %1$s:</string>
+    <string name="payments_costs_token_account">• %1$s Hinterlegung für das EURC-Konto des Empfängers</string>
+    <string name="payments_costs_starter">• %1$s Startguthaben für den Empfänger, damit seine Wallet bestehen bleibt und er Netzwerkgebühren zahlen kann</string>
+    <string name="payments_costs_fee">• %1$s Netzwerkgebühr</string>
+    <string name="payments_msg_starter">Dazu %1$s als Startguthaben für Netzwerkgebühren.</string>
+    <string name="payments_preparing">Zahlung wird vorbereitet …</string>
+    <string name="payments_exchange_checking">Zahlungsdaten werden abgeglichen …</string>
     <string name="payments_msg_sent">💶 Ich habe dir %1$s gesendet.</string>
     <string name="payments_msg_claim">Du hast noch keine Wallet? Das Geld liegt auf der Wallet deines OpenPGP-Schlüssels. Lege unter Einstellungen → Erweitert → Zahlungen eine Wallet an, um es abzuholen.</string>
     <string name="payments_msg_request">💶 Zahlungsanforderung: %1$s</string>

@@ -376,4 +376,93 @@ public class PaymentsTest {
       }
     }
   }
+
+  /** The first payment to a wallet sets it up: token account and SOL to exist and pay fees. */
+  @Test
+  public void costsOfTransfers() {
+    long walletRent = 650_240;
+    long tokenRent = 1_488_440;
+    long starter = walletRent + EurcTransfer.STARTER_FEES;
+
+    // a new wallet: token account and starting balance
+    EurcTransfer.Costs first = EurcTransfer.costs(walletRent, tokenRent, false, 0, 10_000_000);
+    assertEquals(tokenRent, first.tokenAccountRent);
+    assertEquals(starter, first.starterSol);
+    assertTrue(first.starterSol >= walletRent);
+    assertEquals(EurcTransfer.FEE_PER_SIGNATURE + tokenRent + starter, first.total());
+    assertEquals(first.total() + walletRent, first.required());
+    assertTrue(first.isSetup());
+    assertTrue(first.isAffordable());
+
+    // the wallet got EURC from someone not sending SOL along: it cannot pay fees
+    EurcTransfer.Costs stuck = EurcTransfer.costs(walletRent, tokenRent, true, 0, 10_000_000);
+    assertEquals(0, stuck.tokenAccountRent);
+    assertEquals(starter, stuck.starterSol);
+
+    // a wallet with some SOL getting its first EURC is topped up
+    EurcTransfer.Costs topUp =
+        EurcTransfer.costs(walletRent, tokenRent, false, walletRent, 10_000_000);
+    assertEquals(EurcTransfer.STARTER_FEES, topUp.starterSol);
+    assertEquals(0, EurcTransfer.costs(walletRent, tokenRent, false, starter, 1).starterSol);
+
+    // a wallet in use only costs the fee, also if it spent its SOL down to a rest
+    EurcTransfer.Costs later = EurcTransfer.costs(walletRent, tokenRent, true, walletRent, 700_000);
+    assertEquals(0, later.starterSol);
+    assertEquals(EurcTransfer.FEE_PER_SIGNATURE, later.total());
+    assertFalse(later.isSetup());
+    assertTrue(later.isAffordable());
+
+    // the sender has to keep the minimum balance
+    assertFalse(
+        EurcTransfer.costs(walletRent, tokenRent, true, walletRent, 650_000).isAffordable());
+    assertFalse(
+        first.total() > 2_300_000
+            && EurcTransfer.costs(walletRent, tokenRent, false, 0, 2_300_000).isAffordable());
+  }
+
+  @Test
+  public void transferWithStarterSol() {
+    SolanaKeypair sender = SolanaKeypair.fromSeed(hex(repeat("01", 32)));
+    SolanaPublicKey recipient = SolanaKeypair.fromSeed(hex(repeat("02", 32))).getPublicKey();
+    byte[] blockhash = hex(repeat("ab", 32));
+
+    try {
+      SolanaTransaction.transferLamports(sender.getPublicKey(), recipient, 0);
+      fail();
+    } catch (IllegalArgumentException expected) {
+      // ok
+    }
+
+    SolanaTransaction tx =
+        EurcTransfer.build(
+            sender.getPublicKey(), sender.getPublicKey(), recipient, 5_000_000, 750_240, blockhash);
+    byte[] message = tx.getMessage();
+    // 1 signer; the recipient gets SOL and is writable now: 4 readonly accounts
+    // (mint, system program, token program, associated token program)
+    assertEquals(1, message[0]);
+    assertEquals(0, message[1]);
+    assertEquals(4, message[2]);
+    assertEquals(8, message[3]);
+    assertEquals(3, message[4 + 9 * 32]); // instructions
+    // the data of the transfer of SOL: instruction 2, then the amount
+    StringBuilder messageHex = new StringBuilder();
+    for (byte b : message) {
+      messageHex.append(String.format("%02x", b));
+    }
+    assertTrue(messageHex.toString().contains("0c02000000a0720b0000000000"));
+    // without SOL, the transaction is the same as before
+    assertArrayEquals(
+        EurcTransfer.build(sender.getPublicKey(), sender.getPublicKey(), recipient, 1, blockhash)
+            .getMessage(),
+        EurcTransfer.build(sender.getPublicKey(), sender.getPublicKey(), recipient, 1, 0, blockhash)
+            .getMessage());
+  }
+
+  @Test
+  public void mainnetIsTheDefaultNetwork() {
+    assertEquals(WalletStore.Network.MAINNET, WalletStore.networkOf(null));
+    assertEquals(WalletStore.Network.MAINNET, WalletStore.networkOf(""));
+    assertEquals(WalletStore.Network.MAINNET, WalletStore.networkOf("mainnet"));
+    assertEquals(WalletStore.Network.DEVNET, WalletStore.networkOf("devnet"));
+  }
 }

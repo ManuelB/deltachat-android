@@ -38,8 +38,8 @@ Use --minimal-key to strip them if the data do not fit into a QR code.
 
 With --wallet, the QR code also contains the secret key or recovery phrase of
 a Solana wallet (asked for like the passwords, or read from the file given by
---wallet-secret-file), which becomes the wallet of the profile. Give
---wallet-network mainnet if the wallet is to be used with real money.
+--wallet-secret-file), which becomes the wallet of the profile. The wallet is
+used on Solana Mainnet (real money); give --wallet-network devnet for play money.
 
 With --append-to-pdf, the QR code is added as last page to an existing
 password-protected PDF instead of writing a new one.
@@ -381,8 +381,8 @@ def main():
     parser.add_argument(
         "--wallet-network",
         choices=["devnet", "mainnet"],
-        default="devnet",
-        help="network of the wallet (default: devnet, play money)",
+        default="mainnet",
+        help="network of the wallet (default: mainnet, real money; devnet is play money)",
     )
     parser.add_argument(
         "--ask-with-dialog",
