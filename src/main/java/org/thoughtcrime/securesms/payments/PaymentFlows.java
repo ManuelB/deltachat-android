@@ -466,7 +466,15 @@ public final class PaymentFlows {
   }
 
   static @NonNull String formatSol(long lamports) {
-    return java.math.BigDecimal.valueOf(lamports, 9).stripTrailingZeros().toPlainString() + " SOL";
+    return formatSol(lamports, Locale.getDefault());
+  }
+
+  /** The amount of SOL in the number format of the locale, e.g. "4,99923 SOL". */
+  static @NonNull String formatSol(long lamports, @NonNull Locale locale) {
+    java.text.DecimalFormat format =
+        new java.text.DecimalFormat(
+            "#,##0.#########", java.text.DecimalFormatSymbols.getInstance(locale));
+    return format.format(java.math.BigDecimal.valueOf(lamports, 9)) + " SOL";
   }
 
   static @NonNull String networkName(@NonNull Activity activity, @NonNull DcContext dcContext) {

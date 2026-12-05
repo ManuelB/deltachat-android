@@ -290,4 +290,13 @@ public class PaymentsTest {
       // ok
     }
   }
+
+  @Test
+  public void solAmountsUseTheLocale() {
+    assertEquals("4,999230525 SOL", PaymentFlows.formatSol(4999230525L, java.util.Locale.GERMANY));
+    assertEquals("4.999230525 SOL", PaymentFlows.formatSol(4999230525L, java.util.Locale.US));
+    assertEquals("0 SOL", PaymentFlows.formatSol(0, java.util.Locale.GERMANY));
+    assertEquals("1.234,5 SOL", PaymentFlows.formatSol(1234500000000L, java.util.Locale.GERMANY));
+    assertEquals("0,00001 SOL", PaymentFlows.formatSol(10000, java.util.Locale.GERMANY));
+  }
 }
