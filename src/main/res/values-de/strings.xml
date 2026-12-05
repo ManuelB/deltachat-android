@@ -1333,4 +1333,12 @@
     <string name="payments_claim">In diese Wallet abholen</string>
     <string name="payments_claimed">%1$s wurden in deine Wallet übertragen.</string>
     <string name="payments_nothing_to_claim">Es gibt nichts abzuholen.</string>
+    <string name="payments_import">Vorhandene Wallet importieren</string>
+    <string name="payments_import_explain">Gib den geheimen Schlüssel oder die Wiederherstellungsphrase deiner Wallet ein. Er wird in diesem Profil gespeichert und ist Teil seiner Backups.\n\nGib ihn nur hier auf deinem Gerät ein und sende ihn niemals an jemanden.</string>
+    <string name="payments_import_hint">Geheimer Schlüssel oder 12 bis 24 Wörter</string>
+    <string name="payments_import_invalid">Das ist kein geheimer Schlüssel einer Solana-Wallet. Erwartet wird der geheime Schlüssel, wie ihn andere Wallets exportieren (nicht die Wallet-Adresse), oder eine Wiederherstellungsphrase aus 12 bis 24 Wörtern.</string>
+    <string name="payments_import_choose">Welche Adresse ist deine Wallet?</string>
+    <string name="payments_import_confirm">Die Wallet mit dieser Adresse importieren?\n\n%1$s</string>
+    <string name="payments_import_now">Importieren</string>
+    <string name="profile_qr_wallet">Solana-Wallet: %1$s\n%2$s</string>
 </resources>

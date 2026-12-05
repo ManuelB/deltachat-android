@@ -51,6 +51,13 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/payments_create_from_key" />
+
+                <Button
+                    android:id="@+id/wallet_import"
+                    style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/payments_import" />
             </LinearLayout>
 
             <LinearLayout

@@ -299,4 +299,81 @@ public class PaymentsTest {
     assertEquals("1.234,5 SOL", PaymentFlows.formatSol(1234500000000L, java.util.Locale.GERMANY));
     assertEquals("0,00001 SOL", PaymentFlows.formatSol(10000, java.util.Locale.GERMANY));
   }
+
+  /** Test vectors of BIP39 and SLIP-0010, and the formats other wallets export. */
+  @Test
+  public void importsExistingWallets() {
+    String phrase =
+        "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon"
+            + " about";
+    assertArrayEquals(
+        hex(
+            "c55257c360c07c72029aebc1b53c05ed0362ada38ead3e3e9efa3708e53495531f09a6987599d18264c1e1"
+                + "c92f2cf141630c7a3c4ab7c81b2f001698e7463b04"),
+        WalletImport.bip39Seed(phrase, "TREZOR"));
+
+    byte[] seed = hex("000102030405060708090a0b0c0d0e0f");
+    assertArrayEquals(
+        hex("2b4be7f19ee27bbf30c667b642d5f4aa69fd169872f8fc3059c08ebae2eb19e7"),
+        WalletImport.derive(seed, new int[] {}).getSeed());
+    assertArrayEquals(
+        hex("68e0fe46dfb67e368c75379acec591dad19df3cde26e63b93a8e704f1dade7a3"),
+        WalletImport.derive(seed, new int[] {0}).getSeed());
+    assertArrayEquals(
+        hex("8c8a13df77a28f3445213a0f432fde644acaa215fc72dcdf300d5efaa85d350c"),
+        WalletImport.derive(seed, new int[] {0}).getPublicKey().toBytes());
+
+    java.util.List<WalletImport.Candidate> fromPhrase = WalletImport.parse("  " + phrase + "\n");
+    assertEquals(6, fromPhrase.size());
+    assertEquals("m/44'/501'/0'/0'", fromPhrase.get(0).derivation);
+    assertEquals(
+        "HAgk14JpMQLgt6rVgv7cBQFJWFto5Dqxi472uT3DKpqk",
+        fromPhrase.get(0).keypair.getPublicKey().toBase58());
+
+    SolanaKeypair keypair = SolanaKeypair.generate();
+    String address = keypair.getPublicKey().toBase58();
+    assertEquals(
+        address,
+        WalletImport.parse(keypair.toSecretKeyBase58()).get(0).keypair.getPublicKey().toBase58());
+    StringBuilder json = new StringBuilder("[");
+    for (byte b : Base58.decode(keypair.toSecretKeyBase58())) {
+      json.append(json.length() > 1 ? ", " : "").append(b & 0xff);
+    }
+    json.append("]");
+    assertEquals(
+        address, WalletImport.parse(json.toString()).get(0).keypair.getPublicKey().toBase58());
+
+    for (String invalid : new String[] {"", "abc", "[1,2,3]", "one two three", address}) {
+      try {
+        WalletImport.parse(invalid);
+        fail("accepted: " + invalid);
+      } catch (IllegalArgumentException expected) {
+        // fine
+      }
+    }
+  }
+
+  @Test
+  public void importsWalletsFromQrCodes() {
+    assertEquals("abc def", WalletImport.textOfQr("dcwallet:1?s=abc%20def"));
+    assertEquals("abc def", WalletImport.textOfQr(" DCWALLET:1?s=abc%20def&x=1\n"));
+    assertEquals("a+b", WalletImport.textOfQr("dcwallet:1?s=a+b"));
+    assertEquals("plain text", WalletImport.textOfQr(" plain text "));
+    SolanaKeypair keypair = SolanaKeypair.generate();
+    assertEquals(
+        keypair.getPublicKey().toBase58(),
+        WalletImport.parse(WalletImport.textOfQr("dcwallet:1?s=" + keypair.toSecretKeyBase58()))
+            .get(0)
+            .keypair
+            .getPublicKey()
+            .toBase58());
+    for (String invalid : new String[] {"dcwallet:2?s=abc", "dcwallet:1?s=%zz", "dcwallet:"}) {
+      try {
+        WalletImport.textOfQr(invalid);
+        fail("accepted: " + invalid);
+      } catch (IllegalArgumentException expected) {
+        // fine
+      }
+    }
+  }
 }

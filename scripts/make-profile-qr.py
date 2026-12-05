@@ -36,6 +36,14 @@ temporary copy of the key; the key in your keyring is not touched.
 The key is exported with all certifications by others (e.g. by Governikus).
 Use --minimal-key to strip them if the data do not fit into a QR code.
 
+With --wallet, the QR code also contains the secret key or recovery phrase of
+a Solana wallet (asked for like the passwords, or read from the file given by
+--wallet-secret-file), which becomes the wallet of the profile. Give
+--wallet-network mainnet if the wallet is to be used with real money.
+
+With --append-to-pdf, the QR code is added as last page to an existing
+password-protected PDF instead of writing a new one.
+
 Requires gpg and, for creating the QR code, either the "qrencode" tool
 (Debian/Ubuntu: apt install qrencode) or the Python module "segno".
 --pdf requires the Python modules "segno", "pypdf" and "cryptography".
@@ -227,7 +235,28 @@ def split_server(value, option):
     return host, port
 
 
-def build_payload(args, password, key):
+def wallet_tools():
+    """The functions shared with make-wallet-qr.py, which cannot be imported by its name."""
+    import importlib.util
+
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "make-wallet-qr.py")
+    spec = importlib.util.spec_from_file_location("make_wallet_qr", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def load_wallet(args):
+    """Returns the secret of the wallet for the QR code and a public description of it."""
+    if args.wallet_secret_file:
+        with open(args.wallet_secret_file, encoding="utf-8") as f:
+            secret = f.read()
+    else:
+        secret = ask_secret(args, "Secret key or recovery phrase of the Solana wallet")
+    return wallet_tools().normalize_secret(secret)
+
+
+def build_payload(args, password, key, wallet=None):
     imap_host, imap_port = split_server(args.imap, "--imap")
     smtp_host, smtp_port = split_server(args.smtp, "--smtp")
     params = [
@@ -244,6 +273,9 @@ def build_payload(args, password, key):
     ]
     if key:
         params.append(("k", base64.urlsafe_b64encode(key).decode().rstrip("=")))
+    if wallet:
+        params.append(("w", wallet))
+        params.append(("wn", args.wallet_network))
     query = "&".join(f"{name}={quote(value, safe='')}" for name, value in params if value)
     return "dcprofile:1?" + query
 
@@ -335,6 +367,23 @@ def main():
     out.add_argument(
         "--pdf", metavar="FILE.pdf", help="write a PDF protected by a password that is asked for"
     )
+    out.add_argument(
+        "--append-to-pdf",
+        metavar="FILE.pdf",
+        help="add the QR code as last page to this password-protected PDF",
+    )
+    parser.add_argument(
+        "--wallet", action="store_true", help="include a Solana wallet, its secret is asked for"
+    )
+    parser.add_argument(
+        "--wallet-secret-file", help="file with the secret key or recovery phrase of the wallet"
+    )
+    parser.add_argument(
+        "--wallet-network",
+        choices=["devnet", "mainnet"],
+        default="devnet",
+        help="network of the wallet (default: devnet, play money)",
+    )
     parser.add_argument(
         "--ask-with-dialog",
         action="store_true",
@@ -345,17 +394,52 @@ def main():
     if "@" not in args.email.strip("@"):
         fail(f"invalid e-mail address {args.email!r}")
 
+    existing = None
+    if args.append_to_pdf:
+        # ask for the password of the PDF first: without it, all other questions are in vain
+        from pypdf import PdfReader
+
+        if not os.path.isfile(args.append_to_pdf):
+            fail(f"{args.append_to_pdf} does not exist")
+        existing = PdfReader(args.append_to_pdf)
+        if not existing.is_encrypted:
+            fail(f"{args.append_to_pdf} is not protected by a password; use --pdf for a new one")
+        pdf_password = ask_secret(args, f"Password of {os.path.basename(args.append_to_pdf)}")
+        if not existing.decrypt(pdf_password):
+            fail("wrong password for the PDF")
+        if len(pdf_password) < MIN_PDF_PASSWORD_LENGTH:
+            fail(f"the password of the PDF has less than {MIN_PDF_PASSWORD_LENGTH} characters")
+
     key = load_key(args) if args.gpg_key or args.key_file else None
     if key is None:
         print("note: no key given, Delta Chat will generate a new one", file=sys.stderr)
     password = load_password(args)
-    payload = build_payload(args, password, key)
+    wallet, wallet_description = (None, None)
+    if args.wallet or args.wallet_secret_file:
+        wallet, wallet_description = load_wallet(args)
+    payload = build_payload(args, password, key, wallet)
 
     if len(payload) > MAX_QR_BYTES:
         fail(
             f"the data ({len(payload)} bytes) do not fit into a QR code ({MAX_QR_BYTES} bytes);\n"
             "use a smaller key (e.g. Ed25519/Curve25519 instead of RSA)"
         )
+
+    if wallet_description:
+        print(f"Wallet ({args.wallet_network}): {wallet_description}", file=sys.stderr)
+
+    if args.append_to_pdf:
+        pages = wallet_tools().write_encrypted_pdf(
+            payload, args.append_to_pdf, existing, pdf_password, ""
+        )
+        print(
+            f"QR code added as page {pages} to {args.append_to_pdf}"
+            f" ({len(payload)} bytes in the QR code).\n"
+            "The QR code contains all secrets of the profile in plain:\n"
+            "everybody who can open the PDF can take over the mailbox, the key and the wallet.",
+            file=sys.stderr,
+        )
+        return
 
     if args.pdf:
         pdf_password = load_pdf_password(args)

@@ -29,6 +29,10 @@ import java.util.Map;
  *   <li>{@code sh}, {@code sp}, {@code ss}: SMTP server, port and security
  *   <li>{@code k}: private OpenPGP key (which includes the public key), the binary "transferable
  *       secret key" encoded as base64url; must not be protected by a passphrase
+ *   <li>{@code w}: secret key (Base58) or recovery phrase of the Solana wallet of the profile
+ *       (optional); of a recovery phrase, the wallet with the derivation path m/44'/501'/0'/0' is
+ *       used
+ *   <li>{@code wn}: network of the wallet, {@code devnet} (default) or {@code mainnet}
  * </ul>
  *
  * Security is one of {@code ssl}, {@code starttls} or {@code plain}; if omitted, it is derived from
@@ -65,6 +69,15 @@ public final class ProfileSetupQr {
   /** The private key, ASCII-armored as needed for importing; null if there is none. */
   public final @Nullable String armoredKey;
 
+  /**
+   * Secret key or recovery phrase of the Solana wallet of the profile as understood by {@link
+   * org.thoughtcrime.securesms.payments.WalletImport}; null if there is none.
+   */
+  public final @Nullable String walletSecret;
+
+  /** Whether the wallet is to be used on Mainnet (real money) instead of Devnet. */
+  public final boolean walletOnMainnet;
+
   private ProfileSetupQr(Map<String, String> params) throws InvalidQrException {
     addr = required(params, "a").trim();
     password = required(params, "p");
@@ -82,6 +95,13 @@ public final class ProfileSetupQr {
 
     String key = optional(params, "k", "");
     armoredKey = key.isEmpty() ? null : armorPrivateKey(key);
+
+    walletSecret = emptyToNull(optional(params, "w", "").trim());
+    String network = optional(params, "wn", "devnet").trim().toLowerCase(Locale.ROOT);
+    if (!network.equals("devnet") && !network.equals("mainnet")) {
+      throw new InvalidQrException("unknown wallet network");
+    }
+    walletOnMainnet = network.equals("mainnet");
   }
 
   public static boolean isProfileSetupQr(@Nullable String qr) {

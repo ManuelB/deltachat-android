@@ -1338,4 +1338,12 @@
     <string name="payments_claim">Claim to This Wallet</string>
     <string name="payments_claimed">%1$s were moved to your wallet.</string>
     <string name="payments_nothing_to_claim">There is nothing to claim.</string>
+    <string name="payments_import">Import Existing Wallet</string>
+    <string name="payments_import_explain">Enter the secret key or the recovery phrase of your wallet. It is saved in this profile and is part of its backups.\n\nOnly enter it here on your device and never send it to anyone.</string>
+    <string name="payments_import_hint">Secret key or 12 to 24 words</string>
+    <string name="payments_import_invalid">This is not a secret key of a Solana wallet. Expected is the secret key as other wallets export it (not the wallet address) or a recovery phrase of 12 to 24 words.</string>
+    <string name="payments_import_choose">Which address is your wallet?</string>
+    <string name="payments_import_confirm">Import the wallet with this address?\n\n%1$s</string>
+    <string name="payments_import_now">Import</string>
+    <string name="profile_qr_wallet">Solana wallet: %1$s\n%2$s</string>
 </resources>

@@ -47,6 +47,9 @@ import org.thoughtcrime.securesms.contacts.avatars.ResourceContactPhoto;
 import org.thoughtcrime.securesms.keys.KeyImportHelper;
 import org.thoughtcrime.securesms.mms.AttachmentManager;
 import org.thoughtcrime.securesms.mms.GlideApp;
+import org.thoughtcrime.securesms.payments.WalletImport;
+import org.thoughtcrime.securesms.payments.WalletStore;
+import org.thoughtcrime.securesms.payments.solana.SolanaKeypair;
 import org.thoughtcrime.securesms.permissions.Permissions;
 import org.thoughtcrime.securesms.profiles.AvatarHelper;
 import org.thoughtcrime.securesms.proxy.ProxySettingsActivity;
@@ -548,6 +551,16 @@ public class InstantOnboardingActivity extends BaseActionBarActivity
       }
     }
 
+    final SolanaKeypair wallet;
+    try {
+      wallet = qr.walletSecret == null ? null : WalletImport.parse(qr.walletSecret).get(0).keypair;
+    } catch (IllegalArgumentException e) {
+      // the reason is not shown as it may contain parts of the secret
+      showMessage(
+          getString(R.string.profile_qr_invalid, getString(R.string.payments_import_invalid)));
+      return;
+    }
+
     String automatic = getString(R.string.automatic);
     String message =
         getString(
@@ -560,10 +573,21 @@ public class InstantOnboardingActivity extends BaseActionBarActivity
                 qr.armoredKey != null
                     ? R.string.profile_qr_key_included
                     : R.string.profile_qr_key_generated));
+    if (wallet != null) {
+      message +=
+          "\n"
+              + getString(
+                  R.string.profile_qr_wallet,
+                  wallet.getPublicKey().toBase58(),
+                  getString(
+                      qr.walletOnMainnet
+                          ? R.string.payments_network_mainnet
+                          : R.string.payments_network_devnet));
+    }
     new AlertDialog.Builder(this)
         .setTitle(R.string.profile_qr_title)
         .setMessage(message)
-        .setPositiveButton(R.string.ok, (dialog, which) -> startProfileSetup(qr))
+        .setPositiveButton(R.string.ok, (dialog, which) -> startProfileSetup(qr, wallet))
         .setNegativeButton(R.string.cancel, null)
         .show();
   }
@@ -581,7 +605,7 @@ public class InstantOnboardingActivity extends BaseActionBarActivity
   }
 
   /** Sets up name, key and server of the new profile as given by a scanned profile QR code. */
-  private void startProfileSetup(ProfileSetupQr qr) {
+  private void startProfileSetup(ProfileSetupQr qr, @Nullable SolanaKeypair wallet) {
     final String displayName = qr.getDisplayName();
     if (!displayName.isEmpty()) {
       // also shown in the form as it is saved from there in onPause()
@@ -605,6 +629,15 @@ public class InstantOnboardingActivity extends BaseActionBarActivity
                 // (e.g. no network), the import is skipped: a second import is refused by the core.
                 if (qr.armoredKey != null && !KeyImportHelper.hasKey(appContext)) {
                   KeyImportHelper.importKey(appContext, rpc, accountId, qr.armoredKey);
+                }
+
+                // An existing wallet is never replaced, e.g. if a previous attempt failed later.
+                if (wallet != null && WalletStore.setKeypair(dcContext, wallet, false)) {
+                  WalletStore.setNetwork(
+                      dcContext,
+                      qr.walletOnMainnet
+                          ? WalletStore.Network.MAINNET
+                          : WalletStore.Network.DEVNET);
                 }
 
                 EnteredLoginParam param = new EnteredLoginParam();

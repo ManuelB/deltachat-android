@@ -67,6 +67,7 @@ public class WalletActivity extends PassphraseRequiredActionBarActivity {
         v -> startActivity(new Intent(this, KeyCertifyActivity.class)));
     findViewById(R.id.wallet_create_new).setOnClickListener(v -> createNewWallet());
     findViewById(R.id.wallet_create_from_key).setOnClickListener(v -> confirmWalletFromKey());
+    findViewById(R.id.wallet_import).setOnClickListener(v -> askImport());
     findViewById(R.id.wallet_copy_address).setOnClickListener(v -> copyAddress());
     findViewById(R.id.wallet_refresh).setOnClickListener(v -> refreshBalances());
     findViewById(R.id.wallet_change_network).setOnClickListener(v -> chooseNetwork());
@@ -242,6 +243,125 @@ public class WalletActivity extends PassphraseRequiredActionBarActivity {
                 }
               });
         });
+  }
+
+  // Importing
+
+  private void askImport() {
+    if (!PaymentAccess.isSelfCertified(dcContext)) {
+      return;
+    }
+    EditText input = new EditText(this);
+    input.setInputType(
+        InputType.TYPE_CLASS_TEXT
+            | InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+    input.setMinLines(3);
+    input.setHint(R.string.payments_import_hint);
+    // the keyboard must not learn the key
+    input.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
+    AlertDialog dialog =
+        new AlertDialog.Builder(this)
+            .setTitle(R.string.payments_import)
+            .setMessage(R.string.payments_import_explain)
+            .setView(input)
+            .setPositiveButton(
+                R.string.ok,
+                (d, w) -> {
+                  String text = input.getText().toString();
+                  input.setText("");
+                  importFrom(text);
+                })
+            .setNegativeButton(R.string.cancel, null)
+            .setNeutralButton(R.string.qrscan_title, (d, w) -> scanImportQr())
+            .create();
+    // no screenshots and no preview in the list of recent apps while the key is visible
+    if (dialog.getWindow() != null) {
+      dialog.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+    }
+    dialog.show();
+  }
+
+  private void scanImportQr() {
+    new com.google.zxing.integration.android.IntentIntegrator(this)
+        .setCaptureActivity(org.thoughtcrime.securesms.qr.QrActivity.class)
+        .addExtra(org.thoughtcrime.securesms.qr.QrActivity.EXTRA_SCAN_RELAY, true)
+        .addExtra(
+            org.thoughtcrime.securesms.qr.QrActivity.EXTRA_SCAN_TITLE, R.string.payments_import)
+        .initiateScan();
+  }
+
+  @Override
+  protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+    super.onActivityResult(requestCode, resultCode, data);
+    if (resultCode == RESULT_OK
+        && requestCode == com.google.zxing.integration.android.IntentIntegrator.REQUEST_CODE) {
+      com.google.zxing.integration.android.IntentResult result =
+          com.google.zxing.integration.android.IntentIntegrator.parseActivityResult(
+              resultCode, data);
+      if (result != null && result.getContents() != null) {
+        importFrom(result.getContents());
+      }
+    }
+  }
+
+  /**
+   * @param text secret key or recovery phrase as typed in, or the content of a scanned QR code
+   */
+  private void importFrom(String text) {
+    Util.runOnAnyBackgroundThread(
+        () -> {
+          java.util.List<WalletImport.Candidate> candidates = null;
+          try {
+            candidates = WalletImport.parse(WalletImport.textOfQr(text));
+          } catch (IllegalArgumentException e) {
+            // never log the reason: it may contain parts of the key
+          }
+          final java.util.List<WalletImport.Candidate> finalCandidates = candidates;
+          Util.runOnMain(
+              () -> {
+                if (isFinishing()) {
+                  return;
+                }
+                if (finalCandidates == null) {
+                  PaymentFlows.showMessage(this, getString(R.string.payments_import_invalid));
+                } else if (finalCandidates.size() == 1) {
+                  confirmImport(finalCandidates.get(0).keypair);
+                } else {
+                  chooseImport(finalCandidates);
+                }
+              });
+        });
+  }
+
+  /** A recovery phrase stands for several wallets: let the user pick the one they know. */
+  private void chooseImport(java.util.List<WalletImport.Candidate> candidates) {
+    CharSequence[] items = new CharSequence[candidates.size()];
+    for (int i = 0; i < items.length; i++) {
+      items[i] = candidates.get(i).keypair.getPublicKey().toBase58();
+    }
+    new AlertDialog.Builder(this)
+        .setTitle(R.string.payments_import_choose)
+        .setItems(items, (d, which) -> confirmImport(candidates.get(which).keypair))
+        .setNegativeButton(R.string.cancel, null)
+        .show();
+  }
+
+  private void confirmImport(SolanaKeypair keypair) {
+    new AlertDialog.Builder(this)
+        .setTitle(R.string.payments_import)
+        .setMessage(getString(R.string.payments_import_confirm, keypair.getPublicKey().toBase58()))
+        .setPositiveButton(
+            R.string.payments_import_now,
+            (d, w) -> {
+              if (PaymentAccess.isSelfCertified(dcContext)) {
+                WalletStore.setKeypair(dcContext, keypair, false);
+                render();
+              }
+            })
+        .setNegativeButton(R.string.cancel, null)
+        .show();
   }
 
   // Using

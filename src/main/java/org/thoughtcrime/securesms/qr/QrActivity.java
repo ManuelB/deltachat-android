@@ -42,6 +42,9 @@ public class QrActivity extends BaseActionBarActivity {
   private static final String TAG = "QrActivity";
   public static final String EXTRA_SCAN_RELAY = "scan_relay";
 
+  /** Optional string resource for the title if {@link #EXTRA_SCAN_RELAY} is used. */
+  public static final String EXTRA_SCAN_TITLE = "scan_title";
+
   private static final int REQUEST_CODE_IMAGE = 46243;
 
   private QrShowView qrShowView;
@@ -65,7 +68,11 @@ public class QrActivity extends BaseActionBarActivity {
 
     setSupportActionBar(ViewUtil.findById(this, R.id.toolbar));
     assert getSupportActionBar() != null;
-    getSupportActionBar().setTitle(scanRelay ? R.string.add_transport : R.string.menu_new_contact);
+    getSupportActionBar()
+        .setTitle(
+            scanRelay
+                ? getIntent().getIntExtra(EXTRA_SCAN_TITLE, R.string.add_transport)
+                : R.string.menu_new_contact);
     getSupportActionBar().setDisplayShowTitleEnabled(scanRelay);
     getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
