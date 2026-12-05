@@ -1,0 +1,293 @@
+package org.thoughtcrime.securesms.payments;
+
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
+
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.Collections;
+import java.util.Locale;
+import org.junit.Test;
+import org.thoughtcrime.securesms.payments.solana.Base58;
+import org.thoughtcrime.securesms.payments.solana.Base64;
+import org.thoughtcrime.securesms.payments.solana.SolanaKeypair;
+import org.thoughtcrime.securesms.payments.solana.SolanaPublicKey;
+import org.thoughtcrime.securesms.payments.solana.SolanaTransaction;
+
+public class PaymentsTest {
+  private static byte[] hex(String hex) {
+    byte[] bytes = new byte[hex.length() / 2];
+    for (int i = 0; i < bytes.length; i++) {
+      bytes[i] = (byte) Integer.parseInt(hex.substring(2 * i, 2 * i + 2), 16);
+    }
+    return bytes;
+  }
+
+  @Test
+  public void base58() {
+    assertArrayEquals(new byte[32], SolanaPublicKey.SYSTEM_PROGRAM.toBytes());
+    assertEquals("11111111111111111111111111111111", Base58.encode(new byte[32]));
+    assertEquals("StV1DL6CwTryKyV", Base58.encode("hello world".getBytes(StandardCharsets.UTF_8)));
+    assertArrayEquals(
+        "hello world".getBytes(StandardCharsets.UTF_8), Base58.decode("StV1DL6CwTryKyV"));
+    assertArrayEquals(new byte[] {0, 0, 1}, Base58.decode("112"));
+    String mint = "HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr";
+    assertEquals(mint, SolanaPublicKey.fromBase58(mint).toBase58());
+    try {
+      Base58.decode("0OIl");
+      fail();
+    } catch (IllegalArgumentException expected) {
+      // ok
+    }
+  }
+
+  @Test
+  public void base64() {
+    byte[] data = {0, 1, 2, (byte) 0xfb, (byte) 0xff};
+    assertEquals("AAEC+/8=", Base64.encode(data));
+    assertArrayEquals(data, Base64.decode("AAEC+/8="));
+    assertArrayEquals(data, Base64.decode("AAEC-_8"));
+    assertArrayEquals(data, Base64.decode("AAEC\n+/8=\n"));
+  }
+
+  /** Test vector 1 of RFC 8032, section 7.1. */
+  @Test
+  public void ed25519() {
+    SolanaKeypair keypair =
+        SolanaKeypair.fromSeed(
+            hex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60"));
+    assertArrayEquals(
+        hex("d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"),
+        keypair.getPublicKey().toBytes());
+    assertArrayEquals(
+        hex(
+            "e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e06522490155"
+                + "5fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b"),
+        keypair.sign(new byte[0]));
+
+    SolanaKeypair copy = SolanaKeypair.fromSecretKeyBase58(keypair.toSecretKeyBase58());
+    assertEquals(keypair.getPublicKey(), copy.getPublicKey());
+    assertEquals(64, Base58.decode(keypair.toSecretKeyBase58()).length);
+    assertEquals(
+        keypair.getPublicKey(),
+        SolanaKeypair.fromSecretKeyBase58(Base58.encode(keypair.getSeed())).getPublicKey());
+    assertTrue(keypair.getPublicKey().isOnCurve());
+  }
+
+  /**
+   * Token accounts as they exist on the network for the owners (checked with getAccountInfo on
+   * Devnet), see also {@link SolanaNetworkTest}.
+   */
+  @Test
+  public void associatedTokenAddress() {
+    for (String[] vector : SolanaNetworkTest.KNOWN_TOKEN_ACCOUNTS) {
+      SolanaPublicKey address =
+          SolanaPublicKey.associatedTokenAddress(SolanaPublicKey.fromBase58(vector[0]), Eurc.MINT);
+      assertEquals(vector[1], address.toBase58());
+      assertFalse(address.isOnCurve());
+    }
+  }
+
+  @Test
+  public void compactLengthAndTransactionLayout() {
+    SolanaKeypair payer = SolanaKeypair.fromSeed(new byte[32]);
+    SolanaKeypair sender = SolanaKeypair.fromSeed(hex(repeat("01", 32)));
+    SolanaPublicKey recipient = SolanaKeypair.fromSeed(hex(repeat("02", 32))).getPublicKey();
+    byte[] blockhash = hex(repeat("ab", 32));
+
+    SolanaTransaction tx =
+        EurcTransfer.build(
+            payer.getPublicKey(), sender.getPublicKey(), recipient, 1_500_000, blockhash);
+    // fee payer first, then the owner of the tokens
+    assertEquals(2, tx.getSigners().size());
+    assertEquals(payer.getPublicKey(), tx.getSigners().get(0));
+    assertEquals(sender.getPublicKey(), tx.getSigners().get(1));
+
+    byte[] message = tx.getMessage();
+    // header: 2 signers, 1 of them readonly (the sender), 5 readonly non-signers
+    // (recipient, mint, system program, token program, associated token program)
+    assertEquals(2, message[0]);
+    assertEquals(1, message[1]);
+    assertEquals(5, message[2]);
+    // 9 accounts: payer, sender, 2 token accounts, and the 5 readonly ones
+    assertEquals(9, message[3]);
+    assertArrayEquals(payer.getPublicKey().toBytes(), java.util.Arrays.copyOfRange(message, 4, 36));
+    assertArrayEquals(blockhash, java.util.Arrays.copyOfRange(message, 4 + 9 * 32, 4 + 10 * 32));
+    assertEquals(2, message[4 + 10 * 32]); // instructions
+    // the transfer instruction ends the message: 10 bytes of data
+    byte[] data = java.util.Arrays.copyOfRange(message, message.length - 10, message.length);
+    assertArrayEquals(hex("0c60e316000000000006"), data);
+
+    assertFalse(tx.isFullySigned());
+    tx.sign(payer);
+    tx.sign(sender);
+    assertTrue(tx.isFullySigned());
+    byte[] raw = tx.serialize(false);
+    assertEquals(1 + 2 * 64 + message.length, raw.length);
+    assertEquals(2, raw[0]);
+    assertEquals(Base58.encode(java.util.Arrays.copyOfRange(raw, 1, 65)), tx.getId());
+
+    // sender pays the fee: one signature
+    SolanaTransaction own =
+        EurcTransfer.build(sender.getPublicKey(), sender.getPublicKey(), recipient, 1, blockhash);
+    assertEquals(Collections.singletonList(sender.getPublicKey()), own.getSigners());
+    assertEquals(1, own.getMessage()[0]);
+    assertEquals(0, own.getMessage()[1]);
+    try {
+      own.sign(payer);
+      fail();
+    } catch (IllegalArgumentException expected) {
+      // ok
+    }
+
+    try {
+      EurcTransfer.build(
+          sender.getPublicKey(), sender.getPublicKey(), sender.getPublicKey(), 1, blockhash);
+      fail();
+    } catch (IllegalArgumentException expected) {
+      // ok
+    }
+    try {
+      // token accounts and programs are not wallets
+      EurcTransfer.build(
+          sender.getPublicKey(),
+          sender.getPublicKey(),
+          SolanaPublicKey.associatedTokenAddress(recipient, Eurc.MINT),
+          1,
+          blockhash);
+      fail();
+    } catch (IllegalArgumentException expected) {
+      // ok
+    }
+  }
+
+  private static String repeat(String s, int times) {
+    StringBuilder sb = new StringBuilder();
+    for (int i = 0; i < times; i++) {
+      sb.append(s);
+    }
+    return sb.toString();
+  }
+
+  @Test
+  public void eurcAmounts() {
+    assertEquals(12_500_000, Eurc.parse("12,50"));
+    assertEquals(12_500_000, Eurc.parse(" 12.5 "));
+    assertEquals(1, Eurc.parse("0.000001"));
+    assertEquals(500_000, Eurc.parse(".5"));
+    assertEquals(3_000_000, Eurc.parse("3"));
+    assertEquals(3_000_000, Eurc.parse("3."));
+    for (String bad :
+        new String[] {
+          "", "0", "0,00", "-1", "1e3", "1.0000001", "1,000.50", "abc", "1 2", null, "9999999999999"
+        }) {
+      try {
+        Eurc.parse(bad);
+        fail(String.valueOf(bad));
+      } catch (IllegalArgumentException expected) {
+        // ok
+      }
+    }
+    assertEquals("12.5", Eurc.toPlainString(12_500_000));
+    assertEquals("100", Eurc.toPlainString(100_000_000));
+    assertEquals("0.000001", Eurc.toPlainString(1));
+    assertEquals("12,50 EURC", Eurc.format(12_500_000, Locale.GERMANY));
+    assertEquals("1,234.567891 EURC", Eurc.format(1_234_567_891L, Locale.US));
+  }
+
+  @Test
+  public void paymentRequestLink() {
+    SolanaPublicKey wallet = SolanaKeypair.fromSeed(new byte[32]).getPublicKey();
+    PaymentRequestLink link = new PaymentRequestLink(wallet, 12_500_000, "Pizza & Getränke");
+    String url = link.toUrl();
+    assertEquals(
+        "solana:"
+            + wallet.toBase58()
+            + "?spl-token=HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr&amount=12.5"
+            + "&message=Pizza%20%26%20Getr%C3%A4nke",
+        url);
+
+    PaymentRequestLink parsed = PaymentRequestLink.findIn("Bitte zahle:\n" + url + "\nDanke!");
+    assertNotNull(parsed);
+    assertEquals(wallet, parsed.recipient);
+    assertEquals(12_500_000, parsed.amount);
+    assertEquals("Pizza & Getränke", parsed.message);
+
+    PaymentRequestLink addressOnly =
+        PaymentRequestLink.parse(new PaymentRequestLink(wallet, 0, null).toUrl());
+    assertEquals(0, addressOnly.amount);
+    assertEquals("", addressOnly.message);
+
+    // SOL or other tokens must not be mistaken for EURC
+    assertNull(PaymentRequestLink.findIn("solana:" + wallet.toBase58() + "?amount=5"));
+    assertNull(
+        PaymentRequestLink.findIn(
+            "solana:"
+                + wallet.toBase58()
+                + "?amount=5&spl-token=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"));
+    // not a wallet
+    assertNull(
+        PaymentRequestLink.findIn(
+            "solana:"
+                + SolanaPublicKey.associatedTokenAddress(wallet, Eurc.MINT).toBase58()
+                + "?amount=5&spl-token=HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr"));
+    assertNull(PaymentRequestLink.findIn("no link, see https://example.org/solana:abc"));
+    assertNull(PaymentRequestLink.findIn(null));
+  }
+
+  /** The Ed25519 primary key of an OpenPGP key is the key pair of a Solana wallet. */
+  @Test
+  public void walletFromOpenPgpKey() throws Exception {
+    File dir = new File("jni/deltachat-core-rust/test-data/key");
+    for (String name : new String[] {"carol-certified", "alice"}) {
+      File secretFile = new File(dir, name + "-secret.asc");
+      assertTrue(secretFile.getAbsolutePath(), secretFile.exists());
+      String armored = new String(Files.readAllBytes(secretFile.toPath()), StandardCharsets.UTF_8);
+      byte[] secretKey = OpenPgpEd25519.dearmor(armored);
+      byte[] seed = OpenPgpEd25519.secretSeed(secretKey);
+      byte[] publicKey = OpenPgpEd25519.publicKey(secretKey);
+      assertEquals(32, publicKey.length);
+      assertArrayEquals(publicKey, SolanaKeypair.fromSeed(seed).getPublicKey().toBytes());
+
+      File publicFile = new File(dir, name + "-public.asc");
+      if (publicFile.exists()) {
+        String armoredPublic =
+            new String(Files.readAllBytes(publicFile.toPath()), StandardCharsets.UTF_8);
+        byte[] binaryPublic = OpenPgpEd25519.dearmor(armoredPublic);
+        assertArrayEquals(publicKey, OpenPgpEd25519.publicKey(binaryPublic));
+        try {
+          OpenPgpEd25519.secretSeed(binaryPublic);
+          fail();
+        } catch (OpenPgpEd25519.UnsupportedKeyException expected) {
+          // ok
+        }
+      }
+    }
+
+    // RSA keys cannot be wallets
+    String rsa =
+        new String(
+            Files.readAllBytes(
+                new File("jni/deltachat-core-rust/assets/trusted-certifiers/governikus.asc")
+                    .toPath()),
+            StandardCharsets.UTF_8);
+    try {
+      OpenPgpEd25519.publicKey(OpenPgpEd25519.dearmor(rsa));
+      fail();
+    } catch (OpenPgpEd25519.UnsupportedKeyException expected) {
+      // ok
+    }
+    try {
+      OpenPgpEd25519.publicKey(new byte[] {(byte) 0xc6, 40, 4, 0});
+      fail();
+    } catch (OpenPgpEd25519.UnsupportedKeyException expected) {
+      // ok
+    }
+  }
+}

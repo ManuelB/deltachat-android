@@ -38,6 +38,11 @@
             android:summary="@string/pref_sign_unencrypted_explain" />
 
         <Preference
+            android:key="pref_payments"
+            android:title="@string/payments_title"
+            android:summary="@string/payments_summary" />
+
+        <Preference
             android:key="pref_certify_key"
             android:title="@string/key_certify_title"
             android:summary="@string/key_certify_summary" />

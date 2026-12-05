@@ -15,6 +15,7 @@ import com.b44t.messenger.DcContext;
 import org.thoughtcrime.securesms.ConversationActivity;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.connect.DcHelper;
+import org.thoughtcrime.securesms.payments.PaymentFlows;
 import org.thoughtcrime.securesms.qr.QrCodeHandler;
 
 public class LongClickCopySpan extends ClickableSpan {
@@ -48,6 +49,9 @@ public class LongClickCopySpan extends ClickableSpan {
       } catch (Exception e) {
         e.printStackTrace();
       }
+    } else if (widget.getContext() instanceof Activity
+        && PaymentFlows.onLinkClicked((Activity) widget.getContext(), url)) {
+      // payment request, handled
     } else if (Util.isInviteURL(url)) {
       QrCodeHandler qrCodeHandler = new QrCodeHandler((Activity) widget.getContext());
       qrCodeHandler.handleOnlySecureJoinQr(url, SecurejoinSource.InternalLink, null);

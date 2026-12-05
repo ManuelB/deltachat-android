@@ -5,10 +5,12 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import com.b44t.messenger.DcContact;
+import com.b44t.messenger.DcContext;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import org.thoughtcrime.securesms.R;
+import org.thoughtcrime.securesms.payments.WalletStore;
 
 /**
  * Small icons shown next to the name of a contact, telling what is known about the contact. The
@@ -25,8 +27,8 @@ public enum ContactBadge {
   /**
    * The contact has a Solana wallet that EURC can be sent to.
    *
-   * <p>Prepared for the next step: the core does not know wallets of contacts yet, so {@link
-   * #of(DcContact)} never returns this badge.
+   * <p>Shown if a wallet is linked with the contact, which happens when a verified payment request
+   * of the contact is received, see {@link org.thoughtcrime.securesms.payments.PaymentRequests}.
    */
   SOLANA_EURC_WALLET(
       R.drawable.ic_badge_solana_eurc_wallet, R.string.contact_badge_solana_eurc_wallet);
@@ -43,7 +45,8 @@ public enum ContactBadge {
   }
 
   /** Returns the badges to show for the given contact. */
-  public static @NonNull List<ContactBadge> of(@Nullable DcContact contact) {
+  public static @NonNull List<ContactBadge> of(
+      @NonNull DcContext dcContext, @Nullable DcContact contact) {
     List<ContactBadge> badges = new ArrayList<>();
     if (contact == null) {
       return badges;
@@ -54,7 +57,9 @@ public enum ContactBadge {
       badges.add(GOVERNIKUS_CERTIFIED_KEY);
     }
 
-    // SOLANA_EURC_WALLET: to be added here as soon as wallets of contacts are known.
+    if (WalletStore.getContactWallet(dcContext, contact.getId()) != null) {
+      badges.add(SOLANA_EURC_WALLET);
+    }
 
     return badges;
   }

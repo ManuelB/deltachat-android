@@ -1,0 +1,143 @@
+package org.thoughtcrime.securesms.payments;
+
+import android.text.TextUtils;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import com.b44t.messenger.DcContext;
+import org.thoughtcrime.securesms.payments.solana.SolanaKeypair;
+import org.thoughtcrime.securesms.payments.solana.SolanaPublicKey;
+import org.thoughtcrime.securesms.payments.solana.SolanaRpc;
+
+/**
+ * Stores the Solana wallet of a profile and the wallets known for its contacts.
+ *
+ * <p>Everything is kept in the database of the profile (as "ui." config values), next to the
+ * OpenPGP key of the profile. The wallet is therefore part of backups and moves to other devices
+ * together with the profile.
+ */
+public final class WalletStore {
+  private static final String KEY_SECRET = "ui.solana.secret_key";
+  private static final String KEY_FROM_OPENPGP = "ui.solana.from_openpgp_key";
+  private static final String KEY_NETWORK = "ui.solana.network";
+  private static final String KEY_RPC_URL = "ui.solana.rpc_url";
+  private static final String KEY_CONTACT_WALLET = "ui.solana.contact_wallet.";
+
+  /** The Solana networks. Money on Devnet is play money for testing. */
+  public enum Network {
+    DEVNET("devnet", "https://api.devnet.solana.com"),
+    MAINNET("mainnet", "https://api.mainnet-beta.solana.com");
+
+    public final String id;
+    public final String defaultRpcUrl;
+
+    Network(String id, String defaultRpcUrl) {
+      this.id = id;
+      this.defaultRpcUrl = defaultRpcUrl;
+    }
+  }
+
+  private WalletStore() {}
+
+  public static boolean hasWallet(@NonNull DcContext dcContext) {
+    return !TextUtils.isEmpty(dcContext.getConfig(KEY_SECRET));
+  }
+
+  /** Returns the wallet of the profile or null if there is none. */
+  public static @Nullable SolanaKeypair getKeypair(@NonNull DcContext dcContext) {
+    String secret = dcContext.getConfig(KEY_SECRET);
+    if (TextUtils.isEmpty(secret)) {
+      return null;
+    }
+    try {
+      return SolanaKeypair.fromSecretKeyBase58(secret);
+    } catch (IllegalArgumentException e) {
+      return null;
+    }
+  }
+
+  /**
+   * Sets the wallet of the profile. An existing wallet is never replaced: remove it explicitly
+   * before, so that money cannot become unreachable by accident.
+   *
+   * @return false if there is a wallet already
+   */
+  public static boolean setKeypair(
+      @NonNull DcContext dcContext, @NonNull SolanaKeypair keypair, boolean fromOpenPgpKey) {
+    if (hasWallet(dcContext)) {
+      return false;
+    }
+    dcContext.setConfig(KEY_SECRET, keypair.toSecretKeyBase58());
+    dcContext.setConfig(KEY_FROM_OPENPGP, fromOpenPgpKey ? "1" : "0");
+    return true;
+  }
+
+  public static void removeWallet(@NonNull DcContext dcContext) {
+    dcContext.setConfig(KEY_SECRET, null);
+    dcContext.setConfig(KEY_FROM_OPENPGP, null);
+  }
+
+  /** Whether the wallet uses the key of the OpenPGP key of the profile. */
+  public static boolean isFromOpenPgpKey(@NonNull DcContext dcContext) {
+    return "1".equals(dcContext.getConfig(KEY_FROM_OPENPGP));
+  }
+
+  /** The network to use; Devnet (play money) unless Mainnet was chosen explicitly. */
+  public static @NonNull Network getNetwork(@NonNull DcContext dcContext) {
+    return Network.MAINNET.id.equals(dcContext.getConfig(KEY_NETWORK))
+        ? Network.MAINNET
+        : Network.DEVNET;
+  }
+
+  public static void setNetwork(@NonNull DcContext dcContext, @NonNull Network network) {
+    dcContext.setConfig(KEY_NETWORK, network.id);
+    // a custom node belongs to one network
+    dcContext.setConfig(KEY_RPC_URL, null);
+  }
+
+  /** The node to talk to: the custom one if set, otherwise the public node of the network. */
+  public static @NonNull String getRpcUrl(@NonNull DcContext dcContext) {
+    String custom = dcContext.getConfig(KEY_RPC_URL);
+    return TextUtils.isEmpty(custom) ? getNetwork(dcContext).defaultRpcUrl : custom;
+  }
+
+  public static @NonNull String getCustomRpcUrl(@NonNull DcContext dcContext) {
+    String custom = dcContext.getConfig(KEY_RPC_URL);
+    return custom == null ? "" : custom;
+  }
+
+  public static void setCustomRpcUrl(@NonNull DcContext dcContext, @Nullable String url) {
+    dcContext.setConfig(KEY_RPC_URL, TextUtils.isEmpty(url) ? null : url.trim());
+  }
+
+  public static @NonNull SolanaRpc getRpc(@NonNull DcContext dcContext) {
+    return new SolanaRpc(getRpcUrl(dcContext));
+  }
+
+  /** Link showing the transaction in a block explorer. */
+  public static @NonNull String getExplorerUrl(@NonNull DcContext dcContext, @NonNull String id) {
+    String url = "https://explorer.solana.com/tx/" + id;
+    return getNetwork(dcContext) == Network.DEVNET ? url + "?cluster=devnet" : url;
+  }
+
+  /**
+   * Returns the wallet linked with the contact or null. Wallets are linked by {@link
+   * PaymentRequests} after verifying who announced them.
+   */
+  public static @Nullable SolanaPublicKey getContactWallet(
+      @NonNull DcContext dcContext, int contactId) {
+    String address = dcContext.getConfig(KEY_CONTACT_WALLET + contactId);
+    if (TextUtils.isEmpty(address)) {
+      return null;
+    }
+    try {
+      return SolanaPublicKey.fromBase58(address);
+    } catch (IllegalArgumentException e) {
+      return null;
+    }
+  }
+
+  static void setContactWallet(
+      @NonNull DcContext dcContext, int contactId, @NonNull SolanaPublicKey wallet) {
+    dcContext.setConfig(KEY_CONTACT_WALLET + contactId, wallet.toBase58());
+  }
+}

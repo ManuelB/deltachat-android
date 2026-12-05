@@ -5,6 +5,7 @@ import android.text.Spanned;
 import android.text.style.URLSpan;
 import android.text.util.Linkify;
 import java.util.regex.Pattern;
+import org.thoughtcrime.securesms.payments.PaymentRequestLink;
 
 /* Utility for text linkify-ing */
 public class Linkifier {
@@ -101,6 +102,12 @@ public class Linkifier {
     // linkify commands such as `/echo` -
     // do this first to avoid `/xkcd_123456` to be treated partly as a phone number
     if (clickable && Linkify.addLinks(messageBody, CMD_PATTERN, "cmd:", null, null)) {
+      // replace URLSpan so that it is not removed on the next addLinks() call
+      replaceURLSpan(messageBody, false, clickable);
+    }
+
+    // payment requests, see PaymentRequestLink
+    if (clickable && Linkify.addLinks(messageBody, PaymentRequestLink.PATTERN, null, null, null)) {
       // replace URLSpan so that it is not removed on the next addLinks() call
       replaceURLSpan(messageBody, false, clickable);
     }

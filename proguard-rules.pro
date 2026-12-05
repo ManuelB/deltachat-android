@@ -26,3 +26,6 @@
 # Keep Media3 classes that use reflection
 -keep class androidx.media3.** { *; }
 -dontwarn android.media.metrics.**
+
+# Ed25519 library of the Solana wallet: only used on desktop JVMs for decoding X.509 keys
+-dontwarn sun.security.x509.X509Key

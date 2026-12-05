@@ -117,6 +117,7 @@ import org.thoughtcrime.securesms.mms.GlideApp;
 import org.thoughtcrime.securesms.mms.GlideRequests;
 import org.thoughtcrime.securesms.mms.QuoteModel;
 import org.thoughtcrime.securesms.mms.SlideDeck;
+import org.thoughtcrime.securesms.payments.PaymentFlows;
 import org.thoughtcrime.securesms.permissions.Permissions;
 import org.thoughtcrime.securesms.providers.PersistentBlobProvider;
 import org.thoughtcrime.securesms.recipients.Recipient;
@@ -580,6 +581,10 @@ public class ConversationActivity extends PassphraseRequiredActionBarActivity
       menu.findItem(R.id.menu_show_map).setVisible(false);
     }
 
+    boolean paymentChat = PaymentFlows.isPaymentChat(dcChat);
+    menu.findItem(R.id.menu_send_money).setVisible(paymentChat);
+    menu.findItem(R.id.menu_request_money).setVisible(paymentChat);
+
     menu.findItem(R.id.menu_start_call)
         .setVisible(
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
@@ -700,6 +705,12 @@ public class ConversationActivity extends PassphraseRequiredActionBarActivity
       return true;
     } else if (itemId == R.id.menu_ephemeral_messages) {
       handleEphemeralMessages();
+      return true;
+    } else if (itemId == R.id.menu_send_money) {
+      PaymentFlows.sendMoney(this, chatId);
+      return true;
+    } else if (itemId == R.id.menu_request_money) {
+      PaymentFlows.requestMoney(this, chatId);
       return true;
     }
 

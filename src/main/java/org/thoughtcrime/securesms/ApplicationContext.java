@@ -42,6 +42,7 @@ import org.thoughtcrime.securesms.jobmanager.JobManager;
 import org.thoughtcrime.securesms.notifications.FcmReceiveService;
 import org.thoughtcrime.securesms.notifications.InChatSounds;
 import org.thoughtcrime.securesms.notifications.NotificationCenter;
+import org.thoughtcrime.securesms.payments.PaymentRequests;
 import org.thoughtcrime.securesms.util.AndroidSignalProtocolLogger;
 import org.thoughtcrime.securesms.util.DynamicTheme;
 import org.thoughtcrime.securesms.util.Prefs;
@@ -173,6 +174,11 @@ public class ApplicationContext extends Application {
                             break;
                           }
                           if (isInitialized) {
+                            if (event.getId() == DcContext.DC_EVENT_INCOMING_MSG) {
+                              // link wallets announced by verified payment requests
+                              PaymentRequests.onIncomingMessage(
+                                  this, event.getAccountId(), event.getData2Int());
+                            }
                             eventCenter.handleEvent(event);
                           } else {
                             // not fully initialized, only handle logging events,

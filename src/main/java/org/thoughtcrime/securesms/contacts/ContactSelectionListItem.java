@@ -88,7 +88,7 @@ public class ContactSelectionListItem extends LinearLayout {
     this.nameView.setTypeface(null, Typeface.NORMAL);
     String subtitle = DateUtils.getStatusLine(getContext(), contact, true);
     setText(name, subtitle);
-    this.badgesView.setBadges(ContactBadge.of(contact));
+    this.badgesView.setBadges(ContactBadge.of(DcHelper.getContext(getContext()), contact));
 
     if (multiSelect) this.checkBox.setVisibility(View.VISIBLE);
     else this.checkBox.setVisibility(View.GONE);

@@ -55,6 +55,14 @@
         app:showAsAction="always" />
 
     <item
+        android:id="@+id/menu_send_money"
+        android:title="@string/payments_send_money" />
+
+    <item
+        android:id="@+id/menu_request_money"
+        android:title="@string/payments_request_money" />
+
+    <item
         android:id="@+id/menu_ephemeral_messages"
         android:title="@string/ephemeral_messages" />
 

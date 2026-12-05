@@ -35,6 +35,7 @@ import org.thoughtcrime.securesms.StatsSending;
 import org.thoughtcrime.securesms.connect.DcEventCenter;
 import org.thoughtcrime.securesms.keys.KeyCertifyActivity;
 import org.thoughtcrime.securesms.keys.KeyImportHelper;
+import org.thoughtcrime.securesms.payments.WalletActivity;
 import org.thoughtcrime.securesms.proxy.ProxySettingsActivity;
 import org.thoughtcrime.securesms.relay.RelayListActivity;
 import org.thoughtcrime.securesms.util.Prefs;
@@ -71,6 +72,15 @@ public class AdvancedPreferenceFragment extends ListSummaryPreferenceFragment
       importKey.setOnPreferenceClickListener(
           (preference) -> {
             keyImportHelper.showImportDialog();
+            return true;
+          });
+    }
+
+    Preference payments = this.findPreference("pref_payments");
+    if (payments != null) {
+      payments.setOnPreferenceClickListener(
+          (preference) -> {
+            startActivity(new Intent(requireActivity(), WalletActivity.class));
             return true;
           });
     }
