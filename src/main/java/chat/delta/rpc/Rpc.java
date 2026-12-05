@@ -1239,6 +1239,18 @@ public class Rpc {
   }
 
   /**
+   * Prepares the own OpenPGP key for being certified, e.g. by Governikus:
+   * makes sure the key has the User ID `Name <addr>` with the display name
+   * and the primary address of the profile and expires 5 years from now.
+   * <p>
+   * Returns the User ID and the timestamp of the expiration as strings.
+   * Fails if no name is set for the profile.
+   */
+  public java.util.List<String> prepareSelfKeyForCertification(Integer accountId) throws RpcException {
+    return transport.callForResult(new TypeReference<java.util.List<String>>(){}, "prepare_self_key_for_certification", mapper.valueToTree(accountId));
+  }
+
+  /**
    * Sends `text` as a hidden message exchanging payment data to the 1:1 chat.
    * <p>
    * The message is sent end-to-end encrypted and signed only;

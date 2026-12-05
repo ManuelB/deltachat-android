@@ -1266,7 +1266,8 @@
     <string name="key_import_protected">This key is protected by a passphrase or does not contain all secret key parts, so it cannot be used here.\n\nRemove the passphrase before exporting the key.</string>
     <string name="key_certify_title">Certify Key with ID Card</string>
     <string name="key_certify_summary">Let Governikus confirm your name on your key using the online ID function of the German ID card</string>
-    <string name="key_certify_exported">Your public key was saved to the \"Downloads\" folder as:\n\n%1$s\n\nChoose this file in the upload form on the following page.\n\nGovernikus only certifies keys that contain your name as written on your ID card. For the identification, you need the AusweisApp.</string>
+    <string name="key_certify_exported">Your public key was saved to the \"Downloads\" folder as:\n\n%1$s\n\nIt is issued to:\n%2$s\nValid until: %3$s\n\nCheck name and e-mail address: Governikus only certifies keys that contain your name as it is written on your ID card. If something is wrong, cancel and change your name in the profile.\n\nChoose the file in the upload form on the following page. You need the AusweisApp for the identification.</string>
+    <string name="key_certify_name_missing">Set your name in the profile first, as it is written on your ID card. It becomes part of the key, and Governikus only certifies keys with your name.</string>
     <string name="key_certify_ausweisapp_missing">For the identification, the AusweisApp is needed. Install it now?</string>
     <!-- QR code that sets up a complete profile: name, address, password, servers and OpenPGP key -->
     <string name="profile_qr_title">Set Up Profile</string>

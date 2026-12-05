@@ -28,7 +28,30 @@ klärt, **wer** das Gegenüber ist und **wohin** das Geld geht:
 | Bestätigte Wallet | Eigene Wallet, für die eine gültige Wallet-Erklärung (Abschnitt 4.3) des Kontakts vorliegt. |
 | Unbestätigte Wallet | Wallet, die nur genannt wurde, z. B. als Solana-Pay-Link in einer Nachricht, ohne Wallet-Erklärung. |
 
-## 2. Automatische Erkennung der Governikus-Beglaubigung
+## 2. Beglaubigung durch Governikus
+
+### 2.1 Schlüssel für die Beglaubigung vorbereiten
+
+Governikus bestätigt, dass eine User-ID zu einer identifizierten Person gehört, und beglaubigt
+daher nur User-IDs mit dem Namen der Person. Vom Core erzeugte Schlüssel haben die User-ID
+`<Adresse>` und kein Ablaufdatum. Bevor der öffentliche Schlüssel für Governikus exportiert wird,
+bereitet der Core ihn deshalb vor (`prepare_self_key_for_certification`):
+
+- Die User-ID lautet `Name <Adresse>` mit dem **Profilnamen** und der **primären Adresse des
+  Profils**. Zeichen, die in User-IDs Kommentar und Adresse begrenzen (`<>()`), werden aus dem Namen
+  entfernt. Ist kein Profilname gesetzt oder die Adresse ungültig, bricht der Vorgang mit einem
+  Hinweis ab.
+- Die neue Selbstsignatur der User-ID setzt den Ablauf des Schlüssels auf **5 Jahre** ab der
+  Vorbereitung. Der Unterschlüssel für die Verschlüsselung erhält kein Ablaufdatum, und der
+  Schlüssel, den Kontakte per Autocrypt erhalten, läuft weiterhin nicht ab: Chats brechen also nicht
+  ab, wenn die Beglaubigung nicht erneuert wird.
+- User-IDs, die bereits beglaubigt sind, bleiben erhalten; unbeglaubigte andere User-IDs werden
+  entfernt, damit der exportierte Schlüssel genau das zeigt, was beglaubigt werden soll.
+- Schlüsselmaterial und Fingerprint ändern sich nicht. Ist der Schlüssel bereits vorbereitet und
+  noch mindestens ein halbes Jahr gültig, bleibt er unverändert.
+- Die App zeigt vor dem Hochladen User-ID und Ablaufdatum zur Kontrolle an.
+
+### 2.2 Automatische Erkennung der Beglaubigung
 
 Governikus sendet den beglaubigten öffentlichen Schlüssel per E-Mail an die Adresse aus der
 User-ID. Der Core erkennt ihn beim Empfang, unabhängig von Absender, Betreff und Sprache:

@@ -215,23 +215,43 @@ public class KeyCertifyActivity extends WebViewActivity {
   private void doExportPublicKeyAndStart() {
     Rpc rpc = DcHelper.getRpc(this);
     int accountId = DcHelper.getContext(this).getAccountId();
+    if (TextUtils.isEmpty(DcHelper.getContext(this).getConfig("displayname"))) {
+      // Governikus confirms the name; a key without name cannot be certified
+      new AlertDialog.Builder(this)
+          .setTitle(R.string.key_certify_title)
+          .setMessage(R.string.key_certify_name_missing)
+          .setCancelable(false)
+          .setPositiveButton(R.string.ok, (dialog, which) -> finish())
+          .show();
+      return;
+    }
     Util.runOnAnyBackgroundThread(
         () -> {
           String fileName = null;
+          String userId = null;
+          long expires = 0;
           String error = null;
           try {
+            // the key gets the name and the address of the profile and is valid for 5 years
+            java.util.List<String> prepared = rpc.prepareSelfKeyForCertification(accountId);
+            userId = prepared.get(0);
+            expires = Long.parseLong(prepared.get(1));
             fileName = exportPublicKey(rpc, accountId);
           } catch (Exception e) {
             Log.w(TAG, "Cannot export public key", e);
             error = TextUtils.isEmpty(e.getMessage()) ? e.toString() : e.getMessage();
           }
           final String finalFileName = fileName;
+          final String finalUserId = userId;
+          final long finalExpires = expires;
           final String finalError = error;
-          Util.runOnMain(() -> onPublicKeyExported(finalFileName, finalError));
+          Util.runOnMain(
+              () -> onPublicKeyExported(finalFileName, finalUserId, finalExpires, finalError));
         });
   }
 
-  private void onPublicKeyExported(@Nullable String fileName, @Nullable String error) {
+  private void onPublicKeyExported(
+      @Nullable String fileName, @Nullable String userId, long expires, @Nullable String error) {
     if (isFinishing() || isDestroyed() || webView == null) {
       return;
     }
@@ -245,7 +265,13 @@ public class KeyCertifyActivity extends WebViewActivity {
     }
     new AlertDialog.Builder(this)
         .setTitle(R.string.key_certify_title)
-        .setMessage(getString(R.string.key_certify_exported, fileName))
+        .setMessage(
+            getString(
+                R.string.key_certify_exported,
+                fileName,
+                userId,
+                java.text.DateFormat.getDateInstance(java.text.DateFormat.LONG)
+                    .format(new java.util.Date(expires * 1000))))
         .setCancelable(false)
         .setPositiveButton(R.string.ok, (dialog, which) -> webView.loadUrl(getServiceUrl()))
         .setNegativeButton(R.string.cancel, (dialog, which) -> finish())

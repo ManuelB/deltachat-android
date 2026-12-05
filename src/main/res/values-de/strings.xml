@@ -1261,7 +1261,8 @@
     <string name="key_import_protected">Dieser Schlüssel ist mit einer Passphrase geschützt oder enthält nicht alle geheimen Schlüsselteile und kann daher hier nicht verwendet werden.\n\nEntferne die Passphrase, bevor du den Schlüssel exportierst.</string>
     <string name="key_certify_title">Schlüssel mit Personalausweis beglaubigen</string>
     <string name="key_certify_summary">Deinen Namen im Schlüssel von Governikus mit der Online-Ausweisfunktion bestätigen lassen</string>
-    <string name="key_certify_exported">Dein öffentlicher Schlüssel wurde im Ordner \"Downloads\" gespeichert als:\n\n%1$s\n\nWähle diese Datei im Upload-Formular auf der folgenden Seite aus.\n\nGovernikus beglaubigt nur Schlüssel, die deinen Namen so enthalten, wie er auf dem Ausweis steht. Für die Identifizierung brauchst du die AusweisApp.</string>
+    <string name="key_certify_exported">Dein öffentlicher Schlüssel wurde im Ordner \"Downloads\" gespeichert als:\n\n%1$s\n\nEr lautet auf:\n%2$s\nGültig bis: %3$s\n\nPrüfe Name und E-Mail-Adresse: Governikus beglaubigt nur Schlüssel, die deinen Namen so enthalten, wie er auf dem Ausweis steht. Stimmt etwas nicht, brich ab und ändere deinen Namen im Profil.\n\nWähle die Datei im Upload-Formular auf der folgenden Seite aus. Für die Identifizierung brauchst du die AusweisApp.</string>
+    <string name="key_certify_name_missing">Lege zuerst deinen Namen im Profil fest, so wie er auf dem Ausweis steht. Er wird Teil des Schlüssels, und Governikus beglaubigt nur Schlüssel mit deinem Namen.</string>
     <string name="key_certify_ausweisapp_missing">Für die Identifizierung wird die AusweisApp benötigt. Jetzt installieren?</string>
     <!-- QR code that sets up a complete profile: name, address, password, servers and OpenPGP key -->
     <string name="profile_qr_title">Profil einrichten</string>
