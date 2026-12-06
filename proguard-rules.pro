@@ -38,3 +38,10 @@
 -dontwarn net.sf.scuba.**
 -dontwarn org.bouncycastle.**
 -dontwarn javax.naming.**
+
+# ML Kit (text recognition for the machine readable zone of passports) finds its components
+# by instantiating the registrars named in the manifest by reflection.
+# Without their constructors, TextRecognition.getClient() throws a NullPointerException.
+-keep class * implements com.google.firebase.components.ComponentRegistrar {
+    <init>();
+}
