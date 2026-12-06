@@ -8,10 +8,12 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import chat.delta.rpc.Rpc;
 import chat.delta.rpc.RpcException;
 import com.b44t.messenger.DcContact;
@@ -53,10 +55,17 @@ public class LicenseProofActivity extends PassphraseRequiredActionBarActivity {
           result -> {
             Intent data = result.getData();
             if (result.getResultCode() != Activity.RESULT_OK || data == null) {
+              // the user left the scanner
               return;
             }
-            String barcode = data.getStringExtra(RegistrationQrActivity.QRDATA_EXTRA);
-            if (barcode != null) {
+            // scanned codes are returned by the scanner library, pasted ones by the activity
+            String barcode = data.getStringExtra(Intents.Scan.RESULT);
+            if (barcode == null) {
+              barcode = data.getStringExtra(RegistrationQrActivity.QRDATA_EXTRA);
+            }
+            if (barcode == null || barcode.isEmpty()) {
+              showFailure(getString(R.string.license_proof_nothing_scanned));
+            } else {
               createProof(barcode);
             }
           });
@@ -97,6 +106,7 @@ public class LicenseProofActivity extends PassphraseRequiredActionBarActivity {
     intent.putExtra(RegistrationQrActivity.RAW_SCAN_EXTRA, true);
     intent.putExtra(
         RegistrationQrActivity.TITLE_EXTRA, getString(R.string.license_proof_scan_title));
+    intent.putExtra(RegistrationQrActivity.HINT_EXTRA, getString(R.string.license_proof_scan_hint));
     scanLauncher.launch(intent);
   }
 
@@ -110,6 +120,7 @@ public class LicenseProofActivity extends PassphraseRequiredActionBarActivity {
     int accountId = dcContext.getAccountId();
     setBusy(true);
     statusView.setText(R.string.license_proof_creating);
+    Toast.makeText(this, R.string.license_proof_scanned, Toast.LENGTH_SHORT).show();
     Util.runOnAnyBackgroundThread(
         () -> {
           List<String> proof = null;
@@ -129,15 +140,35 @@ public class LicenseProofActivity extends PassphraseRequiredActionBarActivity {
                   return;
                 }
                 setBusy(false);
-                if (finalProof != null) {
+                if (finalProof != null && finalProof.size() >= 4) {
                   showProof(finalProof);
+                  new AlertDialog.Builder(this)
+                      .setTitle(R.string.license_proof_done_title)
+                      .setMessage(
+                          getString(
+                              R.string.license_proof_done,
+                              finalProof.get(2),
+                              finalProof.get(1),
+                              formatDate(finalProof.get(3))))
+                      .setPositiveButton(R.string.ok, null)
+                      .show();
                 } else {
-                  statusView.setText(
+                  showFailure(
                       getString(
                           R.string.license_proof_failed, finalError == null ? "" : finalError));
                 }
               });
         });
+  }
+
+  /** Tells the user what went wrong, on the screen and in a dialog that cannot be overlooked. */
+  private void showFailure(@NonNull String message) {
+    statusView.setText(message);
+    new AlertDialog.Builder(this)
+        .setTitle(R.string.license_proof_failed_title)
+        .setMessage(message)
+        .setPositiveButton(R.string.ok, null)
+        .show();
   }
 
   private void showCurrentProof() {

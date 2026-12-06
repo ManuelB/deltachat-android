@@ -1422,5 +1422,12 @@
     <!-- %1$s is the first name, %2$s the last name, %3$s the expiration date of the card -->
     <string name="license_proof_present">✅ Proven for your key:\n%1$s %2$s\nID card valid until %3$s\n\nYour contacts get the proof automatically.</string>
     <string name="license_proof_failed">The proof could not be created. Only signed barcodes of Virginia cards issued since 2023 are supported; make sure the whole barcode was scanned.\n\n%1$s</string>
+    <string name="license_proof_scan_hint">Hold the camera over the wide barcode on the back of the card, so that it fills the picture</string>
+    <string name="license_proof_scanned">Barcode read, creating proof…</string>
+    <string name="license_proof_nothing_scanned">No barcode was read. Please try again.</string>
+    <string name="license_proof_failed_title">No Proof Created</string>
+    <string name="license_proof_done_title">Proof Created</string>
+    <!-- %1$s is the first name, %2$s the last name, %3$s the expiration date of the card -->
+    <string name="license_proof_done">It is now proven for your key:\n%1$s %2$s\nID card valid until %3$s\n\nThe proof is sent to your contacts automatically.</string>
     <string name="contact_badge_us_va_license_proof">Name proven with a Virginia driver\'s license or ID card (zero-knowledge proof)</string>
 </resources>

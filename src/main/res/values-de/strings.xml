@@ -1417,5 +1417,12 @@
     <!-- %1$s is the first name, %2$s the last name, %3$s the expiration date of the card -->
     <string name="license_proof_present">✅ Für deinen Schlüssel nachgewiesen:\n%1$s %2$s\nAusweis gültig bis %3$s\n\nDeine Kontakte erhalten den Beweis automatisch.</string>
     <string name="license_proof_failed">Der Beweis konnte nicht erzeugt werden. Unterstützt werden nur signierte Barcodes von Karten aus Virginia, die seit 2023 ausgestellt wurden; achte darauf, dass der ganze Barcode gescannt wird.\n\n%1$s</string>
+    <string name="license_proof_scan_hint">Kamera so über den breiten Barcode auf der Rückseite der Karte halten, dass er das Bild ausfüllt</string>
+    <string name="license_proof_scanned">Barcode gelesen, Beweis wird erzeugt …</string>
+    <string name="license_proof_nothing_scanned">Es wurde kein Barcode gelesen. Bitte versuche es noch einmal.</string>
+    <string name="license_proof_failed_title">Kein Beweis erzeugt</string>
+    <string name="license_proof_done_title">Beweis erzeugt</string>
+    <!-- %1$s is the first name, %2$s the last name, %3$s the expiration date of the card -->
+    <string name="license_proof_done">Für deinen Schlüssel ist jetzt nachgewiesen:\n%1$s %2$s\nAusweis gültig bis %3$s\n\nDer Beweis wird automatisch an deine Kontakte gesendet.</string>
     <string name="contact_badge_us_va_license_proof">Name mit einem Führerschein oder Ausweis aus Virginia nachgewiesen (Zero-Knowledge-Beweis)</string>
 </resources>

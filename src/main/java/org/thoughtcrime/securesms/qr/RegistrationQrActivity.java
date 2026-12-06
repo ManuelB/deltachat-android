@@ -36,6 +36,9 @@ public class RegistrationQrActivity extends BaseActionBarActivity {
   /** Optional title to show instead of the default one. */
   public static final String TITLE_EXTRA = "title";
 
+  /** Optional hint to show below the camera picture instead of the default one. */
+  public static final String HINT_EXTRA = "hint";
+
   private CustomCaptureManager capture;
 
   private CompoundBarcodeView barcodeScannerView;
@@ -61,7 +64,9 @@ public class RegistrationQrActivity extends BaseActionBarActivity {
     getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
     barcodeScannerView = findViewById(R.id.zxing_barcode_scanner);
-    barcodeScannerView.setStatusText(getString(R.string.qrscan_hint) + "\n ");
+    String hint = getIntent().getStringExtra(HINT_EXTRA);
+    barcodeScannerView.setStatusText(
+        (hint != null ? hint : getString(R.string.qrscan_hint)) + "\n ");
     ViewUtil.applyWindowInsets(barcodeScannerView.getStatusView(), true, false, true, true);
 
     View sameNetworkHint = findViewById(R.id.same_network_hint);
