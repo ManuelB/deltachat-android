@@ -718,6 +718,8 @@ public final class PaymentFlows {
     Util.runOnAnyBackgroundThread(
         () -> {
           PartnerStatus status = PaymentIdentityExchange.getStatus(dcContext, rpc, partner, null);
+          String passportNote =
+              PaymentIdentityExchange.passportNote(activity, dcContext, rpc, partner.getId());
           Util.runOnMain(
               () -> {
                 if (activity.isFinishing() || activity.isDestroyed()) {
@@ -739,7 +741,8 @@ public final class PaymentFlows {
                         + "\n\n"
                         + name
                         + ":\n"
-                        + describe(activity, status, name);
+                        + describe(activity, status, name)
+                        + passportNote;
                 AlertDialog.Builder builder =
                     new AlertDialog.Builder(activity)
                         .setTitle(R.string.payments_status_title)

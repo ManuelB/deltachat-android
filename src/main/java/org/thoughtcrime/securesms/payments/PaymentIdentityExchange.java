@@ -8,6 +8,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 import chat.delta.rpc.Rpc;
 import chat.delta.rpc.RpcException;
+import chat.delta.rpc.types.PassportAttestation;
 import com.b44t.messenger.DcChat;
 import com.b44t.messenger.DcContact;
 import com.b44t.messenger.DcContext;
@@ -16,6 +17,7 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.connect.DcHelper;
+import org.thoughtcrime.securesms.keys.PassportCertifyActivity;
 import org.thoughtcrime.securesms.payments.solana.SolanaKeypair;
 import org.thoughtcrime.securesms.payments.solana.SolanaPublicKey;
 import org.thoughtcrime.securesms.util.Util;
@@ -43,6 +45,15 @@ public final class PaymentIdentityExchange {
   private static final String KEY_PARTNER_STATE = "ui.payments.partner_state.";
   private static final String KEY_STATUS_NOTICE = "ui.payments.status_notice.";
   private static final String KEY_SELF_STATE = "ui.payments.self_state";
+
+  /**
+   * Time of creation of the passport attestation of the own key, empty if there is none. Set by
+   * {@link #setSelfPassport}, so that the own state can be told without asking the core.
+   */
+  private static final String KEY_SELF_PASSPORT = "ui.payments.self_passport";
+
+  /** The passport attestation, by its time of creation, that was sent to a contact last. */
+  private static final String KEY_PASSPORT_SENT = "ui.payments.passport_sent.";
 
   /** A request is not repeated before this time, the contact may just be offline. */
   static final long REQUEST_INTERVAL_MS = 10 * 60 * 1000;
@@ -117,9 +128,71 @@ public final class PaymentIdentityExchange {
   /** The own data as stored to notice changes: certification and wallet address. */
   private static @NonNull String selfState(@NonNull DcContext dcContext) {
     SolanaKeypair wallet = WalletStore.getKeypair(dcContext);
-    return (PaymentAccess.isSelfCertified(dcContext) ? "1" : "0")
-        + ":"
-        + (wallet == null ? "" : wallet.getPublicKey().toBase58());
+    String state =
+        (PaymentAccess.isSelfCertified(dcContext) ? "1" : "0")
+            + ":"
+            + (wallet == null ? "" : wallet.getPublicKey().toBase58());
+    // a new passport attestation has to be sent even if the key was certified before
+    String passport = dcContext.getConfig(KEY_SELF_PASSPORT);
+    return TextUtils.isEmpty(passport) ? state : state + ":" + passport;
+  }
+
+  /**
+   * To be called when the own key was certified by a passport or the certification was removed.
+   *
+   * @param attestation the new attestation, null if there is none
+   */
+  public static void setSelfPassport(
+      @NonNull Context context,
+      @NonNull DcContext dcContext,
+      @Nullable PassportAttestation attestation) {
+    dcContext.setConfig(
+        KEY_SELF_PASSPORT, attestation == null ? null : String.valueOf(attestation.created));
+    onSelfStateMaybeChanged(context, dcContext.getAccountId());
+  }
+
+  /**
+   * Sends the passport attestation of the own key to the chat if the contact does not have it yet.
+   * The core of the receiver verifies it and stores it for the key of the sender.
+   */
+  @WorkerThread
+  private static void sendPassportIfNeeded(
+      @NonNull DcContext dcContext, @NonNull Rpc rpc, int chatId, int contactId) {
+    String passport = dcContext.getConfig(KEY_SELF_PASSPORT);
+    if (TextUtils.isEmpty(passport)
+        || passport.equals(dcContext.getConfig(KEY_PASSPORT_SENT + contactId))) {
+      return;
+    }
+    try {
+      rpc.sendPassportAttestation(dcContext.getAccountId(), chatId);
+      dcContext.setConfig(KEY_PASSPORT_SENT + contactId, passport);
+    } catch (RpcException e) {
+      Log.w(TAG, "Cannot send passport attestation", e);
+    }
+  }
+
+  /**
+   * Returns a line telling name and issuing state from the passport that certifies the key of the
+   * contact, starting with an empty line; empty if the key is not certified by a passport.
+   */
+  @WorkerThread
+  static @NonNull String passportNote(
+      @NonNull Context context, @NonNull DcContext dcContext, @NonNull Rpc rpc, int contactId) {
+    try {
+      PassportAttestation attestation =
+          rpc.getPassportAttestation(dcContext.getAccountId(), contactId);
+      if (attestation == null) {
+        return "";
+      }
+      return "\n\n"
+          + context.getString(
+              R.string.payments_status_passport,
+              PassportCertifyActivity.displayName(attestation),
+              PassportCertifyActivity.displayCountry(attestation.country));
+    } catch (RpcException e) {
+      Log.w(TAG, "Cannot get passport attestation", e);
+      return "";
+    }
   }
 
   /**
@@ -153,6 +226,8 @@ public final class PaymentIdentityExchange {
               PaymentAccess.isSelfCertified(dcContext),
               WalletStore.getKeypair(dcContext));
       String text = context.getString(R.string.payments_exchange_msg) + "\n" + message.toUrl();
+      // first, so that the receiver knows about the passport when it reads the info
+      sendPassportIfNeeded(dcContext, rpc, chatId, contactId);
       rpc.sendPaymentInfo(accountId, chatId, text);
       dcContext.setConfig(KEY_INFORMED + contactId, state);
       addToList(dcContext, KEY_INFORMED_CONTACTS, contactId);
@@ -361,7 +436,8 @@ public final class PaymentIdentityExchange {
                 context.getString(
                     R.string.payments_notice_received,
                     sender.getDisplayName(),
-                    PaymentFlows.describe(context, status, sender.getDisplayName())));
+                    PaymentFlows.describe(context, status, sender.getDisplayName())
+                        + passportNote(context, dcContext, rpc, contactId)));
         dcContext.setConfig(
             KEY_STATUS_NOTICE + contactId, notice == null ? null : String.valueOf(notice));
       }

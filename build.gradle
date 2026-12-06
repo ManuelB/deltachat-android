@@ -242,6 +242,8 @@ dependencies {
 
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.11.1' // used as JSON library
     implementation 'net.i2p.crypto:eddsa:0.3.0' // Ed25519 for Solana wallets, pure Java
+    implementation 'org.jmrtd:jmrtd:0.7.42' // reads the chip of passports to certify keys
+    implementation 'net.sf.scuba:scuba-sc-android:0.0.26' // NFC transport for JMRTD
     implementation 'com.github.Baseflow:PhotoView:2.3.0' // does the zooming on photos / media
     implementation 'com.caverock:androidsvg-aar:1.4' // SVG support.
 
@@ -269,6 +271,11 @@ dependencies {
         exclude group: 'com.google.firebase', module: 'firebase-measurement-connector'
     }
     gplayImplementation 'com.google.android.gms:play-services-location:21.3.0'
+    // scanning the machine readable zone of passports: camera and on-device text recognition
+    gplayImplementation 'androidx.camera:camera-camera2:1.4.2'
+    gplayImplementation 'androidx.camera:camera-lifecycle:1.4.2'
+    gplayImplementation 'androidx.camera:camera-view:1.4.2'
+    gplayImplementation 'com.google.android.gms:play-services-mlkit-text-recognition:19.0.1' // model comes from Google Play services
 
     testImplementation 'junit:junit:4.13.2'
 

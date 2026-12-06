@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import org.thoughtcrime.securesms.R;
+import org.thoughtcrime.securesms.payments.PaymentAccess;
 import org.thoughtcrime.securesms.payments.WalletStore;
 
 /**
@@ -23,6 +24,13 @@ public enum ContactBadge {
    */
   GOVERNIKUS_CERTIFIED_KEY(
       R.drawable.ic_badge_certified_key, R.string.contact_badge_governikus_certified_key),
+
+  /**
+   * The OpenPGP key of the contact is certified by an electronic passport: name and issuing state
+   * were proven with the signature of the state on the chip, see docs/passport-certification.md.
+   */
+  PASSPORT_CERTIFIED_KEY(
+      R.drawable.ic_badge_passport_certified_key, R.string.contact_badge_passport_certified_key),
 
   /**
    * The contact has a Solana wallet that EURC can be sent to.
@@ -54,8 +62,13 @@ public enum ContactBadge {
     }
 
     String certifiers = contact.getKeyCertifiers();
-    if (certifiers != null && Arrays.asList(certifiers.split(" ")).contains(CERTIFIER_GOVERNIKUS)) {
+    List<String> certifierList =
+        certifiers == null ? new ArrayList<>() : Arrays.asList(certifiers.split(" "));
+    if (certifierList.contains(CERTIFIER_GOVERNIKUS)) {
       badges.add(GOVERNIKUS_CERTIFIED_KEY);
+    }
+    if (certifierList.contains(PaymentAccess.CERTIFIER_PASSPORT)) {
+      badges.add(PASSPORT_CERTIFIED_KEY);
     }
 
     if (WalletStore.getContactWallet(dcContext, contact.getId()) != null
