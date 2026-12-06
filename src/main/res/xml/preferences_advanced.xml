@@ -47,6 +47,11 @@
             android:title="@string/key_certify_title"
             android:summary="@string/key_certify_summary" />
 
+        <Preference
+            android:key="pref_license_proof"
+            android:title="@string/license_proof_title"
+            android:summary="@string/license_proof_summary" />
+
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/pref_experimental_features">

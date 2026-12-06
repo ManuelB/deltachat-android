@@ -25,6 +25,15 @@ public enum ContactBadge {
       R.drawable.ic_badge_certified_key, R.string.contact_badge_governikus_certified_key),
 
   /**
+   * There is a zero-knowledge proof that the OpenPGP key of the contact belongs to the holder of a
+   * Virginia driver's license or ID card, see {@link
+   * org.thoughtcrime.securesms.keys.LicenseProofActivity}. Weaker than a certification by
+   * Governikus: the proof shows access to the barcode of the card, not the possession of the card.
+   */
+  US_VA_LICENSE_PROOF(
+      R.drawable.ic_badge_certified_key, R.string.contact_badge_us_va_license_proof),
+
+  /**
    * The contact has a Solana wallet that EURC can be sent to.
    *
    * <p>Shown if a wallet is linked with the contact that the contact proved to own, see {@link
@@ -36,6 +45,9 @@ public enum ContactBadge {
 
   /** ID of the certifier Governikus as used by the core. */
   private static final String CERTIFIER_GOVERNIKUS = "governikus";
+
+  /** ID the core reports for keys with a proof of identity with a Virginia license. */
+  private static final String CERTIFIER_US_VA_LICENSE = "us-va-license";
 
   public final @DrawableRes int icon;
   public final @StringRes int description;
@@ -54,8 +66,13 @@ public enum ContactBadge {
     }
 
     String certifiers = contact.getKeyCertifiers();
-    if (certifiers != null && Arrays.asList(certifiers.split(" ")).contains(CERTIFIER_GOVERNIKUS)) {
+    List<String> certifierIds =
+        certifiers == null ? new ArrayList<>() : Arrays.asList(certifiers.split(" "));
+    if (certifierIds.contains(CERTIFIER_GOVERNIKUS)) {
       badges.add(GOVERNIKUS_CERTIFIED_KEY);
+    } else if (certifierIds.contains(CERTIFIER_US_VA_LICENSE)) {
+      // the same icon as for Governikus, which is the stronger statement
+      badges.add(US_VA_LICENSE_PROOF);
     }
 
     if (WalletStore.getContactWallet(dcContext, contact.getId()) != null

@@ -1251,6 +1251,30 @@ public class Rpc {
   }
 
   /**
+   * Creates a zero-knowledge proof that the own OpenPGP key belongs to the holder
+   * of a Virginia driver's license or ID card and sends it to the contacts.
+   * <p>
+   * `barcode` is the text of the PDF417 barcode on the back of the card;
+   * it is not stored and not sent, the proof discloses name and expiration date only.
+   * Takes some seconds.
+   * <p>
+   * Returns issuer, family name, given name and expiration date (`YYYYMMDD`).
+   */
+  public java.util.List<String> createIdentityProof(Integer accountId, String barcode) throws RpcException {
+    return transport.callForResult(new TypeReference<java.util.List<String>>(){}, "create_identity_proof", mapper.valueToTree(accountId), mapper.valueToTree(barcode));
+  }
+
+  /**
+   * Returns the valid proof of identity for the key of the contact, if any:
+   * issuer, family name, given name and expiration date (`YYYYMMDD`).
+   * <p>
+   * The name is the one on the ID card, it is not compared with the name of the contact.
+   */
+  public java.util.List<String> getIdentityProof(Integer accountId, Integer contactId) throws RpcException {
+    return transport.callForResult(new TypeReference<java.util.List<String>>(){}, "get_identity_proof", mapper.valueToTree(accountId), mapper.valueToTree(contactId));
+  }
+
+  /**
    * Sends `text` as a hidden message exchanging payment data to the 1:1 chat.
    * <p>
    * The message is sent end-to-end encrypted and signed only;

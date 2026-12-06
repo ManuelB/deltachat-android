@@ -425,6 +425,11 @@
             android:theme="@style/TextSecure.LightTheme"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize" />
 
+        <activity
+            android:name=".keys.LicenseProofActivity"
+            android:theme="@style/TextSecure.LightTheme"
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize" />
+
         <!-- exported to receive the result of the identification from the AusweisApp, which opens the
             "refresh address" in the app that started it -->
         <activity

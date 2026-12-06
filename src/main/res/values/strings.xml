@@ -1381,4 +1381,17 @@
     <string name="payments_notice_need_both">%1$s wants to exchange money with you. Your key is not certified yet and you do not have a wallet. Tap here to set up both.</string>
     <string name="payments_notice_received">Payment data received from %1$s. %2$s</string>
     <string name="payments_self_certified_device_msg">✅ Your OpenPGP key was certified by Governikus. The certification was added to your profile automatically; your contacts now see you as identified.</string>
+
+    <!-- Proof of identity with a driver's license -->
+    <string name="license_proof_title">Prove Identity with Virginia License</string>
+    <string name="license_proof_summary">Confirm your name on your key with a Virginia driver\'s license or ID card, without revealing other data of the card</string>
+    <string name="license_proof_explain">Virginia driver\'s licenses and ID cards issued since 2023 carry a barcode on the back that is signed by the Virginia DMV.\n\nScan it to create a zero-knowledge proof that your encryption key belongs to the holder of such a card. The proof reveals only your first and last name and the expiration date of the card. Address, date of birth, customer number and all other data stay on this device; the barcode is neither stored nor sent.\n\nThe proof is created on this device and sent to your contacts automatically.\n\nNote: The proof shows that you had access to the barcode of the card. It is weaker than a certification with an electronic ID.</string>
+    <string name="license_proof_scan">Scan Barcode on the Back</string>
+    <string name="license_proof_scan_title">Scan Barcode of the License</string>
+    <string name="license_proof_creating">Creating proof…</string>
+    <string name="license_proof_none">No proof for your key yet.</string>
+    <!-- %1$s is the first name, %2$s the last name, %3$s the expiration date of the card -->
+    <string name="license_proof_present">✅ Proven for your key:\n%1$s %2$s\nID card valid until %3$s\n\nYour contacts get the proof automatically.</string>
+    <string name="license_proof_failed">The proof could not be created. Only signed barcodes of Virginia cards issued since 2023 are supported; make sure the whole barcode was scanned.\n\n%1$s</string>
+    <string name="contact_badge_us_va_license_proof">Name proven with a Virginia driver\'s license or ID card (zero-knowledge proof)</string>
 </resources>

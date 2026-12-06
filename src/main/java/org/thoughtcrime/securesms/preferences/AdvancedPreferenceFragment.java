@@ -35,6 +35,7 @@ import org.thoughtcrime.securesms.StatsSending;
 import org.thoughtcrime.securesms.connect.DcEventCenter;
 import org.thoughtcrime.securesms.keys.KeyCertifyActivity;
 import org.thoughtcrime.securesms.keys.KeyImportHelper;
+import org.thoughtcrime.securesms.keys.LicenseProofActivity;
 import org.thoughtcrime.securesms.payments.WalletActivity;
 import org.thoughtcrime.securesms.proxy.ProxySettingsActivity;
 import org.thoughtcrime.securesms.relay.RelayListActivity;
@@ -81,6 +82,15 @@ public class AdvancedPreferenceFragment extends ListSummaryPreferenceFragment
       payments.setOnPreferenceClickListener(
           (preference) -> {
             startActivity(new Intent(requireActivity(), WalletActivity.class));
+            return true;
+          });
+    }
+
+    Preference licenseProof = this.findPreference("pref_license_proof");
+    if (licenseProof != null) {
+      licenseProof.setOnPreferenceClickListener(
+          (preference) -> {
+            startActivity(new Intent(requireActivity(), LicenseProofActivity.class));
             return true;
           });
     }

@@ -1376,4 +1376,17 @@
     <string name="payments_notice_need_both">%1$s möchte Geld mit dir austauschen. Dein Schlüssel ist noch nicht beglaubigt und du hast noch keine Wallet. Tippe hier, um beides einzurichten.</string>
     <string name="payments_notice_received">Zahlungsdaten von %1$s erhalten. %2$s</string>
     <string name="payments_self_certified_device_msg">✅ Dein OpenPGP-Schlüssel wurde von Governikus beglaubigt. Die Beglaubigung wurde automatisch in dein Profil übernommen; deine Kontakte sehen dich jetzt als identifiziert.</string>
+
+    <!-- Proof of identity with a driver's license -->
+    <string name="license_proof_title">Identität mit Virginia-Führerschein nachweisen</string>
+    <string name="license_proof_summary">Den Namen zum Schlüssel mit einem Führerschein oder Ausweis aus Virginia bestätigen, ohne weitere Daten der Karte preiszugeben</string>
+    <string name="license_proof_explain">Führerscheine und Ausweise aus Virginia, die seit 2023 ausgestellt wurden, tragen auf der Rückseite einen Barcode, der von der Virginia DMV signiert ist.\n\nScanne ihn, um einen Zero-Knowledge-Beweis zu erzeugen, dass dein Schlüssel dem Inhaber einer solchen Karte gehört. Der Beweis verrät nur deinen Vor- und Nachnamen und das Ablaufdatum der Karte. Adresse, Geburtsdatum, Kundennummer und alle anderen Daten bleiben auf diesem Gerät; der Barcode wird weder gespeichert noch versendet.\n\nDer Beweis wird auf diesem Gerät erzeugt und automatisch an deine Kontakte gesendet.\n\nHinweis: Der Beweis zeigt, dass du Zugriff auf den Barcode der Karte hattest. Er ist schwächer als eine Beglaubigung mit einem elektronischen Ausweis.</string>
+    <string name="license_proof_scan">Barcode auf der Rückseite scannen</string>
+    <string name="license_proof_scan_title">Barcode des Führerscheins scannen</string>
+    <string name="license_proof_creating">Beweis wird erzeugt …</string>
+    <string name="license_proof_none">Für deinen Schlüssel gibt es noch keinen Beweis.</string>
+    <!-- %1$s is the first name, %2$s the last name, %3$s the expiration date of the card -->
+    <string name="license_proof_present">✅ Für deinen Schlüssel nachgewiesen:\n%1$s %2$s\nAusweis gültig bis %3$s\n\nDeine Kontakte erhalten den Beweis automatisch.</string>
+    <string name="license_proof_failed">Der Beweis konnte nicht erzeugt werden. Unterstützt werden nur signierte Barcodes von Karten aus Virginia, die seit 2023 ausgestellt wurden; achte darauf, dass der ganze Barcode gescannt wird.\n\n%1$s</string>
+    <string name="contact_badge_us_va_license_proof">Name mit einem Führerschein oder Ausweis aus Virginia nachgewiesen (Zero-Knowledge-Beweis)</string>
 </resources>
