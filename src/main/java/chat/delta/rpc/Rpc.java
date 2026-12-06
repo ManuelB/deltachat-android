@@ -1275,6 +1275,48 @@ public class Rpc {
   }
 
   /**
+   * Certifies the own OpenPGP key by an electronic passport.
+   * <p>
+   * `dg1` and `sod` are the files EF.DG1 (machine readable zone) and EF.SOD
+   * (document security object) as read from the chip of the passport, base64-encoded.
+   * A zero-knowledge proof is created that discloses only the name, the issuing state
+   * and the month of expiry; this takes some seconds.
+   * The files are not stored. A previous attestation is replaced.
+   */
+  public PassportAttestation certifyKeyByPassport(Integer accountId, String dg1, String sod) throws RpcException {
+    return transport.callForResult(new TypeReference<PassportAttestation>(){}, "certify_key_by_passport", mapper.valueToTree(accountId), mapper.valueToTree(dg1), mapper.valueToTree(sod));
+  }
+
+  /**
+   * Returns what the passport certifying the OpenPGP key of the contact tells,
+   * `None` if the key is not certified by a passport or the passport is expired.
+   * <p>
+   * Use `DC_CONTACT_ID_SELF` for the own key.
+   */
+  public PassportAttestation getPassportAttestation(Integer accountId, Integer contactId) throws RpcException {
+    return transport.callForResult(new TypeReference<PassportAttestation>(){}, "get_passport_attestation", mapper.valueToTree(accountId), mapper.valueToTree(contactId));
+  }
+
+  /**
+   * Sends the passport attestation of the own key to the 1:1 chat as a hidden message.
+   * <p>
+   * Fails if the own key is not certified by a passport
+   * or the chat is not end-to-end encrypted.
+   */
+  public Integer sendPassportAttestation(Integer accountId, Integer chatId) throws RpcException {
+    return transport.callForResult(new TypeReference<Integer>(){}, "send_passport_attestation", mapper.valueToTree(accountId), mapper.valueToTree(chatId));
+  }
+
+  /**
+   * Removes the passport attestation of the own key.
+   * <p>
+   * Contacts who received it keep it.
+   */
+  public void removePassportAttestation(Integer accountId) throws RpcException {
+    transport.call("remove_passport_attestation", mapper.valueToTree(accountId));
+  }
+
+  /**
    * Sends `text` as a hidden message exchanging payment data to the 1:1 chat.
    * <p>
    * The message is sent end-to-end encrypted and signed only;

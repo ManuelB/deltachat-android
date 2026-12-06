@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import org.thoughtcrime.securesms.R;
+import org.thoughtcrime.securesms.payments.PaymentAccess;
 import org.thoughtcrime.securesms.payments.WalletStore;
 
 /**
@@ -32,6 +33,13 @@ public enum ContactBadge {
    */
   US_VA_LICENSE_PROOF(
       R.drawable.ic_badge_certified_key, R.string.contact_badge_us_va_license_proof),
+
+  /**
+   * The OpenPGP key of the contact is certified by an electronic passport: name and issuing state
+   * were proven with the signature of the state on the chip, see docs/passport-certification.md.
+   */
+  PASSPORT_CERTIFIED_KEY(
+      R.drawable.ic_badge_passport_certified_key, R.string.contact_badge_passport_certified_key),
 
   /**
    * The contact has a Solana wallet that EURC can be sent to.
@@ -66,13 +74,16 @@ public enum ContactBadge {
     }
 
     String certifiers = contact.getKeyCertifiers();
-    List<String> certifierIds =
+    List<String> certifierList =
         certifiers == null ? new ArrayList<>() : Arrays.asList(certifiers.split(" "));
-    if (certifierIds.contains(CERTIFIER_GOVERNIKUS)) {
+    if (certifierList.contains(CERTIFIER_GOVERNIKUS)) {
       badges.add(GOVERNIKUS_CERTIFIED_KEY);
-    } else if (certifierIds.contains(CERTIFIER_US_VA_LICENSE)) {
+    } else if (certifierList.contains(CERTIFIER_US_VA_LICENSE)) {
       // the same icon as for Governikus, which is the stronger statement
       badges.add(US_VA_LICENSE_PROOF);
+    }
+    if (certifierList.contains(PaymentAccess.CERTIFIER_PASSPORT)) {
+      badges.add(PASSPORT_CERTIFIED_KEY);
     }
 
     if (WalletStore.getContactWallet(dcContext, contact.getId()) != null

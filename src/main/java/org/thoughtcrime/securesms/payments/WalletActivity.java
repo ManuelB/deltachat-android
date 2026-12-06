@@ -18,6 +18,7 @@ import org.thoughtcrime.securesms.PassphraseRequiredActionBarActivity;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.connect.DcHelper;
 import org.thoughtcrime.securesms.keys.KeyCertifyActivity;
+import org.thoughtcrime.securesms.keys.PassportCertifyActivity;
 import org.thoughtcrime.securesms.payments.solana.SolanaKeypair;
 import org.thoughtcrime.securesms.payments.solana.SolanaPublicKey;
 import org.thoughtcrime.securesms.payments.solana.SolanaRpc;
@@ -39,6 +40,7 @@ public class WalletActivity extends PassphraseRequiredActionBarActivity {
   private View walletSection;
   private View createSection;
   private Button certifyButton;
+  private Button certifyPassportButton;
   private Button claimButton;
 
   /** Counts refreshes so that outdated answers of the network are ignored. */
@@ -61,10 +63,13 @@ public class WalletActivity extends PassphraseRequiredActionBarActivity {
     walletSection = findViewById(R.id.wallet_section);
     createSection = findViewById(R.id.wallet_create_section);
     certifyButton = findViewById(R.id.wallet_certify);
+    certifyPassportButton = findViewById(R.id.wallet_certify_passport);
     claimButton = findViewById(R.id.wallet_claim);
 
     certifyButton.setOnClickListener(
         v -> startActivity(new Intent(this, KeyCertifyActivity.class)));
+    certifyPassportButton.setOnClickListener(
+        v -> startActivity(new Intent(this, PassportCertifyActivity.class)));
     findViewById(R.id.wallet_create_new).setOnClickListener(v -> createNewWallet());
     findViewById(R.id.wallet_create_from_key).setOnClickListener(v -> confirmWalletFromKey());
     findViewById(R.id.wallet_import).setOnClickListener(v -> askImport());
@@ -96,6 +101,7 @@ public class WalletActivity extends PassphraseRequiredActionBarActivity {
     SolanaKeypair wallet = WalletStore.getKeypair(dcContext);
 
     certifyButton.setVisibility(certified ? View.GONE : View.VISIBLE);
+    certifyPassportButton.setVisibility(certified ? View.GONE : View.VISIBLE);
     // A wallet does not need a certified key; without one, contacts are warned before paying.
     createSection.setVisibility(wallet == null ? View.VISIBLE : View.GONE);
     walletSection.setVisibility(wallet != null ? View.VISIBLE : View.GONE);

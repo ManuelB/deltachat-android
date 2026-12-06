@@ -29,3 +29,12 @@
 
 # Ed25519 library of the Solana wallet: only used on desktop JVMs for decoding X.509 keys
 -dontwarn sun.security.x509.X509Key
+
+# Reading passports by NFC: JMRTD, SCUBA and Bouncy Castle look up classes by name
+-keep class org.jmrtd.** { *; }
+-keep class net.sf.scuba.** { *; }
+-keep class org.bouncycastle.** { *; }
+-dontwarn org.jmrtd.**
+-dontwarn net.sf.scuba.**
+-dontwarn org.bouncycastle.**
+-dontwarn javax.naming.**

@@ -31,6 +31,13 @@
                 android:text="@string/key_certify_title"
                 android:visibility="gone" />
 
+            <Button
+                android:id="@+id/wallet_certify_passport"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/passport_certify_title"
+                android:visibility="gone" />
+
             <LinearLayout
                 android:id="@+id/wallet_create_section"
                 android:layout_width="match_parent"
