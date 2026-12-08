@@ -11,4 +11,10 @@
     <color name="dummy_avatar_color">#808080</color>
 
     <color name="delete_account_item_bg">#222222</color>
+
+    <!-- the violet of the light theme is too dark to read on black -->
+    <color name="delta_accent">@color/eid_primary_on_dark</color>
+    <color name="delta_accent_darker">@color/eid_primary_on_dark</color>
+    <color name="wallet_history_in">@color/eid_primary_on_dark</color>
+    <color name="wallet_history_out">@color/white</color>
 </resources>

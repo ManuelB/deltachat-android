@@ -1,7 +1,6 @@
 package org.thoughtcrime.securesms.contacts.avatars;
 
 import android.content.Context;
-import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import androidx.annotation.NonNull;
 import androidx.appcompat.content.res.AppCompatResources;
@@ -28,28 +27,57 @@ public class GeneratedContactPhoto implements FallbackContactPhoto {
     int targetSize =
         context.getResources().getDimensionPixelSize(R.dimen.contact_photo_target_size);
 
+    // eid.chat design: avatars without a picture use one of three pairs of colors.
+    // The color of the contact only decides which one, so that a contact keeps its look.
+    int[] pair = AVATAR_COLORS[avatarColorIndex(color)];
+    String initials = getInitials(name);
+
     TextDrawable.IShapeBuilder builder =
         TextDrawable.builder()
             .beginConfig()
             .width(targetSize)
             .height(targetSize)
-            .textColor(Color.WHITE)
+            .textColor(pair[1])
+            .fontSize(targetSize * (initials.length() > 2 ? 30 : 36) / 100)
             .bold()
             .toUpperCase()
             .endConfig();
     return roundShape
-        ? builder.buildRound(getCharacter(name), color)
-        : builder.buildRect(getCharacter(name), color);
+        ? builder.buildRound(initials, pair[0])
+        : builder.buildRect(initials, pair[0]);
   }
 
-  private String getCharacter(String name) {
-    String cleanedName = PATTERN.matcher(name).replaceFirst("");
+  /** Background and text color of the avatars: light violet, dark violet and light yellow. */
+  private static final int[][] AVATAR_COLORS = {
+    {0xFFEBE3FC, 0xFF350791},
+    {0xFF100030, 0xFFFFFFFF},
+    {0xFFFCF7CE, 0xFF100030},
+  };
 
-    if (cleanedName.isEmpty()) {
-      return "#";
-    } else {
-      return new StringBuilder().appendCodePoint(cleanedName.codePointAt(0)).toString();
+  static int avatarColorIndex(int color) {
+    int rgb = color & 0x00FFFFFF;
+    return (rgb ^ (rgb >>> 8) ^ (rgb >>> 16)) % AVATAR_COLORS.length;
+  }
+
+  /**
+   * Returns the first letters of the first and of the last word of the name, e.g. "AE" for "Anna
+   * Eriksson", or the first character if the name is a single word.
+   */
+  static String getInitials(String name) {
+    String[] words = PATTERN.split(name.trim());
+    StringBuilder initials = new StringBuilder();
+    for (String word : words) {
+      if (word.isEmpty()) continue;
+      int first = word.codePointAt(0);
+      if (initials.length() == 0) {
+        initials.appendCodePoint(first);
+      } else if (Character.isLetterOrDigit(first)) {
+        // the last suitable word wins
+        initials.setLength(initials.offsetByCodePoints(0, 1));
+        initials.appendCodePoint(first);
+      }
     }
+    return initials.length() == 0 ? "#" : initials.toString();
   }
 
   @Override

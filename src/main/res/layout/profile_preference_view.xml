@@ -6,6 +6,11 @@
     android:orientation="horizontal"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_marginLeft="16dp"
+    android:layout_marginTop="12dp"
+    android:layout_marginRight="16dp"
+    android:layout_marginBottom="12dp"
+    android:background="@drawable/eid_card_tint_bg"
     android:gravity="center_vertical">
 
     <ImageView
@@ -35,6 +40,8 @@
                 android:gravity="start"
                 android:textAlignment="viewStart"
                 android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="?attr/eid_text_primary"
                 android:singleLine="true"
                 android:ellipsize="end"
                 app:layout_constrainedWidth="true"
@@ -75,6 +82,19 @@
             android:singleLine="true"
             android:ellipsize="marquee"
             tools:text="I use Delta Chat :)" />
+
+        <!-- eid.chat design: whether the own identity is verified -->
+        <TextView
+            android:id="@+id/profile_identity"
+            style="@style/Eid.Tag"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/eid_tag_highlight_bg"
+            android:text="@string/eid_identified_short"
+            android:textColor="@color/eid_ink"
+            android:visibility="gone"
+            tools:visibility="visible" />
 
     </LinearLayout>
 

@@ -33,6 +33,7 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.preference.Preference;
+import com.b44t.messenger.DcContact;
 import com.b44t.messenger.DcContext;
 import com.b44t.messenger.DcEvent;
 import org.thoughtcrime.securesms.connect.DcEventCenter;
@@ -164,6 +165,24 @@ public class ApplicationPreferencesActivity extends PassphraseRequiredActionBarA
 
       this.findPreference(PREFERENCE_CATEGORY_PROFILE)
           .setOnPreferenceClickListener(new ProfileClickListener());
+      // the icons of the eid.chat design are white strokes
+      android.graphics.drawable.Drawable identityIcon =
+          this.findPreference("preference_category_identity").getIcon();
+      if (identityIcon != null) {
+        identityIcon
+            .mutate()
+            .setTint(
+                org.thoughtcrime.securesms.util.ThemeUtil.getThemedColor(
+                    requireActivity(), R.attr.eid_text_primary));
+      }
+      this.findPreference("preference_category_identity")
+          .setOnPreferenceClickListener(
+              preference -> {
+                startActivity(
+                    new Intent(
+                        requireActivity(), org.thoughtcrime.securesms.keys.IdentityActivity.class));
+                return true;
+              });
       this.findPreference(PREFERENCE_CATEGORY_NOTIFICATIONS)
           .setOnPreferenceClickListener(
               new CategoryClickListener(PREFERENCE_CATEGORY_NOTIFICATIONS));
@@ -223,6 +242,15 @@ public class ApplicationPreferencesActivity extends PassphraseRequiredActionBarA
     private void setCategorySummaries() {
       ((ProfilePreference) this.findPreference(PREFERENCE_CATEGORY_PROFILE)).refresh();
 
+      java.util.Set<org.thoughtcrime.securesms.contacts.ContactBadge.Identity> proofs =
+          org.thoughtcrime.securesms.contacts.ContactBadge.identitiesOf(
+              DcHelper.getContext(getActivity()).getContact(DcContact.DC_CONTACT_ID_SELF));
+      this.findPreference("preference_category_identity")
+          .setSummary(
+              getString(
+                  R.string.eid_identity_proofs_x_of_y,
+                  proofs.size(),
+                  org.thoughtcrime.securesms.contacts.ContactBadge.Identity.values().length));
       this.findPreference(PREFERENCE_CATEGORY_NOTIFICATIONS)
           .setSummary(NotificationsPreferenceFragment.getSummary(getActivity()));
       this.findPreference(PREFERENCE_CATEGORY_APPEARANCE)

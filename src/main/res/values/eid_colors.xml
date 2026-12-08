@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The colors of eid.chat, taken from the service·health design system. -->
+<resources>
+    <!-- dark violet: text, dark surfaces as the bottom navigation -->
+    <color name="eid_ink">#100030</color>
+    <!-- violet: actions, own messages, unread markers -->
+    <color name="eid_primary">#5F29EF</color>
+    <color name="eid_primary_dark">#350791</color>
+    <!-- violet on dark backgrounds -->
+    <color name="eid_primary_on_dark">#B79CFF</color>
+    <!-- light violet: tags, icon tiles, avatars -->
+    <color name="eid_lavender">#EBE3FC</color>
+    <!-- yellow: the one highlight per screen, e.g. the selected tab -->
+    <color name="eid_yellow">#F7EA5A</color>
+    <color name="eid_yellow_light">#FCF7CE</color>
+    <!-- the page behind the white cards -->
+    <color name="eid_page">#F2F2F7</color>
+    <color name="eid_muted">#5D5D63</color>
+    <color name="eid_hairline">#1F100030</color>
+    <color name="eid_on_dark_muted">#B8FFFFFF</color>
+    <color name="eid_on_dark_faint">#24FFFFFF</color>
+    <color name="eid_on_dark_outline">#66FFFFFF</color>
+
+    <!-- the same roles in the dark theme -->
+    <color name="eid_page_dark">#000000</color>
+    <color name="eid_card_dark">#1A1724</color>
+    <color name="eid_muted_dark">#A8A9AA</color>
+    <color name="eid_hairline_dark">#29FFFFFF</color>
+    <color name="eid_lavender_dark">#2B2047</color>
+</resources>

@@ -20,6 +20,8 @@ public class AvatarView extends ConstraintLayout {
 
   private AvatarImageView avatarImage;
   private ImageView seenRecentlyIndicator;
+  private boolean seenRecently;
+  private boolean verified;
 
   public AvatarView(Context context) {
     super(context);
@@ -58,8 +60,31 @@ public class AvatarView extends ConstraintLayout {
     avatarImage.setOnClickListener(listener);
   }
 
+  public void setAvatarLongClickListener(OnLongClickListener listener) {
+    avatarImage.setOnLongClickListener(listener);
+  }
+
   public void setSeenRecently(boolean enabled) {
-    seenRecentlyIndicator.setVisibility(enabled ? View.VISIBLE : View.GONE);
+    seenRecently = enabled;
+    updateIndicator();
+  }
+
+  /**
+   * Marks the avatar with a check: the identity of the contact is verified. The check takes the
+   * place of the dot for contacts seen recently.
+   */
+  public void setVerified(boolean enabled) {
+    verified = enabled;
+    updateIndicator();
+  }
+
+  private void updateIndicator() {
+    if (verified) {
+      seenRecentlyIndicator.setImageResource(R.drawable.eid_verified_badge_bg);
+    } else if (seenRecently) {
+      seenRecentlyIndicator.setImageResource(R.drawable.ic_circle_status_online);
+    }
+    seenRecentlyIndicator.setVisibility(verified || seenRecently ? View.VISIBLE : View.GONE);
   }
 
   public void setConnectivity(int connectivity) {

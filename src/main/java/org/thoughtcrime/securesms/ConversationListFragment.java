@@ -111,7 +111,7 @@ public class ConversationListFragment extends BaseConversationListFragment
       TextView emptyTitle = ViewUtil.findById(view, R.id.empty_title);
       emptyTitle.setText(R.string.archive_empty_hint);
     } else {
-      fab.setVisibility(View.VISIBLE);
+      fab.setVisibility(isNewChatInHeader() ? View.GONE : View.VISIBLE);
     }
     // Apply insets to prevent fab from being covered by system bars
     ViewUtil.applyWindowInsetsAsMargin(fab);
@@ -307,6 +307,7 @@ public class ConversationListFragment extends BaseConversationListFragment
           }
 
           ((ConversationListAdapter) list.getAdapter()).changeData(chatlist);
+          updateFilterHint();
 
           if (resetScrollPosition) {
             list.scrollToPosition(0);
@@ -322,7 +323,44 @@ public class ConversationListFragment extends BaseConversationListFragment
 
   @Override
   protected void setFabVisibility(boolean isActionMode) {
-    fab.setVisibility((isActionMode || !archive) ? View.VISIBLE : View.GONE);
+    fab.setVisibility(
+        (isActionMode || !archive) && !isNewChatInHeader() ? View.VISIBLE : View.GONE);
+  }
+
+  /**
+   * In the eid.chat design, the button for a new chat is next to the heading of the main screen.
+   * The floating button is only shown where there is no such heading: while selecting chats to
+   * forward or share to.
+   */
+  private boolean isNewChatInHeader() {
+    return !archive
+        && requireActivity().findViewById(R.id.eid_new_chat) != null
+        && !ShareUtil.isRelayingMessageContent(requireActivity());
+  }
+
+  /** Does what a tap on the floating button does: starts a new chat. */
+  public void startNewChat() {
+    fab.performClick();
+  }
+
+  /** Limits the list to some of the chats. */
+  public void setFilter(@NonNull ConversationListAdapter.Filter filter) {
+    ConversationListAdapter adapter = (ConversationListAdapter) list.getAdapter();
+    if (adapter == null) return;
+    adapter.setFilter(filter);
+    updateFilterHint();
+    list.scrollToPosition(0);
+  }
+
+  private void updateFilterHint() {
+    ConversationListAdapter adapter = (ConversationListAdapter) list.getAdapter();
+    if (adapter == null) return;
+    boolean nothingMatches =
+        adapter.getFilter() != ConversationListAdapter.Filter.ALL && adapter.getItemCount() == 0;
+    if (nothingMatches) {
+      emptySearch.setText(R.string.eid_filter_empty);
+    }
+    emptySearch.setVisibility(nothingMatches ? View.VISIBLE : View.INVISIBLE);
   }
 
   @Override

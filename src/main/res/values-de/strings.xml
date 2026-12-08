@@ -1489,4 +1489,30 @@
     <string name="payments_history_transaction">Transaktion</string>
     <string name="payments_history_open_explorer">Im Explorer anzeigen</string>
     <string name="payments_history_copy_address">Adresse kopieren</string>
+
+    <string name="eid_nav_payments">Zahlungen</string>
+    <string name="eid_filter_all">Alle</string>
+    <string name="eid_filter_verified">Verifiziert</string>
+    <string name="eid_filter_groups">Gruppen</string>
+    <string name="eid_filter_empty">Kein Chat passt zu diesem Filter.</string>
+    <string name="eid_tag_passport">Pass</string>
+    <string name="eid_identity_verified_by">Identität geprüft · %1$s</string>
+    <string name="eid_method_id_card">Personalausweis</string>
+    <string name="eid_method_passport">Reisepass</string>
+    <string name="eid_wallet_section">Wallet</string>
+    <string name="eid_wallet_address">Adresse</string>
+    <string name="eid_show_all">Alle anzeigen</string>
+    <string name="eid_identified_title">Du bist identifiziert</string>
+    <string name="eid_identified_summary">Kontakte zahlen an dich ohne Warnung</string>
+    <string name="eid_not_identified_title">Noch nicht identifiziert</string>
+    <string name="eid_not_identified_summary">Kontakte werden gewarnt, bevor sie an dich zahlen</string>
+    <string name="eid_identity_title">Identität verifizieren</string>
+    <string name="eid_identified_short">Identifiziert</string>
+    <string name="eid_identity_proofs_x_of_y">%1$d von %2$d Nachweisen aktiv</string>
+    <string name="eid_identity_proven">Verifiziert</string>
+    <string name="eid_identity_id_card_summary">Online-Ausweisfunktion des Personalausweises, beglaubigt von Governikus</string>
+    <string name="eid_identity_passport_summary">Chip eines elektronischen Reisepasses per NFC lesen</string>
+    <string name="eid_identity_va_summary">Nachweis mit Führerschein oder Ausweis aus Virginia</string>
+    <string name="eid_identity_privacy">Deine Kontakte sehen nur, dass dein Name geprüft ist und mit welchem Nachweis. Die Daten deines Ausweises bleiben auf diesem Gerät.</string>
+    <string name="eid_send">Senden</string>
 </resources>

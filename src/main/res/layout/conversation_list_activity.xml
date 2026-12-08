@@ -5,99 +5,175 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@id/container"
     android:orientation="vertical"
+    android:background="?attr/eid_page_background"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <!-- the brand, the search and the own profile; the menu of the activity is at the end -->
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         android:layout_alignParentTop="true"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="?attr/actionBarSize"
-        android:background="?attr/colorPrimary"
+        android:background="?attr/eid_page_background"
         app:contentInsetStart="0dp"
         app:contentInsetLeft="0dp"
-        android:elevation="4dp"
         android:theme="?attr/actionBarStyle">
 
         <LinearLayout
             android:orientation="horizontal"
+            android:gravity="center_vertical"
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
             <LinearLayout
                 android:id="@+id/avatar_and_title"
                 android:orientation="horizontal"
+                android:gravity="center_vertical"
                 android:layout_width="0dp"
                 android:layout_weight="1"
-                android:paddingStart="14dp"
-                android:layout_height="match_parent"
-                android:layout_marginEnd="10dp">
-
-                <RelativeLayout
-                    android:id="@+id/self_avatar_container"
-                    android:orientation="vertical"
-                    android:layout_width="wrap_content"
-                    android:layout_height="45dp">
-                    <org.thoughtcrime.securesms.components.AvatarView
-                        android:id="@+id/self_avatar"
-                        android:layout_width="35dp"
-                        android:layout_height="35dp"
-                        android:layout_marginRight="10dp"
-                        android:layout_marginEnd="10dp"
-                        android:layout_marginTop="5dp"
-                        android:layout_marginBottom="5dp"
-                        android:clickable="true"
-                        app:inverted="true"
-                        android:contentDescription="@string/pref_profile_info_headline" />
-                    <ImageView
-                        android:id="@+id/unread_indicator"
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:layout_marginLeft="20dp"
-                        android:layout_marginStart="20dp"
-                        app:layout_constraintTop_toTopOf="parent"
-                        android:layout_marginBottom="16dp"
-                        android:contentDescription="@null"
-                        android:visibility="gone" />
-                </RelativeLayout>
+                android:paddingStart="20dp"
+                android:layout_height="match_parent">
 
                 <TextView
-                    style="@style/TextSecure.TitleTextStyle"
-                    android:id="@+id/toolbar_title"
-                    android:layout_width="0dp"
+                    android:id="@+id/eid_logo"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/app_name"
-                    android:layout_weight="1"
-                    android:layout_gravity="center_vertical"
-                    android:paddingRight="10dp"
-                    android:ellipsize="end"
-                    android:maxLines="1" />
+                    android:textColor="?attr/eid_accent_text"
+                    android:textSize="22sp"
+                    android:letterSpacing="0.01"
+                    android:fontFamily="sans-serif"
+                    android:maxLines="1"
+                    tools:text="eid·chat" />
             </LinearLayout>
 
             <ImageView
                 android:id="@+id/search_action"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:src="@drawable/ic_search_white_24dp"
-                android:paddingRight="12dp"
-                android:paddingEnd="12dp"
-                android:paddingLeft="12dp"
-                android:paddingStart="12dp"
-                android:layout_marginTop="4dp"
-                android:layout_marginBottom="4dp"
-                android:layout_gravity="center_vertical"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/eid_circle_card_bg"
+                android:src="@drawable/eid_ic_search"
+                android:scaleType="center"
+                app:tint="?attr/eid_text_primary"
+                android:layout_marginEnd="8dp"
                 android:contentDescription="@string/search" />
+
+            <RelativeLayout
+                android:id="@+id/self_avatar_container"
+                android:layout_width="46dp"
+                android:layout_height="46dp">
+                <org.thoughtcrime.securesms.components.AvatarView
+                    android:id="@+id/self_avatar"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_centerInParent="true"
+                    android:clickable="true"
+                    app:inverted="true"
+                    android:contentDescription="@string/menu_settings" />
+                <ImageView
+                    android:id="@+id/unread_indicator"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_alignParentEnd="true"
+                    android:layout_alignParentTop="true"
+                    android:contentDescription="@null"
+                    android:visibility="gone" />
+            </RelativeLayout>
 
         </LinearLayout>
 
     </androidx.appcompat.widget.Toolbar>
 
-    <FrameLayout
-        android:id="@+id/fragment_container"
+    <LinearLayout
+        android:id="@+id/eid_header"
         android:layout_below="@id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingLeft="20dp"
+        android:paddingRight="20dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/Eid.Text.H1"
+                android:id="@+id/toolbar_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/contacts_headline"
+                android:ellipsize="end"
+                android:maxLines="1"
+                app:autoSizeTextType="uniform"
+                app:autoSizeMinTextSize="18sp"
+                app:autoSizeMaxTextSize="34sp" />
+
+            <ImageView
+                android:id="@+id/eid_new_chat"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="12dp"
+                android:background="@drawable/eid_circle_primary_bg"
+                android:elevation="6dp"
+                android:src="@drawable/eid_ic_plus"
+                android:scaleType="center"
+                android:contentDescription="@string/menu_new_chat" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/eid_filters"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/eid_filter_all"
+                style="@style/Eid.Chip"
+                android:text="@string/eid_filter_all" />
+
+            <TextView
+                android:id="@+id/eid_filter_verified"
+                style="@style/Eid.Chip"
+                android:layout_marginStart="8dp"
+                android:text="@string/eid_filter_verified" />
+
+            <TextView
+                android:id="@+id/eid_filter_groups"
+                style="@style/Eid.Chip"
+                android:layout_marginStart="8dp"
+                android:text="@string/eid_filter_groups" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- the white sheet with the chats; it ends below the screen so that only its upper corners are
+        visible -->
+    <FrameLayout
+        android:id="@+id/fragment_container"
+        android:layout_below="@id/eid_header"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginBottom="-28dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="28dp"
+        android:background="@drawable/eid_card_large_bg"
+        android:clipToOutline="true" />
+
+    <include
+        layout="@layout/eid_bottom_nav"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:layout_alignParentBottom="true"
+        android:layout_marginLeft="20dp"
+        android:layout_marginRight="20dp"
+        android:layout_marginBottom="24dp" />
 
     <org.thoughtcrime.securesms.components.SearchToolbar
         android:id="@+id/search_toolbar"

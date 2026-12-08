@@ -23,6 +23,7 @@ public class ProfilePreference extends Preference {
   private TextView profileNameView;
   private TextView profileStatusView;
   private TextView teamBadgeView;
+  private View identityView;
 
   public ProfilePreference(Context context, AttributeSet attrs, int defStyleAttr, int defStyleRes) {
     super(context, attrs, defStyleAttr, defStyleRes);
@@ -55,6 +56,7 @@ public class ProfilePreference extends Preference {
     profileNameView = (TextView) viewHolder.findViewById(R.id.profile_name);
     profileStatusView = (TextView) viewHolder.findViewById(R.id.profile_status);
     teamBadgeView = (TextView) viewHolder.findViewById(R.id.team_badge);
+    identityView = viewHolder.findViewById(R.id.profile_identity);
 
     refresh();
   }
@@ -80,6 +82,16 @@ public class ProfilePreference extends Preference {
       profileNameView.setText(profileName);
     } else {
       profileNameView.setText(getContext().getString(R.string.pref_profile_info_headline));
+    }
+
+    if (identityView != null) {
+      identityView.setVisibility(
+          org.thoughtcrime.securesms.contacts.ContactBadge.identityOf(
+                      DcHelper.getContext(getContext())
+                          .getContact(com.b44t.messenger.DcContact.DC_CONTACT_ID_SELF))
+                  != null
+              ? View.VISIBLE
+              : View.GONE);
     }
 
     boolean isTeam = DcHelper.getContext(getContext()).isTeamProfile();

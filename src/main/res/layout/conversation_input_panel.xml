@@ -8,8 +8,8 @@
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:clickable="true"
-    android:paddingTop="6dp"
-    android:paddingBottom="6dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp"
     android:clipChildren="false"
     android:clipToPadding="false"
     android:background="?attr/input_panel_bg_color">
@@ -28,11 +28,13 @@
     <FrameLayout
         android:id="@+id/input_field_frame_layout"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/button_toggle"
+        app:layout_constraintEnd_toStartOf="@+id/pay_button"
         app:layout_constraintTop_toBottomOf="@id/quote_view"
         app:layout_constraintBottom_toBottomOf="parent"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:background="@drawable/eid_input_bg"
         android:layout_weight="1"
         android:clipChildren="false"
         android:clipToPadding="false">
@@ -44,7 +46,7 @@
             android:paddingStart="6dp"
             android:paddingRight="0dp"
             android:paddingEnd="0dp"
-            android:minHeight="40dp"
+            android:minHeight="44dp"
             android:clipChildren="false"
             android:clipToPadding="false">
 
@@ -117,14 +119,28 @@
 
     </FrameLayout>
 
+    <!-- eid.chat design: sending or requesting money has its own, yellow button -->
+    <ImageButton
+        android:id="@+id/pay_button"
+        app:layout_constraintEnd_toStartOf="@+id/button_toggle"
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/eid_circle_yellow_bg"
+        android:src="@drawable/eid_ic_euro"
+        app:tint="@color/eid_ink"
+        android:contentDescription="@string/payments_send_money"
+        android:visibility="gone"
+        tools:visibility="visible" />
+
     <org.thoughtcrime.securesms.components.AnimatingToggle
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/input_field_frame_layout"
         app:layout_constraintBottom_toBottomOf="parent"
         android:id="@+id/button_toggle"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginLeft="12dp"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginLeft="8dp"
         android:layout_marginRight="12dp"
         android:background="?attr/send_button_bg"
         android:layout_gravity="center_vertical">

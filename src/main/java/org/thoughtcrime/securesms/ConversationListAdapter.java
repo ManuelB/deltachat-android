@@ -29,6 +29,7 @@ import com.b44t.messenger.DcContext;
 import com.b44t.messenger.DcLot;
 import java.lang.ref.WeakReference;
 import org.thoughtcrime.securesms.connect.DcHelper;
+import org.thoughtcrime.securesms.contacts.ContactBadge;
 import org.thoughtcrime.securesms.mms.GlideRequests;
 import org.thoughtcrime.securesms.util.ViewUtil;
 
@@ -61,14 +62,78 @@ class ConversationListAdapter
     }
   }
 
+  /** Which chats of the chatlist are shown. */
+  public enum Filter {
+    ALL,
+    /** Chats with a single contact whose identity is verified, e.g. with an eID. */
+    VERIFIED,
+    GROUPS
+  }
+
+  private @NonNull Filter filter = Filter.ALL;
+
+  /** The positions in the chatlist of the chats shown, null if all are shown. */
+  private @Nullable int[] shown;
+
+  /** Returns the position in the chatlist of the item at the given position of the list. */
+  private int index(int position) {
+    return shown == null ? position : shown[position];
+  }
+
+  void setFilter(@NonNull Filter filter) {
+    if (this.filter != filter) {
+      this.filter = filter;
+      applyFilter();
+      notifyDataSetChanged();
+    }
+  }
+
+  @NonNull
+  Filter getFilter() {
+    return filter;
+  }
+
+  private void applyFilter() {
+    if (filter == Filter.ALL) {
+      shown = null;
+      return;
+    }
+    int count = dcChatlist.getCnt();
+    int[] positions = new int[count];
+    int used = 0;
+    for (int i = 0; i < count; i++) {
+      int chatId = dcChatlist.getChatId(i);
+      if (chatId <= DcChat.DC_CHAT_ID_LAST_SPECIAL) {
+        continue; // the link to the archive and hints are not chats
+      }
+      DcChat chat = dcContext.getChat(chatId);
+      boolean matches;
+      if (filter == Filter.GROUPS) {
+        matches = chat.isMultiUser();
+      } else {
+        matches = false;
+        if (!chat.isMultiUser() && !chat.isSelfTalk() && !chat.isDeviceTalk()) {
+          int[] contacts = dcContext.getChatContacts(chatId);
+          matches =
+              contacts.length == 1
+                  && ContactBadge.identityOf(dcContext.getContact(contacts[0])) != null;
+        }
+      }
+      if (matches) {
+        positions[used++] = i;
+      }
+    }
+    shown = java.util.Arrays.copyOf(positions, used);
+  }
+
   @Override
   public int getItemCount() {
-    return dcChatlist.getCnt();
+    return shown == null ? dcChatlist.getCnt() : shown.length;
   }
 
   @Override
   public long getItemId(int i) {
-    return dcChatlist.getChatId(i);
+    return dcChatlist.getChatId(index(i));
   }
 
   ConversationListAdapter(
@@ -132,13 +197,13 @@ class ConversationListAdapter
       return;
     }
 
-    DcChat chat = dcContext.getChat(dcChatlist.getChatId(i));
-    DcLot summary = dcChatlist.getSummary(i, chat);
+    DcChat chat = dcContext.getChat(dcChatlist.getChatId(index(i)));
+    DcLot summary = dcChatlist.getSummary(index(i), chat);
     viewHolder
         .getItem()
         .bind(
             DcHelper.getThreadRecord(context, summary, chat),
-            dcChatlist.getMsgId(i),
+            dcChatlist.getMsgId(index(i)),
             summary,
             glideRequests,
             batchSet,
@@ -147,7 +212,7 @@ class ConversationListAdapter
 
   @Override
   public int getItemViewType(int i) {
-    int chatId = dcChatlist.getChatId(i);
+    int chatId = dcChatlist.getChatId(index(i));
 
     if (chatId == DcChat.DC_CHAT_ID_ARCHIVED_LINK) {
       return MESSAGE_TYPE_SWITCH_ARCHIVE;
@@ -160,8 +225,8 @@ class ConversationListAdapter
 
   @Override
   public void selectAllThreads() {
-    for (int i = 0; i < dcChatlist.getCnt(); i++) {
-      long threadId = dcChatlist.getChatId(i);
+    for (int i = 0; i < getItemCount(); i++) {
+      long threadId = dcChatlist.getChatId(index(i));
       if (threadId > DcChat.DC_CHAT_ID_LAST_SPECIAL) {
         batchSet.add(threadId);
       }
@@ -188,6 +253,7 @@ class ConversationListAdapter
       dcChatlist = chatlist;
       dcContext = DcHelper.getContext(context);
     }
+    applyFilter();
     notifyDataSetChanged();
   }
 }

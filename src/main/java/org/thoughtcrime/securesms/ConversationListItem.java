@@ -48,6 +48,7 @@ import org.thoughtcrime.securesms.components.AvatarView;
 import org.thoughtcrime.securesms.components.DeliveryStatusView;
 import org.thoughtcrime.securesms.components.FromTextView;
 import org.thoughtcrime.securesms.connect.DcHelper;
+import org.thoughtcrime.securesms.contacts.ContactBadge;
 import org.thoughtcrime.securesms.contacts.avatars.GeneratedContactPhoto;
 import org.thoughtcrime.securesms.database.model.ThreadRecord;
 import org.thoughtcrime.securesms.mms.GlideRequests;
@@ -74,6 +75,7 @@ public class ConversationListItem extends RelativeLayout
   private TextView requestBadgeView;
   private DeliveryStatusView deliveryStatusIndicator;
   private ImageView unreadIndicator;
+  private TextView identityTagView;
 
   private AvatarView avatar;
 
@@ -96,6 +98,7 @@ public class ConversationListItem extends RelativeLayout
     this.archivedBadgeView = findViewById(R.id.archived_badge);
     this.requestBadgeView = findViewById(R.id.request_badge);
     this.unreadIndicator = findViewById(R.id.unread_indicator);
+    this.identityTagView = findViewById(R.id.identity_tag);
 
     ViewUtil.setTextViewGravityStart(this.fromView, getContext());
     ViewUtil.setTextViewGravityStart(this.subjectView, getContext());
@@ -147,6 +150,12 @@ public class ConversationListItem extends RelativeLayout
     } else {
       dateView.setText("");
     }
+    boolean unread = thread.getUnreadCount() > 0 && !thread.isContactRequest();
+    dateView.setTypeface(unread ? BOLD_TYPEFACE : LIGHT_TYPEFACE);
+    dateView.setTextColor(
+        ThemeUtil.getThemedColor(
+            getContext(),
+            unread ? R.attr.eid_accent_text : R.attr.conversation_list_item_date_color));
 
     setContentState(
         thread.getVisibility() == DcChat.DC_CHAT_VISIBILITY_PINNED, thread.isSendingLocations());
@@ -159,6 +168,7 @@ public class ConversationListItem extends RelativeLayout
 
     DcContact contact = recipient.getDcContact();
     avatar.setSeenRecently(contact != null && contact.wasSeenRecently());
+    setIdentity(ContactBadge.identityOf(contact));
 
     setMutedState(thread.isMuted());
   }
@@ -178,6 +188,7 @@ public class ConversationListItem extends RelativeLayout
     archivedBadgeView.setVisibility(GONE);
     requestBadgeView.setVisibility(GONE);
     unreadIndicator.setVisibility(GONE);
+    setIdentity(null);
     deliveryStatusIndicator.setNone();
 
     setBatchState(false);
@@ -211,6 +222,7 @@ public class ConversationListItem extends RelativeLayout
     archivedBadgeView.setVisibility(GONE);
     requestBadgeView.setVisibility(GONE);
     unreadIndicator.setVisibility(GONE);
+    setIdentity(null);
     deliveryStatusIndicator.setNone();
 
     setBatchState(false);
@@ -234,6 +246,7 @@ public class ConversationListItem extends RelativeLayout
     archivedBadgeView.setVisibility(GONE);
     requestBadgeView.setVisibility(GONE);
     unreadIndicator.setVisibility(GONE);
+    setIdentity(null);
     deliveryStatusIndicator.setNone();
 
     setBatchState(false);
@@ -321,16 +334,28 @@ public class ConversationListItem extends RelativeLayout
       unreadIndicator.setImageDrawable(
           TextDrawable.builder()
               .beginConfig()
-              .width(ViewUtil.dpToPx(getContext(), 24))
-              .height(ViewUtil.dpToPx(getContext(), 24))
+              .width(ViewUtil.dpToPx(getContext(), badgeText.length() > 1 ? 28 : 20))
+              .height(ViewUtil.dpToPx(getContext(), 20))
               .textColor(Color.WHITE)
+              .fontSize(ViewUtil.dpToPx(getContext(), 12))
               .bold()
               .endConfig()
-              .buildRound(badgeText, color));
+              .buildRoundRect(badgeText, color, ViewUtil.dpToPx(getContext(), 10)));
       unreadIndicator.setVisibility(View.VISIBLE);
       unreadIndicator.setContentDescription(
           getResources()
               .getQuantityString(R.plurals.chat_n_unread_messages, unreadCount, unreadCount));
+    }
+  }
+
+  /** Shows how the identity of the contact was verified: a check on the avatar and a label. */
+  private void setIdentity(@Nullable ContactBadge.Identity identity) {
+    avatar.setVerified(identity != null);
+    if (identity == null) {
+      identityTagView.setVisibility(GONE);
+    } else {
+      identityTagView.setText(identity.tag);
+      identityTagView.setVisibility(VISIBLE);
     }
   }
 

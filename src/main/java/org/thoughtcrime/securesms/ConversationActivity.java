@@ -123,12 +123,12 @@ import org.thoughtcrime.securesms.providers.PersistentBlobProvider;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.scribbles.ScribbleActivity;
 import org.thoughtcrime.securesms.service.AudioPlaybackService;
-import org.thoughtcrime.securesms.util.DynamicTheme;
 import org.thoughtcrime.securesms.util.MediaUtil;
 import org.thoughtcrime.securesms.util.Prefs;
 import org.thoughtcrime.securesms.util.SendRelayedMessageUtil;
 import org.thoughtcrime.securesms.util.ServiceUtil;
 import org.thoughtcrime.securesms.util.ShareUtil;
+import org.thoughtcrime.securesms.util.ThemeUtil;
 import org.thoughtcrime.securesms.util.Util;
 import org.thoughtcrime.securesms.util.ViewUtil;
 import org.thoughtcrime.securesms.util.concurrent.AssertedSuccessListener;
@@ -565,6 +565,33 @@ public class ConversationActivity extends PassphraseRequiredActionBarActivity
     }
   }
 
+  /**
+   * The yellow button next to the text field: sending or requesting money, as the entries of the
+   * menu do.
+   */
+  private void updatePayButton(boolean paymentChat) {
+    View payButton = findViewById(R.id.pay_button);
+    if (payButton == null) return;
+    payButton.setVisibility(paymentChat ? View.VISIBLE : View.GONE);
+    payButton.setOnClickListener(
+        v -> {
+          androidx.appcompat.widget.PopupMenu popup =
+              new androidx.appcompat.widget.PopupMenu(this, v);
+          popup.getMenu().add(0, 1, 0, R.string.payments_send_money);
+          popup.getMenu().add(0, 2, 1, R.string.payments_request_money);
+          popup.setOnMenuItemClickListener(
+              item -> {
+                if (item.getItemId() == 1) {
+                  PaymentFlows.sendMoney(this, chatId);
+                } else {
+                  PaymentFlows.requestMoney(this, chatId);
+                }
+                return true;
+              });
+          popup.show();
+        });
+  }
+
   @Override
   public boolean onPrepareOptionsMenu(Menu menu) {
     menu.clear();
@@ -584,6 +611,7 @@ public class ConversationActivity extends PassphraseRequiredActionBarActivity
     boolean paymentChat = PaymentFlows.isPaymentChat(dcChat);
     menu.findItem(R.id.menu_send_money).setVisible(paymentChat);
     menu.findItem(R.id.menu_request_money).setVisible(paymentChat);
+    updatePayButton(paymentChat);
 
     menu.findItem(R.id.menu_start_call)
         .setVisible(
@@ -1135,10 +1163,11 @@ public class ConversationActivity extends PassphraseRequiredActionBarActivity
     Drawable background;
     if (!backgroundImagePath.isEmpty()) {
       background = Drawable.createFromPath(backgroundImagePath);
-    } else if (DynamicTheme.isDarkTheme(this)) {
-      background = getResources().getDrawable(R.drawable.background_hd_dark);
     } else {
-      background = getResources().getDrawable(R.drawable.background_hd);
+      // eid.chat design: the plain color of the page instead of a pattern
+      background =
+          new android.graphics.drawable.ColorDrawable(
+              ThemeUtil.getThemedColor(this, R.attr.eid_page_background));
     }
     backgroundView.setImageDrawable(background);
   }

@@ -2,7 +2,8 @@
 <FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="?attr/eid_page_background">
 
     <include layout="@layout/status_bar_background" />
 
@@ -10,18 +11,20 @@
         android:id="@+id/wallet_history_content"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingLeft="20dp"
+        android:paddingRight="20dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingEnd="8dp">
+            android:paddingStart="4dp">
 
             <TextView
                 android:id="@+id/wallet_history_status"
+                style="@style/Eid.Text.Caption"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -36,10 +39,16 @@
                 android:text="@string/payments_refresh" />
         </LinearLayout>
 
+        <!-- the list is a card; its lower corners are below the screen while there is more to scroll -->
         <ListView
             android:id="@+id/wallet_history_list"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1" />
+            android:layout_marginBottom="16dp"
+            android:layout_weight="1"
+            android:background="@drawable/eid_card_bg"
+            android:clipToOutline="true"
+            android:divider="?attr/eid_hairline_color"
+            android:dividerHeight="1dp" />
     </LinearLayout>
 </FrameLayout>

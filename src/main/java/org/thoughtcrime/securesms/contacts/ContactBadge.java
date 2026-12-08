@@ -65,6 +65,67 @@ public enum ContactBadge {
     this.description = description;
   }
 
+  /** How the identity of a contact was verified, the strongest proof if there are several. */
+  public enum Identity {
+    /** Certified by Governikus with the online ID function of the German ID card. */
+    ID_CARD(R.string.eid_tag_eid, R.string.eid_method_id_card),
+    /** Certified with the chip of an electronic passport. */
+    PASSPORT(R.string.eid_tag_passport, R.string.eid_method_passport),
+    /** Proof with a Virginia driver's license or ID card. */
+    US_VA_LICENSE(R.string.eid_tag_va, R.string.eid_method_va);
+
+    /** A very short label to show next to the name. */
+    public final @StringRes int tag;
+
+    /** The name of the proof. */
+    public final @StringRes int method;
+
+    Identity(@StringRes int tag, @StringRes int method) {
+      this.tag = tag;
+      this.method = method;
+    }
+  }
+
+  /** Returns how the identity of the contact was verified, null if it was not. */
+  public static @Nullable Identity identityOf(@Nullable DcContact contact) {
+    if (contact == null) {
+      return null;
+    }
+    String certifiers = contact.getKeyCertifiers();
+    if (certifiers == null || certifiers.isEmpty()) {
+      return null;
+    }
+    List<String> certifierList = Arrays.asList(certifiers.split(" "));
+    if (certifierList.contains(CERTIFIER_GOVERNIKUS)) {
+      return Identity.ID_CARD;
+    } else if (certifierList.contains(PaymentAccess.CERTIFIER_PASSPORT)) {
+      return Identity.PASSPORT;
+    } else if (certifierList.contains(CERTIFIER_US_VA_LICENSE)) {
+      return Identity.US_VA_LICENSE;
+    }
+    return null;
+  }
+
+  /** Returns all the ways the identity of the contact was verified. */
+  public static @NonNull java.util.Set<Identity> identitiesOf(@Nullable DcContact contact) {
+    java.util.Set<Identity> identities = java.util.EnumSet.noneOf(Identity.class);
+    String certifiers = contact == null ? null : contact.getKeyCertifiers();
+    if (certifiers == null || certifiers.isEmpty()) {
+      return identities;
+    }
+    List<String> certifierList = Arrays.asList(certifiers.split(" "));
+    if (certifierList.contains(CERTIFIER_GOVERNIKUS)) {
+      identities.add(Identity.ID_CARD);
+    }
+    if (certifierList.contains(PaymentAccess.CERTIFIER_PASSPORT)) {
+      identities.add(Identity.PASSPORT);
+    }
+    if (certifierList.contains(CERTIFIER_US_VA_LICENSE)) {
+      identities.add(Identity.US_VA_LICENSE);
+    }
+    return identities;
+  }
+
   /** Returns the badges to show for the given contact. */
   public static @NonNull List<ContactBadge> of(
       @NonNull DcContext dcContext, @Nullable DcContact contact) {

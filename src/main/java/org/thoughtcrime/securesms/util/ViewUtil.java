@@ -588,4 +588,24 @@ public class ViewUtil {
       }
     }
   }
+
+  /**
+   * Gives the icons of a menu the color of the texts in the bar at the top. The icons are white
+   * drawables, the bars are light in the light theme.
+   */
+  public static void tintMenuIcons(@NonNull Context context, @Nullable android.view.Menu menu) {
+    if (menu == null) return;
+    android.content.res.ColorStateList tint =
+        android.content.res.ColorStateList.valueOf(
+            ThemeUtil.getThemedColor(context, R.attr.toolbar_foreground));
+    for (int i = 0; i < menu.size(); i++) {
+      android.view.MenuItem item = menu.getItem(i);
+      if (item.getIcon() != null) {
+        androidx.core.view.MenuItemCompat.setIconTintList(item, tint);
+      }
+      if (item.hasSubMenu()) {
+        tintMenuIcons(context, item.getSubMenu());
+      }
+    }
+  }
 }

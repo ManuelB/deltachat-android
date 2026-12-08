@@ -2,7 +2,6 @@ package org.thoughtcrime.securesms.payments;
 
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.text.format.DateUtils;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
@@ -134,55 +133,16 @@ public class WalletHistoryActivity extends PassphraseRequiredActionBarActivity {
         });
   }
 
-  /** The name of the contact owning the wallet, or the shortened address. */
-  private String nameOf(@NonNull String address) {
-    String name = names.get(address);
-    if (!TextUtils.isEmpty(name)) {
-      return name;
-    }
-    return address.length() <= 12
-        ? address
-        : address.substring(0, 5) + "…" + address.substring(address.length() - 5);
-  }
-
   private String titleOf(WalletHistory.Entry entry) {
-    if (!entry.movedMoney()) {
-      return getString(R.string.payments_history_other);
-    }
-    if (entry.counterparty == null) {
-      return getString(
-          entry.isOutgoing() ? R.string.payments_history_sent : R.string.payments_history_received);
-    }
-    return getString(
-        entry.isOutgoing()
-            ? R.string.payments_history_sent_to
-            : R.string.payments_history_received_from,
-        nameOf(entry.counterparty));
+    return WalletHistoryRow.titleOf(this, entry, names);
   }
 
-  private static String signed(long amount, String formatted) {
-    return (amount > 0 ? "+" : "") + formatted;
-  }
-
-  /** The amounts the transaction moved, one per line. */
   private String amountsOf(WalletHistory.Entry entry) {
-    List<String> lines = new ArrayList<>();
-    if (entry.eurc != 0) {
-      lines.add(signed(entry.eurc, PaymentFlows.formatAmount(entry.eurc)));
-    }
-    if (entry.sol != 0) {
-      lines.add(signed(entry.sol, PaymentFlows.formatSol(entry.sol)));
-    }
-    return TextUtils.join("\n", lines);
+    return WalletHistoryRow.amountsOf(entry);
   }
 
   private String timeOf(WalletHistory.Entry entry) {
-    return entry.time == 0
-        ? ""
-        : DateUtils.formatDateTime(
-            this,
-            entry.time * 1000,
-            DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_SHOW_TIME | DateUtils.FORMAT_SHOW_YEAR);
+    return WalletHistoryRow.timeOf(this, entry);
   }
 
   private void showDetails(WalletHistory.Entry entry) {
@@ -247,26 +207,7 @@ public class WalletHistoryActivity extends PassphraseRequiredActionBarActivity {
       if (entry == null) {
         return view;
       }
-      ((TextView) view.findViewById(R.id.wallet_history_title)).setText(titleOf(entry));
-
-      String subtitle = timeOf(entry);
-      if (entry.failed) {
-        subtitle += " · " + getString(R.string.payments_history_failed);
-      } else if (!entry.movedMoney() && entry.fee > 0) {
-        subtitle +=
-            " · " + getString(R.string.payments_history_fee, PaymentFlows.formatSol(entry.fee));
-      }
-      ((TextView) view.findViewById(R.id.wallet_history_subtitle)).setText(subtitle);
-
-      TextView amounts = view.findViewById(R.id.wallet_history_amounts);
-      amounts.setText(amountsOf(entry));
-      amounts.setTextColor(
-          getResources()
-              .getColor(
-                  entry.isOutgoing() || !entry.movedMoney()
-                      ? R.color.wallet_history_out
-                      : R.color.wallet_history_in,
-                  getTheme()));
+      WalletHistoryRow.bind(WalletHistoryActivity.this, view, entry, names);
       return view;
     }
   }

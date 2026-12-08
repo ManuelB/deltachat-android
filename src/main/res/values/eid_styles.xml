@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts, buttons and tags of the eid.chat design. -->
+<resources>
+
+    <!-- the heading of a main screen, e.g. KONTAKTE -->
+    <style
+        name="Eid.Text.H1"
+        parent="">
+        <item name="android:textColor">?attr/eid_text_primary</item>
+        <item name="android:textSize">34sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <!-- the heading of a screen below a main screen -->
+    <style name="Eid.Text.H1.Sub">
+        <item name="android:textSize">28sp</item>
+    </style>
+
+    <style
+        name="Eid.Text.H2"
+        parent="">
+        <item name="android:textColor">?attr/eid_text_primary</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+
+    <!-- small capitals above a card or inside it -->
+    <style
+        name="Eid.Text.Overline"
+        parent="">
+        <item name="android:textColor">?attr/eid_text_muted</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.08</item>
+    </style>
+
+    <style
+        name="Eid.Text.Title"
+        parent="">
+        <item name="android:textColor">?attr/eid_text_primary</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+
+    <style
+        name="Eid.Text.Body"
+        parent="">
+        <item name="android:textColor">?attr/eid_text_primary</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+
+    <style
+        name="Eid.Text.Caption"
+        parent="">
+        <item name="android:textColor">?attr/eid_text_muted</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+
+    <!-- a small label in a pill, e.g. EID or PASS next to a name -->
+    <style
+        name="Eid.Tag"
+        parent="">
+        <item name="android:background">@drawable/eid_tag_bg</item>
+        <item name="android:textColor">?attr/eid_tint_foreground</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:paddingLeft">7dp</item>
+        <item name="android:paddingRight">7dp</item>
+        <item name="android:paddingTop">2dp</item>
+        <item name="android:paddingBottom">2dp</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <!-- the default button: a violet pill -->
+    <style
+        name="Eid.Button"
+        parent="Widget.AppCompat.Button">
+        <item name="android:background">@drawable/eid_button_bg</item>
+        <item name="android:textColor">@color/eid_button_text</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingLeft">20dp</item>
+        <item name="android:paddingRight">20dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:layout_marginBottom">4dp</item>
+    </style>
+
+    <!-- a button for the less important action next to a violet one -->
+    <style name="Eid.Button.Secondary">
+        <item name="android:background">@drawable/eid_button_secondary_bg</item>
+        <item name="android:textColor">?attr/eid_text_primary</item>
+    </style>
+
+    <!-- the one highlighted action of a screen -->
+    <style name="Eid.Button.Highlight">
+        <item name="android:background">@drawable/eid_button_highlight_bg</item>
+        <item name="android:textColor">@color/eid_ink</item>
+    </style>
+
+    <!-- a button that is only text -->
+    <style
+        name="Eid.Button.Text"
+        parent="Widget.AppCompat.Button.Borderless">
+        <item name="android:textColor">?attr/eid_accent_text</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:minHeight">44dp</item>
+    </style>
+
+    <style
+        name="Eid.Button.Dialog"
+        parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+        <item name="android:textColor">?attr/eid_accent_text</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- one of the large buttons in a row below the balance -->
+    <style
+        name="Eid.Tile"
+        parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:background">@drawable/eid_tile_button_bg</item>
+        <item name="android:textColor">?attr/eid_text_primary</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:drawablePadding">6dp</item>
+        <item name="android:paddingLeft">12dp</item>
+        <item name="android:paddingRight">8dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="drawableTint">?attr/eid_text_primary</item>
+    </style>
+
+    <!-- a line of a list in a card that leads somewhere -->
+    <style
+        name="Eid.Row"
+        parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:background">?android:attr/selectableItemBackground</item>
+        <item name="android:textColor">?attr/eid_text_primary</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">16dp</item>
+        <item name="android:drawableEnd">@drawable/eid_ic_chevron</item>
+        <item name="drawableTint">?attr/eid_text_muted</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <!-- a filter above a list; the selected one is dark -->
+    <style
+        name="Eid.Chip"
+        parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/eid_chip_bg</item>
+        <item name="android:textColor">@color/eid_chip_text</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:paddingLeft">18dp</item>
+        <item name="android:paddingRight">18dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <!-- the entries of the bottom navigation -->
+    <style
+        name="Eid.NavItem"
+        parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/eid_nav_item_bg</item>
+        <item name="android:textColor">@color/eid_nav_item_text</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:drawablePadding">5dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+</resources>

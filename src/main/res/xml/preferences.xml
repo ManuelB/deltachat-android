@@ -6,6 +6,12 @@
         android:key="preference_category_profile" />
 
     <Preference
+        android:key="preference_category_identity"
+        android:title="@string/eid_identity_title"
+        android:icon="@drawable/eid_ic_id_card"
+        android:layout="@layout/preference_item" />
+
+    <Preference
         android:key="preference_category_chats"
         android:title="@string/pref_chats"
         android:icon="@drawable/ic_forum_24dp"

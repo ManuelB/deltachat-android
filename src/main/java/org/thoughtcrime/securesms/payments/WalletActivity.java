@@ -13,15 +13,23 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import chat.delta.rpc.Rpc;
+import com.b44t.messenger.DcContact;
 import com.b44t.messenger.DcContext;
+import org.thoughtcrime.securesms.ApplicationPreferencesActivity;
 import org.thoughtcrime.securesms.PassphraseRequiredActionBarActivity;
 import org.thoughtcrime.securesms.R;
+import org.thoughtcrime.securesms.components.AvatarView;
+import org.thoughtcrime.securesms.components.EidBottomNav;
 import org.thoughtcrime.securesms.connect.DcHelper;
+import org.thoughtcrime.securesms.keys.IdentityActivity;
 import org.thoughtcrime.securesms.keys.KeyCertifyActivity;
 import org.thoughtcrime.securesms.keys.PassportCertifyActivity;
+import org.thoughtcrime.securesms.mms.GlideApp;
 import org.thoughtcrime.securesms.payments.solana.SolanaKeypair;
 import org.thoughtcrime.securesms.payments.solana.SolanaPublicKey;
 import org.thoughtcrime.securesms.payments.solana.SolanaRpc;
+import org.thoughtcrime.securesms.recipients.Recipient;
+import org.thoughtcrime.securesms.util.DynamicNoActionBarTheme;
 import org.thoughtcrime.securesms.util.Util;
 
 /**
@@ -35,6 +43,7 @@ public class WalletActivity extends PassphraseRequiredActionBarActivity {
   private TextView statusView;
   private TextView addressView;
   private TextView balanceView;
+  private TextView balanceDetailsView;
   private TextView networkView;
   private TextView claimView;
   private View walletSection;
@@ -55,9 +64,22 @@ public class WalletActivity extends PassphraseRequiredActionBarActivity {
   @Override
   protected void onCreate(Bundle bundle, boolean ready) {
     setContentView(R.layout.activity_wallet);
-    getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-    getSupportActionBar().setTitle(R.string.payments_title);
     dcContext = DcHelper.getContext(this);
+    EidBottomNav.setup(this, EidBottomNav.Tab.PAYMENTS);
+    balanceDetailsView = findViewById(R.id.wallet_balance_details);
+    findViewById(R.id.wallet_identity)
+        .setOnClickListener(v -> startActivity(new Intent(this, IdentityActivity.class)));
+    AvatarView selfAvatar = findViewById(R.id.wallet_self_avatar);
+    String selfName = dcContext.getConfig(DcHelper.CONFIG_DISPLAY_NAME);
+    selfAvatar.setAvatar(
+        GlideApp.with(this),
+        new Recipient(
+            this,
+            dcContext.getContact(DcContact.DC_CONTACT_ID_SELF),
+            android.text.TextUtils.isEmpty(selfName) ? getString(R.string.unnamed) : selfName),
+        false);
+    selfAvatar.setAvatarClickListener(
+        v -> startActivity(new Intent(this, ApplicationPreferencesActivity.class)));
     // the window is drawn edge-to-edge: keep the content off the bars
     org.thoughtcrime.securesms.util.ViewUtil.applyWindowInsets(findViewById(R.id.wallet_scroll));
 
@@ -92,6 +114,13 @@ public class WalletActivity extends PassphraseRequiredActionBarActivity {
   }
 
   @Override
+  protected void onPreCreate() {
+    // a main screen of the eid.chat design: a large heading instead of a bar at the top
+    dynamicTheme = new DynamicNoActionBarTheme();
+    super.onPreCreate();
+  }
+
+  @Override
   public void onResume() {
     super.onResume();
     render();
@@ -110,25 +139,48 @@ public class WalletActivity extends PassphraseRequiredActionBarActivity {
     boolean certified = PaymentAccess.isSelfCertified(dcContext);
     SolanaKeypair wallet = WalletStore.getKeypair(dcContext);
 
-    certifyButton.setVisibility(certified ? View.GONE : View.VISIBLE);
-    certifyPassportButton.setVisibility(certified ? View.GONE : View.VISIBLE);
+    // the line about the identity leads to all the ways to verify it
+    certifyButton.setVisibility(View.GONE);
+    certifyPassportButton.setVisibility(View.GONE);
     // A wallet does not need a certified key; without one, contacts are warned before paying.
     createSection.setVisibility(wallet == null ? View.VISIBLE : View.GONE);
-    walletSection.setVisibility(wallet != null ? View.VISIBLE : View.GONE);
+    int walletVisibility = wallet != null ? View.VISIBLE : View.GONE;
+    walletSection.setVisibility(walletVisibility);
+    findViewById(R.id.wallet_actions).setVisibility(walletVisibility);
+    findViewById(R.id.wallet_manage_rows).setVisibility(walletVisibility);
+    findViewById(R.id.wallet_history_section).setVisibility(walletVisibility);
+    addressView.setVisibility(walletVisibility);
     claimView.setVisibility(View.GONE);
     claimButton.setVisibility(View.GONE);
 
-    String status =
-        getString(
-            wallet == null
-                ? R.string.payments_wallet_intro
-                : WalletStore.isFromOpenPgpKey(dcContext)
-                    ? R.string.payments_wallet_from_key
-                    : R.string.payments_wallet_own_key);
+    // whether contacts know who they pay
+    ((TextView) findViewById(R.id.wallet_identity_title))
+        .setText(certified ? R.string.eid_identified_title : R.string.eid_not_identified_title);
+    ((TextView) findViewById(R.id.wallet_identity_summary))
+        .setText(certified ? R.string.eid_identified_summary : R.string.eid_not_identified_summary);
+    android.widget.ImageView identityIcon = findViewById(R.id.wallet_identity_icon);
+    identityIcon.setBackgroundResource(
+        certified ? R.drawable.eid_dot_primary : R.drawable.eid_circle_outline_bg);
+    identityIcon.setImageResource(certified ? R.drawable.eid_ic_check : R.drawable.eid_ic_plus);
+    identityIcon.setColorFilter(
+        certified
+            ? android.graphics.Color.WHITE
+            : org.thoughtcrime.securesms.util.ThemeUtil.getThemedColor(
+                this, R.attr.eid_accent_text));
+
+    String status = "";
+    if (wallet != null) {
+      status =
+          getString(
+              WalletStore.isFromOpenPgpKey(dcContext)
+                  ? R.string.payments_wallet_from_key
+                  : R.string.payments_wallet_own_key);
+    }
     if (!certified) {
-      status += "\n\n" + getString(R.string.payments_self_not_certified);
+      status += (status.isEmpty() ? "" : "\n\n") + getString(R.string.payments_self_not_certified);
     }
     statusView.setText(status);
+    statusView.setVisibility(status.isEmpty() ? View.GONE : View.VISIBLE);
     // contacts waiting for the wallet or knowing another one are told automatically
     PaymentIdentityExchange.onSelfStateMaybeChanged(this, dcContext.getAccountId());
     networkView.setText(
@@ -137,8 +189,46 @@ public class WalletActivity extends PassphraseRequiredActionBarActivity {
             PaymentFlows.networkName(this, dcContext),
             WalletStore.getRpcUrl(dcContext)));
     if (wallet != null) {
-      addressView.setText(wallet.getPublicKey().toBase58());
+      String address = wallet.getPublicKey().toBase58();
+      addressView.setText(address);
+      ((TextView) findViewById(R.id.wallet_address_short))
+          .setText(WalletHistoryRow.shortAddress(address));
+      ((TextView) findViewById(R.id.wallet_network_chip))
+          .setText(
+              WalletStore.getNetwork(dcContext) == WalletStore.Network.MAINNET
+                  ? "Solana Mainnet"
+                  : "Solana Devnet");
+      renderHistoryPreview(wallet.getPublicKey());
       refreshBalances();
+    }
+  }
+
+  /**
+   * Shows the latest transactions known from the last time the history was opened; loading the
+   * history from the network takes too long for this screen.
+   */
+  private void renderHistoryPreview(SolanaPublicKey wallet) {
+    android.view.ViewGroup preview = findViewById(R.id.wallet_history_preview);
+    preview.removeAllViews();
+    java.util.List<WalletHistory.Entry> entries =
+        WalletHistory.cached(
+            WalletStore.getHistoryCache(getApplicationContext(), dcContext, wallet));
+    java.util.Map<String, String> names =
+        entries.isEmpty()
+            ? java.util.Collections.emptyMap()
+            : WalletStore.getContactWalletNames(dcContext);
+    android.view.LayoutInflater inflater = android.view.LayoutInflater.from(this);
+    for (int i = 0; i < Math.min(3, entries.size()); i++) {
+      View row = inflater.inflate(R.layout.wallet_history_item, preview, false);
+      WalletHistoryRow.bind(this, row, entries.get(i), names);
+      row.setOnClickListener(v -> startActivity(new Intent(this, WalletHistoryActivity.class)));
+      preview.addView(row);
+    }
+    if (entries.isEmpty()) {
+      TextView row = (TextView) inflater.inflate(R.layout.eid_row, preview, false);
+      row.setText(R.string.payments_history);
+      row.setOnClickListener(v -> startActivity(new Intent(this, WalletHistoryActivity.class)));
+      preview.addView(row);
     }
   }
 
@@ -148,7 +238,8 @@ public class WalletActivity extends PassphraseRequiredActionBarActivity {
       return;
     }
     final int generation = ++refreshGeneration;
-    balanceView.setText(R.string.one_moment);
+    balanceView.setText("…");
+    balanceDetailsView.setText(R.string.one_moment);
     SolanaRpc rpc = WalletStore.getRpc(dcContext);
     boolean checkKeyWallet = !WalletStore.isFromOpenPgpKey(dcContext);
     Rpc dcRpc = DcHelper.getRpc(this);
@@ -156,21 +247,23 @@ public class WalletActivity extends PassphraseRequiredActionBarActivity {
 
     Util.runOnAnyBackgroundThread(
         () -> {
+          // the balance in EURC is the large number of the card, the rest is below it
+          String balance;
           String text;
           long claimable = 0;
           try {
             long eurc = rpc.getTokenBalance(wallet.getPublicKey(), Eurc.MINT);
             long lamports = rpc.getBalance(wallet.getPublicKey());
-            text =
-                getString(
-                    R.string.payments_balance_x,
-                    PaymentFlows.formatAmount(eurc),
-                    PaymentFlows.formatSol(lamports));
+            balance = PaymentFlows.formatAmount(eurc);
+            String both =
+                getString(R.string.payments_balance_x, balance, PaymentFlows.formatSol(lamports));
+            text = both.startsWith(balance) ? both.substring(balance.length()).trim() : both;
             if (lamports < EurcTransfer.FEE_PER_SIGNATURE) {
               text += "\n\n" + getString(R.string.payments_sol_hint);
             }
           } catch (Exception e) {
             Log.w(TAG, "Cannot load balances", e);
+            balance = "–";
             text = getString(R.string.payments_network_error, messageOf(e));
           }
           if (checkKeyWallet) {
@@ -187,6 +280,7 @@ public class WalletActivity extends PassphraseRequiredActionBarActivity {
             }
           }
 
+          final String finalBalance = balance;
           final String finalText = text;
           final long finalClaimable = claimable;
           Util.runOnMain(
@@ -194,7 +288,8 @@ public class WalletActivity extends PassphraseRequiredActionBarActivity {
                 if (isFinishing() || generation != refreshGeneration) {
                   return;
                 }
-                balanceView.setText(finalText);
+                balanceView.setText(finalBalance);
+                balanceDetailsView.setText(finalText);
                 if (finalClaimable > 0) {
                   claimView.setText(
                       getString(

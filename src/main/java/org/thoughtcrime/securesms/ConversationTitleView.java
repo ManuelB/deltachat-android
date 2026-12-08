@@ -14,9 +14,11 @@ import com.b44t.messenger.DcContact;
 import com.b44t.messenger.DcContext;
 import org.thoughtcrime.securesms.components.AvatarView;
 import org.thoughtcrime.securesms.connect.DcHelper;
+import org.thoughtcrime.securesms.contacts.ContactBadge;
 import org.thoughtcrime.securesms.mms.GlideRequests;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.util.DateUtils;
+import org.thoughtcrime.securesms.util.ThemeUtil;
 import org.thoughtcrime.securesms.util.Util;
 import org.thoughtcrime.securesms.util.ViewUtil;
 
@@ -62,6 +64,7 @@ public class ConversationTitleView extends RelativeLayout {
     String subtitleStr = null;
 
     boolean isOnline = false;
+    ContactBadge.Identity identity = null;
     int[] chatContacts = dcContext.getChatContacts(chatId);
     if (dcChat.isMailingList()) {
       subtitleStr = context.getString(R.string.mailing_list);
@@ -93,12 +96,23 @@ public class ConversationTitleView extends RelativeLayout {
           subtitleStr = DateUtils.getStatusLine(getContext(), dcContact, true);
         }
         isOnline = dcContact.wasSeenRecently();
+        // eid.chat design: who the user is talking to matters more than when they were online
+        identity = ContactBadge.identityOf(dcContact);
+        if (identity != null) {
+          subtitleStr =
+              context.getString(
+                  R.string.eid_identity_verified_by, context.getString(identity.method));
+        }
       }
     }
 
     avatar.setAvatar(glideRequests, new Recipient(getContext(), dcChat), false);
     avatar.setSeenRecently(isOnline);
-    int imgLeft = dcChat.isMuted() ? R.drawable.ic_volume_off_white_18dp : 0;
+    avatar.setVerified(identity != null);
+    subtitle.setTextColor(
+        ThemeUtil.getThemedColor(
+            context, identity != null ? R.attr.eid_tint_foreground : R.attr.eid_text_muted));
+    int imgLeft = dcChat.isMuted() ? R.drawable.ic_volume_off_grey600_18dp : 0;
     title.setCompoundDrawablesWithIntrinsicBounds(imgLeft, 0, 0, 0);
     if (!TextUtils.isEmpty(subtitleStr)) {
       subtitle.setText(subtitleStr);

@@ -13,7 +13,9 @@
     <dimen name="contact_photo_target_size">64dp</dimen>
     <dimen name="contact_list_normal_padding">16dp</dimen>
 
-    <dimen name="message_corner_radius">12dp</dimen>
+    <dimen name="message_corner_radius">20dp</dimen>
+    <!-- the corner of a message bubble that points to its sender -->
+    <dimen name="message_corner_radius_tail">6dp</dimen>
     <dimen name="message_bubble_corner_radius">2dp</dimen>
     <dimen name="message_bubble_shadow_distance">1.5dp</dimen>
     <dimen name="message_bubble_horizontal_padding">8dp</dimen>

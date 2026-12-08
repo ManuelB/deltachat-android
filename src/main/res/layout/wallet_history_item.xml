@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="?android:attr/selectableItemBackground"
     android:gravity="center_vertical"
     android:minHeight="64dp"
     android:orientation="horizontal"
@@ -11,9 +13,20 @@
     android:paddingEnd="16dp"
     android:paddingBottom="8dp">
 
+    <!-- an arrow: money left or reached the wallet -->
+    <ImageView
+        android:id="@+id/wallet_history_icon"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:contentDescription="@null"
+        android:padding="11dp"
+        tools:background="@drawable/eid_circle_page_bg"
+        tools:src="@drawable/eid_ic_arrow_out" />
+
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
@@ -22,15 +35,17 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
             android:maxLines="2"
-            android:textColor="?attr/conversation_list_item_contact_color"
-            android:textSize="16sp" />
+            android:textColor="?attr/eid_text_primary"
+            android:textSize="15sp" />
 
         <TextView
             android:id="@+id/wallet_history_subtitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="13sp" />
+            android:textColor="?attr/eid_text_muted"
+            android:textSize="12sp" />
     </LinearLayout>
 
     <TextView

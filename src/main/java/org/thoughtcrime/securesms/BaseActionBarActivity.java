@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.WindowManager;
 import androidx.activity.EdgeToEdge;
@@ -11,11 +12,13 @@ import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.view.ActionMode;
 import androidx.core.view.WindowCompat;
 import androidx.fragment.app.Fragment;
 import java.lang.reflect.Field;
 import org.thoughtcrime.securesms.util.DynamicTheme;
 import org.thoughtcrime.securesms.util.Prefs;
+import org.thoughtcrime.securesms.util.ThemeUtil;
 import org.thoughtcrime.securesms.util.ViewUtil;
 
 public abstract class BaseActionBarActivity extends AppCompatActivity {
@@ -39,10 +42,32 @@ public abstract class BaseActionBarActivity extends AppCompatActivity {
       // bar background
       EdgeToEdge.enable(this);
 
-      // force white text in status bar so it visible over background color
+      // the bars at the top are light in the light theme, so the status bar needs dark icons
       WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
-          .setAppearanceLightStatusBars(false);
+          .setAppearanceLightStatusBars(hasLightStatusBar());
     }
+  }
+
+  /**
+   * Whether the content behind the status bar is light. Activities that draw something dark below
+   * the status bar in the light theme return false.
+   */
+  protected boolean hasLightStatusBar() {
+    return !ThemeUtil.isDarkTheme(this);
+  }
+
+  @Override
+  public boolean onPreparePanel(int featureId, @Nullable View view, @NonNull Menu menu) {
+    boolean show = super.onPreparePanel(featureId, view, menu);
+    // the icons of the menus are white drawables, made for the dark bars the app had before
+    ViewUtil.tintMenuIcons(this, menu);
+    return show;
+  }
+
+  @Override
+  public void onSupportActionModeStarted(@NonNull ActionMode mode) {
+    super.onSupportActionModeStarted(mode);
+    ViewUtil.tintMenuIcons(this, mode.getMenu());
   }
 
   @Override

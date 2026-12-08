@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The bottom navigation of the main screens: a dark pill, the selected entry is yellow. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/eid_bottom_nav"
+    android:layout_width="match_parent"
+    android:layout_height="64dp"
+    android:layout_gravity="bottom"
+    android:layout_marginLeft="20dp"
+    android:layout_marginRight="20dp"
+    android:layout_marginBottom="24dp"
+    android:background="@drawable/eid_nav_bg"
+    android:elevation="8dp"
+    android:orientation="horizontal"
+    android:padding="8dp">
+
+    <LinearLayout
+        android:id="@+id/eid_nav_contacts"
+        style="@style/Eid.NavItem"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/Eid.NavItem"
+            android:layout_width="wrap_content"
+            android:layout_weight="0"
+            android:background="@null"
+            android:clickable="false"
+            android:drawableStart="@drawable/eid_ic_chat"
+            app:drawableTint="@color/eid_nav_item_text"
+            android:duplicateParentState="true"
+            android:focusable="false"
+            android:text="@string/contacts_headline" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/eid_nav_payments"
+        style="@style/Eid.NavItem"
+        android:layout_marginStart="4dp"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/Eid.NavItem"
+            android:layout_width="wrap_content"
+            android:layout_weight="0"
+            android:background="@null"
+            android:clickable="false"
+            android:drawableStart="@drawable/eid_ic_wallet"
+            app:drawableTint="@color/eid_nav_item_text"
+            android:duplicateParentState="true"
+            android:focusable="false"
+            android:text="@string/eid_nav_payments" />
+    </LinearLayout>
+</LinearLayout>

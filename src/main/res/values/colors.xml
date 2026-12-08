@@ -1,17 +1,17 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
-    <color name="delta_primary">#ff415e6b</color>
-    <color name="delta_primary_lite">#4c6e7d</color>
+    <color name="delta_primary">#ff5F29EF</color>
+    <color name="delta_primary_lite">#5F29EF</color>
 
     <!-- delta_accent fits in light and in darkmode; delta_accent_darker can be used for less-covered
         areas as non-bold text -->
-    <color name="delta_accent">#42A5F5</color>
-    <color name="delta_accent_darker">#ff2090ea</color>
+    <color name="delta_accent">#5F29EF</color>
+    <color name="delta_accent_darker">#ff350791</color>
 
-    <color name="primary_alpha_focus">#882090ea</color>
-    <color name="primary_alpha33">#552090ea</color>
+    <color name="primary_alpha_focus">#885F29EF</color>
+    <color name="primary_alpha33">#335F29EF</color>
 
-    <color name="unread_count">#ff3792fc</color>
+    <color name="unread_count">#ff5F29EF</color>
     <color name="unread_count_muted">#b6b6bb</color>
     <color name="unread_count_muted_dark">#3b3b3b</color>
 
@@ -35,9 +35,9 @@
 
     <color name="conversation_compose_divider">#32000000</color>
 
-    <color name="action_mode_status_bar">@color/gray50</color>
+    <color name="action_mode_status_bar">@color/eid_lavender</color>
     <color name="touch_highlight">#22000000</color>
-    <color name="touch_highlight_strong">#5C4CB8DB</color>
+    <color name="touch_highlight_strong">#5C5F29EF</color>
 
     <color name="sticker_selected_color">#99ffffff</color>
     <color name="transparent">#00FFFFFF</color>
@@ -53,7 +53,7 @@
 
     <color name="universal_overlay">#55444444</color>
 
-    <color name="pinned_bg">#eeeeee</color>
+    <color name="pinned_bg">#F7F5FD</color>
     <color name="pinned_bg_dark">#222222</color>
     <color name="pinned_icon">#a4a4a4</color>
 
@@ -64,7 +64,7 @@
     <color name="reaction_pill_background">#ffffff</color>
     <color name="reaction_pill_border">#88dddddd</color>
     <color name="reaction_pill_text_color">#545863</color>
-    <color name="reaction_pill_background_selected">@color/light_green</color>
+    <color name="reaction_pill_background_selected">@color/eid_lavender</color>
     <color name="reaction_pill_border_selected">@color/reaction_pill_border</color>
     <color name="reaction_pill_text_color_selected">@color/reaction_pill_text_color</color>
 
@@ -75,6 +75,6 @@
     <color name="calls_red">#FF0017</color>
     <color name="calls_green">#00AD00</color>
     <!-- money received and money sent in the history of the wallet; readable in light and in darkmode -->
-    <color name="wallet_history_in">#ff2e9e44</color>
-    <color name="wallet_history_out">#ffd9534f</color>
+    <color name="wallet_history_in">@color/eid_primary</color>
+    <color name="wallet_history_out">@color/eid_ink</color>
 </resources>

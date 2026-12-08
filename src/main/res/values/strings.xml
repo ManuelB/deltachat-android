@@ -1494,4 +1494,36 @@
     <string name="payments_history_transaction">Transaction</string>
     <string name="payments_history_open_explorer">Show in Explorer</string>
     <string name="payments_history_copy_address">Copy Address</string>
+
+    <!-- eid.chat design: bottom navigation, filters of the chat list and identity labels -->
+    <string name="eid_nav_payments">Payments</string>
+    <string name="eid_filter_all">All</string>
+    <string name="eid_filter_verified">Verified</string>
+    <string name="eid_filter_groups">Groups</string>
+    <string name="eid_filter_empty">No chats match this filter.</string>
+    <!-- short labels next to the name of a contact; keep them very short -->
+    <string name="eid_tag_eid" translatable="false">eID</string>
+    <string name="eid_tag_passport">Passport</string>
+    <string name="eid_tag_va" translatable="false">VA ID</string>
+    <string name="eid_identity_verified_by">Identity verified · %1$s</string>
+    <string name="eid_method_id_card">ID card</string>
+    <string name="eid_method_passport">Passport</string>
+    <string name="eid_method_va" translatable="false">Virginia Mobile ID</string>
+    <string name="eid_wallet_section">Wallet</string>
+    <!-- a button copying the address of the wallet; one short word -->
+    <string name="eid_wallet_address">Address</string>
+    <string name="eid_show_all">Show all</string>
+    <string name="eid_identified_title">You are identified</string>
+    <string name="eid_identified_summary">Contacts pay you without a warning</string>
+    <string name="eid_not_identified_title">Not identified yet</string>
+    <string name="eid_not_identified_summary">Contacts are warned before they pay you</string>
+    <string name="eid_identity_title">Verify identity</string>
+    <string name="eid_identified_short">Identified</string>
+    <string name="eid_identity_proofs_x_of_y">%1$d of %2$d proofs active</string>
+    <string name="eid_identity_proven">Verified</string>
+    <string name="eid_identity_id_card_summary">Online ID function of the German ID card, certified by Governikus</string>
+    <string name="eid_identity_passport_summary">Read the chip of an electronic passport with NFC</string>
+    <string name="eid_identity_va_summary">Proof with a driver\'s license or ID card of Virginia</string>
+    <string name="eid_identity_privacy">Your contacts only see that your name is verified and with which proof. The data of your ID stays on this device.</string>
+    <string name="eid_send">Send</string>
 </resources>

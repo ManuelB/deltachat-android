@@ -1,50 +1,223 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The wallet as the main screen "Payments" of the eid.chat design. -->
 <FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
-
-    <include layout="@layout/status_bar_background" />
+    android:layout_height="match_parent"
+    android:background="?attr/eid_page_background">
 
     <ScrollView
         android:id="@+id/wallet_scroll"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:clipToPadding="false">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingLeft="20dp"
+            android:paddingTop="12dp"
+            android:paddingRight="20dp"
+            android:paddingBottom="120dp">
 
-            <TextView
-                android:id="@+id/wallet_status"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textSize="16sp" />
+                android:layout_height="48dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-            <Button
-                android:id="@+id/wallet_certify"
+                <TextView
+                    style="@style/Eid.Text.H1"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/eid_nav_payments" />
+
+                <org.thoughtcrime.securesms.components.AvatarView
+                    android:id="@+id/wallet_self_avatar"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:contentDescription="@string/menu_settings" />
+            </LinearLayout>
+
+            <!-- the balance -->
+            <FrameLayout
+                android:id="@+id/wallet_section"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="@string/key_certify_title"
-                android:visibility="gone" />
+                android:background="@drawable/eid_balance_card_bg"
+                android:elevation="8dp"
+                android:visibility="gone"
+                tools:visibility="visible">
 
-            <Button
-                android:id="@+id/wallet_certify_passport"
+                <View
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_gravity="bottom|end"
+                    android:layout_marginEnd="28dp"
+                    android:layout_marginBottom="28dp"
+                    android:background="@drawable/eid_dot_yellow" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="24dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            style="@style/Eid.Text.Overline"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/payments_balance"
+                            android:textColor="@color/eid_on_dark_muted" />
+
+                        <TextView
+                            style="@style/Eid.Tag"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/eid_tag_on_dark_outline_bg"
+                            android:text="EURC"
+                            android:textColor="@color/white"
+                            tools:ignore="HardcodedText" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/wallet_balance"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:fontFamily="sans-serif"
+                        android:letterSpacing="-0.02"
+                        android:maxLines="1"
+                        android:textColor="@color/white"
+                        android:textIsSelectable="true"
+                        android:textSize="40sp"
+                        android:textStyle="bold"
+                        app:autoSizeMaxTextSize="40sp"
+                        app:autoSizeMinTextSize="22sp"
+                        app:autoSizeTextType="uniform"
+                        tools:text="1.284,50 EURC" />
+
+                    <TextView
+                        android:id="@+id/wallet_balance_details"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:layout_marginEnd="24dp"
+                        android:textColor="@color/eid_on_dark_muted"
+                        android:textIsSelectable="true"
+                        android:textSize="13sp"
+                        tools:text="0,0123 SOL (für Netzwerkgebühren)" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:layout_marginEnd="24dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/wallet_network_chip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/eid_tag_on_dark_bg"
+                            android:maxLines="1"
+                            android:paddingLeft="10dp"
+                            android:paddingTop="6dp"
+                            android:paddingRight="10dp"
+                            android:paddingBottom="6dp"
+                            android:textColor="@color/white"
+                            android:textSize="12sp"
+                            tools:text="Solana Mainnet" />
+
+                        <TextView
+                            android:id="@+id/wallet_address_short"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:fontFamily="monospace"
+                            android:maxLines="1"
+                            android:textColor="@color/eid_on_dark_muted"
+                            android:textSize="12sp"
+                            tools:text="7xKX…9fQp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </FrameLayout>
+
+            <!-- what to do with the wallet -->
+            <LinearLayout
+                android:id="@+id/wallet_actions"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/passport_certify_title"
-                android:visibility="gone" />
+                android:layout_height="56dp"
+                android:layout_marginTop="16dp"
+                android:orientation="horizontal"
+                android:visibility="gone"
+                tools:visibility="visible">
 
+                <TextView
+                    android:id="@+id/wallet_send_sol"
+                    style="@style/Eid.Tile"
+                    android:background="@drawable/eid_tile_button_highlight_bg"
+                    android:drawableStart="@drawable/eid_ic_arrow_out"
+                    android:contentDescription="@string/payments_send_sol"
+                    android:text="@string/eid_send"
+                    android:textColor="@color/eid_ink"
+                    android:textStyle="bold"
+                    app:drawableTint="@color/eid_ink" />
+
+                <TextView
+                    android:id="@+id/wallet_receive"
+                    style="@style/Eid.Tile"
+                    android:layout_marginStart="8dp"
+                    android:drawableStart="@drawable/eid_ic_qr"
+                    android:text="@string/payments_receive" />
+
+                <TextView
+                    android:id="@+id/wallet_copy_address"
+                    style="@style/Eid.Tile"
+                    android:layout_marginStart="8dp"
+                    android:drawableStart="@drawable/eid_ic_copy"
+                    android:text="@string/eid_wallet_address" />
+            </LinearLayout>
+
+            <!-- without a wallet: how to get one -->
             <LinearLayout
                 android:id="@+id/wallet_create_section"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
+                android:background="@drawable/eid_card_large_bg"
                 android:orientation="vertical"
+                android:padding="20dp"
                 android:visibility="gone">
+
+                <TextView
+                    style="@style/Eid.Text.Overline"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/eid_wallet_section" />
+
+                <TextView
+                    style="@style/Eid.Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginBottom="12dp"
+                    android:text="@string/payments_wallet_intro" />
 
                 <Button
                     android:id="@+id/wallet_create_new"
@@ -67,133 +240,249 @@
                     android:text="@string/payments_import" />
             </LinearLayout>
 
+            <!-- whether contacts know who they pay -->
             <LinearLayout
-                android:id="@+id/wallet_section"
+                android:id="@+id/wallet_identity"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
+                android:background="@drawable/eid_card_ripple_bg"
+                android:gravity="center_vertical"
+                android:minHeight="64dp"
+                android:orientation="horizontal"
+                android:paddingLeft="16dp"
+                android:paddingTop="10dp"
+                android:paddingRight="16dp"
+                android:paddingBottom="10dp">
+
+                <ImageView
+                    android:id="@+id/wallet_identity_icon"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:background="@drawable/eid_dot_primary"
+                    android:contentDescription="@null"
+                    android:padding="8dp"
+                    android:src="@drawable/eid_ic_check" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/wallet_identity_title"
+                        style="@style/Eid.Text.Title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textSize="15sp"
+                        tools:text="Du bist identifiziert" />
+
+                    <TextView
+                        android:id="@+id/wallet_identity_summary"
+                        style="@style/Eid.Text.Caption"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textSize="12sp"
+                        tools:text="Kontakte zahlen an dich ohne Warnung" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/eid_ic_chevron"
+                    app:tint="?attr/eid_text_primary" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/wallet_certify"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/key_certify_title"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/wallet_certify_passport"
+                style="@style/Eid.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/passport_certify_title"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/wallet_status"
+                style="@style/Eid.Text.Caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:paddingLeft="4dp"
+                android:paddingRight="4dp" />
+
+            <!-- money waiting in the wallet of the OpenPGP key -->
+            <TextView
+                android:id="@+id/wallet_claim_info"
+                style="@style/Eid.Text.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/eid_card_tint_bg"
+                android:padding="16dp"
+                android:textColor="?attr/eid_tint_foreground"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/wallet_claim"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/payments_claim"
+                android:visibility="gone" />
+
+            <!-- the latest payments -->
+            <LinearLayout
+                android:id="@+id/wallet_history_section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
                 android:orientation="vertical"
-                android:visibility="gone">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/payments_address"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/wallet_address"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="monospace"
-                    android:textIsSelectable="true"
-                    android:textSize="14sp" />
-
-                <Button
-                    android:id="@+id/wallet_copy_address"
-                    style="?android:attr/borderlessButtonStyle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/menu_copy_to_clipboard" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/payments_balance"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/wallet_balance"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textIsSelectable="true"
-                    android:textSize="16sp" />
-
-                <Button
-                    android:id="@+id/wallet_refresh"
-                    style="?android:attr/borderlessButtonStyle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/payments_refresh" />
+                android:visibility="gone"
+                tools:visibility="visible">
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_height="44dp"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <Button
-                        android:id="@+id/wallet_send_sol"
+                    <TextView
+                        style="@style/Eid.Text.H2"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="@string/payments_send_sol" />
+                        android:text="@string/payments_history" />
 
                     <Button
-                        android:id="@+id/wallet_receive"
-                        android:layout_width="0dp"
+                        android:id="@+id/wallet_history"
+                        style="?android:attr/borderlessButtonStyle"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:layout_weight="1"
-                        android:text="@string/payments_receive" />
+                        android:minWidth="0dp"
+                        android:paddingLeft="0dp"
+                        android:paddingRight="0dp"
+                        android:text="@string/eid_show_all" />
                 </LinearLayout>
 
-                <Button
-                    android:id="@+id/wallet_history"
+                <LinearLayout
+                    android:id="@+id/wallet_history_preview"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/payments_history" />
+                    android:background="@drawable/eid_card_bg"
+                    android:orientation="vertical"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp" />
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/payments_send_eurc_hint" />
-
-                <TextView
-                    android:id="@+id/wallet_claim_info"
+                    style="@style/Eid.Text.Caption"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:visibility="gone" />
-
-                <Button
-                    android:id="@+id/wallet_claim"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/payments_claim"
-                    android:visibility="gone" />
-
-                <Button
-                    android:id="@+id/wallet_show_secret"
-                    style="?android:attr/borderlessButtonStyle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="@string/payments_show_secret" />
-
-                <Button
-                    android:id="@+id/wallet_remove"
-                    style="?android:attr/borderlessButtonStyle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/payments_remove_wallet" />
+                    android:paddingLeft="4dp"
+                    android:paddingRight="4dp"
+                    android:text="@string/payments_send_eurc_hint" />
             </LinearLayout>
 
+            <!-- managing the wallet -->
             <TextView
-                android:id="@+id/wallet_network"
+                style="@style/Eid.Text.Overline"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:textIsSelectable="true" />
+                android:paddingLeft="4dp"
+                android:text="@string/eid_wallet_section" />
 
-            <Button
-                android:id="@+id/wallet_change_network"
-                style="?android:attr/borderlessButtonStyle"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/payments_change_network" />
+                android:layout_marginTop="10dp"
+                android:background="@drawable/eid_card_bg"
+                android:orientation="vertical"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp">
+
+                <LinearLayout
+                    android:id="@+id/wallet_manage_rows"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <TextView
+                        android:id="@+id/wallet_refresh"
+                        style="@style/Eid.Row"
+                        android:text="@string/payments_refresh" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="?attr/eid_hairline_color" />
+
+                    <TextView
+                        android:id="@+id/wallet_show_secret"
+                        style="@style/Eid.Row"
+                        android:text="@string/payments_show_secret" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="?attr/eid_hairline_color" />
+
+                    <TextView
+                        android:id="@+id/wallet_remove"
+                        style="@style/Eid.Row"
+                        android:text="@string/payments_remove_wallet" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="?attr/eid_hairline_color" />
+
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/wallet_change_network"
+                    style="@style/Eid.Row"
+                    android:text="@string/payments_change_network" />
+
+                <TextView
+                    android:id="@+id/wallet_network"
+                    style="@style/Eid.Text.Caption"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingLeft="16dp"
+                    android:paddingRight="16dp"
+                    android:paddingBottom="12dp"
+                    android:textIsSelectable="true" />
+            </LinearLayout>
+
+            <!-- the full address; the card above shows it shortened -->
+            <TextView
+                android:id="@+id/wallet_address"
+                style="@style/Eid.Text.Caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:fontFamily="monospace"
+                android:paddingLeft="4dp"
+                android:paddingRight="4dp"
+                android:textIsSelectable="true"
+                android:textSize="12sp" />
         </LinearLayout>
     </ScrollView>
+
+    <include layout="@layout/eid_bottom_nav" />
 </FrameLayout>

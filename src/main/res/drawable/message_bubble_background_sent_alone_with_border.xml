@@ -10,6 +10,7 @@
             <corners
                 android:topLeftRadius="@dimen/message_corner_radius"
                 android:topRightRadius="@dimen/message_corner_radius"
+                android:bottomRightRadius="@dimen/message_corner_radius_tail"
                 android:bottomLeftRadius="@dimen/message_corner_radius" />
             <solid android:color="?attr/conversation_item_incoming_bubble_color" />
         </shape>

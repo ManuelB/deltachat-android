@@ -309,6 +309,16 @@ public final class WalletHistory {
     return entries;
   }
 
+  /**
+   * Returns the transactions loaded before, the newest first, without asking the network. Empty if
+   * the history was never loaded.
+   */
+  public static @NonNull List<Entry> cached(@Nullable File cache) {
+    List<Entry> entries = new java.util.ArrayList<>(readCache(cache).values());
+    java.util.Collections.sort(entries, (a, b) -> Long.compare(b.time, a.time));
+    return entries;
+  }
+
   private static @NonNull Map<String, Entry> readCache(@Nullable File cache) {
     Map<String, Entry> entries = new HashMap<>();
     if (cache != null && cache.isFile()) {

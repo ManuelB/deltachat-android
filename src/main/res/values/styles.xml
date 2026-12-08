@@ -3,11 +3,28 @@
     <style
         name="AppCompatAlertDialogStyleLight"
         parent="Theme.AppCompat.Light.Dialog.Alert">
+        <item name="colorAccent">@color/eid_primary</item>
+        <item name="android:windowBackground">@drawable/eid_dialog_bg</item>
+        <item name="android:textColorPrimary">@color/eid_ink</item>
+        <item name="buttonBarButtonStyle">@style/Eid.Button.Dialog</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Eid.Button.Dialog</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Eid.Button.Dialog</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Eid.Button.Dialog</item>
+        <item name="eid_card_background">@color/white</item>
+        <item name="eid_accent_text">@color/eid_primary</item>
     </style>
 
     <style
         name="AppCompatAlertDialogStyleDark"
         parent="Theme.AppCompat.Dialog.Alert">
+        <item name="colorAccent">@color/eid_primary_on_dark</item>
+        <item name="android:windowBackground">@drawable/eid_dialog_bg</item>
+        <item name="buttonBarButtonStyle">@style/Eid.Button.Dialog</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Eid.Button.Dialog</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Eid.Button.Dialog</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Eid.Button.Dialog</item>
+        <item name="eid_card_background">@color/eid_card_dark</item>
+        <item name="eid_accent_text">@color/eid_primary_on_dark</item>
     </style>
 
     <style
@@ -34,14 +51,16 @@
 
     <style
         name="TextSecure.LightActionBar"
-        parent="@style/Widget.AppCompat.ActionBar">
-        <item name="background">@color/delta_primary</item>
-        <item name="elevation">4dp</item>
+        parent="@style/Widget.AppCompat.Light.ActionBar">
+        <item name="background">@color/white</item>
+        <item name="elevation">1dp</item>
         <item name="popupTheme">@style/ThemeOverlay.AppCompat.Light</item>
-        <item name="titleTextStyle">@style/TextSecure.TitleTextStyle</item>
-        <item name="subtitleTextStyle">@style/TextSecure.SubtitleTextStyle</item>
-        <item name="android:textColorPrimary">@color/white</item>
-        <item name="android:textColorSecondary">@color/white</item>
+        <item name="titleTextStyle">@style/TextSecure.TitleTextStyle.Light</item>
+        <item name="subtitleTextStyle">@style/TextSecure.SubtitleTextStyle.Light</item>
+        <!-- this style is also used as the theme of toolbars: the colors of texts and icons -->
+        <item name="android:textColorPrimary">@color/eid_ink</item>
+        <item name="android:textColorSecondary">@color/eid_ink</item>
+        <item name="colorControlNormal">@color/eid_ink</item>
     </style>
 
     <style
@@ -55,11 +74,11 @@
     <style
         name="TextSecure.LightActionBar.TabBar"
         parent="@style/Widget.AppCompat.ActionBar.TabBar">
-        <item name="android:background">@color/delta_primary</item>
-        <item name="background">@color/delta_primary</item>
-        <item name="android:textColorPrimary">@color/white</item>
-        <item name="android:textColorSecondary">#BFffffff</item>
-        <item name="elevation">4dp</item>
+        <item name="android:background">@color/white</item>
+        <item name="background">@color/white</item>
+        <item name="android:textColorPrimary">@color/eid_ink</item>
+        <item name="android:textColorSecondary">@color/eid_muted</item>
+        <item name="elevation">1dp</item>
     </style>
 
     <style
@@ -74,6 +93,17 @@
         name="TextSecure.SubtitleTextStyle"
         parent="TextAppearance.AppCompat.Widget.ActionBar.Subtitle">
         <item name="android:textColor">#BFffffff</item>
+    </style>
+
+    <!-- titles of the light bars of the eid.chat design -->
+    <style name="TextSecure.TitleTextStyle.Light">
+        <item name="android:textColor">@color/eid_ink</item>
+        <item name="android:textColorHint">@color/eid_muted</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextSecure.SubtitleTextStyle.Light">
+        <item name="android:textColor">@color/eid_primary_dark</item>
     </style>
 
 
@@ -133,7 +163,7 @@
     <style
         name="SwitchTheme"
         parent="Theme.AppCompat.Light">
-        <item name="colorControlActivated">#ff2090ea</item>
+        <item name="colorControlActivated">@color/eid_primary</item>
     </style>
 
     <style

@@ -1,5 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- eid.chat design: colors that differ between the light and the dark theme -->
+    <attr
+        name="toolbar_foreground"
+        format="color" />
+    <attr
+        name="eid_page_background"
+        format="color" />
+    <attr
+        name="eid_card_background"
+        format="color" />
+    <attr
+        name="eid_text_primary"
+        format="color" />
+    <attr
+        name="eid_text_muted"
+        format="color" />
+    <attr
+        name="eid_hairline_color"
+        format="color" />
+    <attr
+        name="eid_tint_background"
+        format="color" />
+    <attr
+        name="eid_tint_foreground"
+        format="color" />
+    <attr
+        name="eid_accent_text"
+        format="color" />
+
     <attr
         name="theme_type"
         format="string" />

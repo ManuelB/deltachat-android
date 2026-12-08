@@ -63,6 +63,7 @@ import com.google.zxing.integration.android.IntentResult;
 import java.util.ArrayList;
 import java.util.Date;
 import org.thoughtcrime.securesms.components.AvatarView;
+import org.thoughtcrime.securesms.components.EidBottomNav;
 import org.thoughtcrime.securesms.components.SearchToolbar;
 import org.thoughtcrime.securesms.connect.AccountManager;
 import org.thoughtcrime.securesms.connect.DcHelper;
@@ -188,6 +189,7 @@ public class ConversationListActivity extends PassphraseRequiredActionBarActivit
     searchToolbar = findViewById(R.id.search_toolbar);
     searchAction = findViewById(R.id.search_action);
     fragmentContainer = findViewById(R.id.fragment_container);
+    initializeEidHeader();
 
     // add margin to avoid content hidden behind system bars
     ViewUtil.applyWindowInsetsAsMargin(searchToolbar, true, true, true, false);
@@ -233,9 +235,16 @@ public class ConversationListActivity extends PassphraseRequiredActionBarActivit
 
     TooltipCompat.setTooltipText(searchAction, getText(R.string.search_explain));
 
-    TooltipCompat.setTooltipText(selfAvatar, getText(R.string.switch_account));
-    selfAvatar.setOnClickListener(
-        v -> AccountManager.getInstance().showSwitchAccountMenu(this, false));
+    // as in the eid.chat design, the own avatar leads to the profile and the settings;
+    // the profiles are still a long tap away, or a tap on the name of the app
+    TooltipCompat.setTooltipText(selfAvatar, getText(R.string.menu_settings));
+    selfAvatar.setAvatarClickListener(
+        v -> startActivity(new Intent(this, ApplicationPreferencesActivity.class)));
+    selfAvatar.setAvatarLongClickListener(
+        v -> {
+          AccountManager.getInstance().showSwitchAccountMenu(this, false);
+          return true;
+        });
     findViewById(R.id.avatar_and_title)
         .setOnClickListener(
             v -> {
@@ -378,10 +387,8 @@ public class ConversationListActivity extends PassphraseRequiredActionBarActivit
       }
       getSupportActionBar().setDisplayHomeAsUpEnabled(true);
     } else {
-      boolean multiProfile = DcHelper.getAccounts(this).getAll().length > 1;
-      String name = DcHelper.get(this, DcHelper.CONFIG_DISPLAY_NAME);
-      if (name.isEmpty()) name = getString(R.string.unnamed);
-      String defText = multiProfile ? name : getString(R.string.app_name);
+      // the heading of the screen; while there is no connection, it tells about that instead
+      String defText = getString(R.string.contacts_headline);
       title.setText(DcHelper.getConnectivitySummary(this, defText));
       // refreshTitle is called by ConversationListFragment when connectivity changes so update
       // connectivity dot here
@@ -390,8 +397,62 @@ public class ConversationListActivity extends PassphraseRequiredActionBarActivit
     }
   }
 
+  /** Sets up the parts of the eid.chat design around the list of chats. */
+  private void initializeEidHeader() {
+    TextView logo = findViewById(R.id.eid_logo);
+    android.text.SpannableStringBuilder brand = new android.text.SpannableStringBuilder("eid");
+    brand.append("\u2009\u25CF\u2009"); // the dot of the logo
+    brand.setSpan(
+        new android.text.style.RelativeSizeSpan(0.4f),
+        3,
+        brand.length(),
+        android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    int bold = brand.length();
+    brand.append("chat");
+    brand.setSpan(
+        new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
+        bold,
+        brand.length(),
+        android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    logo.setText(brand);
+    logo.setContentDescription(getString(R.string.app_name));
+
+    findViewById(R.id.eid_new_chat)
+        .setOnClickListener(v -> conversationListFragment.startNewChat());
+
+    View all = findViewById(R.id.eid_filter_all);
+    View verified = findViewById(R.id.eid_filter_verified);
+    View groups = findViewById(R.id.eid_filter_groups);
+    all.setSelected(true);
+    all.setOnClickListener(v -> selectFilter(v, ConversationListAdapter.Filter.ALL));
+    verified.setOnClickListener(v -> selectFilter(v, ConversationListAdapter.Filter.VERIFIED));
+    groups.setOnClickListener(v -> selectFilter(v, ConversationListAdapter.Filter.GROUPS));
+
+    EidBottomNav.setup(this, EidBottomNav.Tab.CONTACTS);
+  }
+
+  private void selectFilter(View chip, ConversationListAdapter.Filter filter) {
+    ViewGroup chips = findViewById(R.id.eid_filters);
+    for (int i = 0; i < chips.getChildCount(); i++) {
+      chips.getChildAt(i).setSelected(chips.getChildAt(i) == chip);
+    }
+    conversationListFragment.setFilter(filter);
+  }
+
+  /** Selecting a chat to forward or share to: only the list matters then. */
+  private void refreshEidHeader() {
+    boolean relaying = isRelayingMessageContent(this);
+    int visibility = relaying ? View.GONE : View.VISIBLE;
+    findViewById(R.id.eid_new_chat).setVisibility(visibility);
+    findViewById(R.id.eid_filters).setVisibility(visibility);
+    findViewById(R.id.eid_logo).setVisibility(visibility);
+    View nav = findViewById(R.id.eid_bottom_nav);
+    if (nav != null) nav.setVisibility(visibility);
+  }
+
   public void refreshAvatar() {
     if (selfAvatarContainer == null) return;
+    refreshEidHeader();
 
     if (isRelayingMessageContent(this)) {
       selfAvatarContainer.setVisibility(View.GONE);

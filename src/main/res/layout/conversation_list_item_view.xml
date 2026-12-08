@@ -17,7 +17,7 @@
         android:layout_alignParentStart="true"
         android:layout_centerVertical="true"
         android:importantForAccessibility="no"
-        android:layout_marginLeft="12dp"
+        android:layout_marginLeft="20dp"
         android:layout_marginRight="12dp" />
 
     <LinearLayout
@@ -34,21 +34,40 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content">
 
-            <org.thoughtcrime.securesms.components.FromTextView
-                android:id="@+id/from_text"
-                style="@style/Signal.Text.Body"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="2dp"
-                android:drawablePadding="5dp"
-                android:ellipsize="end"
-                android:fontFamily="sans-serif-medium"
-                android:singleLine="true"
-                android:textColor="?attr/conversation_list_item_contact_color"
-                tools:text="Jules Bonnot" />
-            <!-- Attention: Using android:maxLines="1", if the name is an emoji followed by a long word
-                and the chat is muted, then the long word is not shown at all (instead of using `…`). That's why we use
-                android:singleLine="true" -->
+                android:layout_marginBottom="3dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <org.thoughtcrime.securesms.components.FromTextView
+                    android:id="@+id/from_text"
+                    style="@style/Signal.Text.Body"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="0"
+                    android:drawablePadding="5dp"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:singleLine="true"
+                    android:textColor="?attr/conversation_list_item_contact_color"
+                    tools:text="Jules Bonnot" />
+                <!-- Attention: Using android:maxLines="1", if the name is an emoji followed by a long
+                    word and the chat is muted, then the long word is not shown at all (instead of using `…`). That's why
+                    we use android:singleLine="true" -->
+
+                <!-- how the identity of the contact was verified, e.g. eID -->
+                <TextView
+                    android:id="@+id/identity_tag"
+                    style="@style/Eid.Tag"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:visibility="gone"
+                    tools:text="eID"
+                    tools:visibility="visible" />
+            </LinearLayout>
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/subject"
@@ -65,10 +84,10 @@
         <LinearLayout
             android:orientation="vertical"
             android:gravity="end"
-            android:layout_marginLeft="24dp"
-            android:layout_marginStart="24dp"
-            android:layout_marginRight="12dp"
-            android:layout_marginEnd="12dp"
+            android:layout_marginLeft="16dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginRight="20dp"
+            android:layout_marginEnd="20dp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content">
 
@@ -85,6 +104,7 @@
             <LinearLayout
                 android:orientation="horizontal"
                 android:minHeight="21dp"
+                android:layout_marginTop="3dp"
                 android:showDividers="middle"
                 android:divider="@drawable/badge_divider"
                 android:layout_width="wrap_content"
@@ -94,27 +114,19 @@
                     android:id="@+id/request_badge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:paddingLeft="5dp"
-                    android:paddingRight="5dp"
-                    android:paddingTop="1dp"
-                    android:paddingBottom="1dp"
-                    style="@style/Signal.Text.Caption"
-                    android:text="@string/chat_request_label"
-                    android:textColor="?attr/conversation_list_item_date_color"
-                    android:background="@drawable/archived_indicator_background" />
+                    style="@style/Eid.Tag"
+                    android:background="@drawable/eid_tag_highlight_bg"
+                    android:textColor="@color/eid_ink"
+                    android:text="@string/chat_request_label" />
 
                 <TextView
                     android:id="@+id/archived_badge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:paddingLeft="5dp"
-                    android:paddingRight="5dp"
-                    android:paddingTop="1dp"
-                    android:paddingBottom="1dp"
-                    style="@style/Signal.Text.Caption"
-                    android:text="@string/chat_archived_label"
-                    android:textColor="?attr/conversation_list_item_date_color"
-                    android:background="@drawable/archived_indicator_background" />
+                    style="@style/Eid.Tag"
+                    android:background="@drawable/eid_tag_neutral_bg"
+                    android:textColor="?attr/eid_text_muted"
+                    android:text="@string/chat_archived_label" />
 
                 <ImageView
                     android:id="@+id/delivery_indicator"
@@ -122,13 +134,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_vertical|end"
-                    android:tint="?attr/conversation_item_outgoing_text_secondary_color"
+                    android:tint="?attr/eid_accent_text"
                     android:visibility="gone" />
 
                 <ImageView
                     android:id="@+id/unread_indicator"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp" />
+                    android:layout_width="wrap_content"
+                    android:layout_height="20dp" />
             </LinearLayout>
 
         </LinearLayout>
