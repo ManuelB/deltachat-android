@@ -1,0 +1,14 @@
+root = Stack([Header("Haushalt 2026", "Beispieldaten"), Tabs([Tab("Diagramme", [b, s, l, pi, h]), Tab("Tabellen", [pv, dt, more])])])
+m = ["Jan", "Feb", "Mrz", "Apr", "Mai", "Jun"]
+ein = Series("Einnahmen", [4200, 4200, 4350, 4200, 4800, 4200])
+aus = Series("Ausgaben", [3100, 2850, 3900, 3300, 3050, 3600])
+b = BarChart(m, [ein, aus], "grouped", "Einnahmen und Ausgaben")
+s = BarChart(m, [Series("Miete", [1200, 1200, 1200, 1200, 1200, 1200]), Series("Einkauf", [430, 390, 510, 460, 420, 480]), Series("Freizeit", [210, 150, 640, 300, 180, 520])], "stacked", "Ausgaben nach Art")
+l = LineChart(m, [Series("Kontostand", [1100, 2450, 2900, 3800, 5550, 6150])], "area", "Kontostand")
+pi = PieChart(["Miete", "Einkauf", "Freizeit", "Strom"], [7200, 2690, 2000, 570], "donut", "Anteile")
+h = BarChart(["Biomarkt Lindenhof", "Stadtwerke", "Bahn"], [1320, 570, 410], "horizontal", "Größte Empfänger")
+rows = [{art: "Miete", quartal: "Q1", betrag: 3600}, {art: "Miete", quartal: "Q2", betrag: 3600}, {art: "Einkauf", quartal: "Q1", betrag: 1330}, {art: "Einkauf", quartal: "Q2", betrag: 1360}, {art: "Freizeit", quartal: "Q1", betrag: 1000}, {art: "Strom", quartal: "Q2", betrag: 285.5}]
+pv = PivotTable(rows, "art", "quartal", "betrag", "sum", "Ausgaben je Quartal")
+dt = DataTable(rows, [{field: "art", label: "Art"}, {field: "betrag", label: "Betrag"}], "Buchungen")
+more = Accordion("Details", [KeyValue("Sparquote", "22 %"), Divider(), List([ListItem("Biomarkt Lindenhof", "12 Zahlungen", "1.320 €"), ListItem("Stadtwerke", "6 Zahlungen", "570 €")]), Checkbox("Daueraufträge einbeziehen", $dauer)], true)
+$dauer = true

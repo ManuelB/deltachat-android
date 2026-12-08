@@ -220,8 +220,9 @@ public class AgentsActivity extends PassphraseRequiredActionBarActivity {
   /** A program may ask to open an address; the user decides, and only the web is opened. */
   public static void confirmOpenUrl(
       @androidx.annotation.NonNull android.app.Activity activity, String url) {
-    Uri uri = Uri.parse(url);
-    if (!"https".equals(uri.getScheme())) {
+    // only the web: no files, no intents, nothing of this app
+    String scheme = Uri.parse(url).getScheme();
+    if (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme)) {
       return;
     }
     new AlertDialog.Builder(activity)

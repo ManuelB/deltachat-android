@@ -517,9 +517,15 @@ public class ConversationItem extends BaseConversationItem {
         true,
         (type, params, label, id) -> {
           if ("open_url".equals(type)) {
-            if (context instanceof android.app.Activity) {
+            // the context of a view may be a wrapper around the activity
+            Context base = context;
+            while (!(base instanceof android.app.Activity)
+                && base instanceof android.content.ContextWrapper) {
+              base = ((android.content.ContextWrapper) base).getBaseContext();
+            }
+            if (base instanceof android.app.Activity) {
               org.thoughtcrime.securesms.agents.AgentsActivity.confirmOpenUrl(
-                  (android.app.Activity) context, params.path("url").asText());
+                  (android.app.Activity) base, params.path("url").asText());
             }
             return;
           }

@@ -2,9 +2,12 @@ package org.thoughtcrime.securesms.agents;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.os.SystemClock;
 import android.util.AttributeSet;
 import android.util.Log;
+import android.view.MotionEvent;
 import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -12,6 +15,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.recyclerview.widget.RecyclerView;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.json.JSONObject;
@@ -42,6 +46,7 @@ public class OpenUiView extends WebView {
   }
 
   private boolean pageReady;
+  private long lastTouch;
   private boolean embedded;
   private @Nullable String program;
   private @Nullable Listener listener;
@@ -104,6 +109,46 @@ public class OpenUiView extends WebView {
         null);
   }
 
+  @Override
+  public boolean dispatchTouchEvent(MotionEvent event) {
+    lastTouch = SystemClock.uptimeMillis();
+    return super.dispatchTouchEvent(event);
+  }
+
+  /**
+   * A chat is laid out from its end, so a message that grows pushes its own top away. When the user
+   * caused that, e.g. by choosing a tab, what they touched has to stay under the finger.
+   */
+  private void keepTopInPlace(int grown) {
+    if (SystemClock.uptimeMillis() - lastTouch > 2000) {
+      return;
+    }
+    ViewParent parent = getParent();
+    while (parent != null && !(parent instanceof RecyclerView)) {
+      parent = parent.getParent();
+    }
+    if (parent == null) {
+      return;
+    }
+    RecyclerView list = (RecyclerView) parent;
+    final int topBefore = topIn(list);
+    list.post(
+        () -> {
+          int moved = topIn(list) - topBefore;
+          if (moved != 0 && isAttachedToWindow()) {
+            list.scrollBy(0, moved);
+          }
+        });
+  }
+
+  private int topIn(RecyclerView list) {
+    int[] own = new int[2];
+    int[] other = new int[2];
+    getLocationOnScreen(own);
+    list.getLocationOnScreen(other);
+    return own[1] - other[1];
+  }
+
   /** What the page calls. The methods run on a thread of the WebView. */
   private class Host {
     @JavascriptInterface
@@ -156,8 +201,10 @@ public class OpenUiView extends WebView {
             }
             int height = (int) Math.ceil(cssHeight * getResources().getDisplayMetrics().density);
             if (params.height != height) {
+              int grown = height - params.height;
               params.height = height;
               setLayoutParams(params);
+              keepTopInPlace(grown);
             }
           });
     }
