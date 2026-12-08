@@ -87,6 +87,8 @@ public class ConversationTitleView extends RelativeLayout {
     } else if (chatContacts.length >= 1) {
       if (dcChat.isSelfTalk()) {
         subtitleStr = context.getString(R.string.chat_self_talk_subtitle);
+        // eid.chat: the agent listens at the own address
+        title.setText(R.string.eid_nav_agents);
       } else if (dcChat.isDeviceTalk()) {
         subtitleStr = context.getString(R.string.device_talk_subtitle);
       } else {

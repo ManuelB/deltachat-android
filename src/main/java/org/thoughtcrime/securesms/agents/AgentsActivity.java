@@ -35,7 +35,8 @@ import org.thoughtcrime.securesms.util.IntentUtils;
 import org.thoughtcrime.securesms.util.ViewUtil;
 
 /**
- * The main screen "AI agents": the one agent of the profile, its limits and its mode.
+ * The rules of the one agent of the profile: its limits and its mode. Opened from the chat with the
+ * agent, see {@link #openChat}.
  *
  * <p>The agent is drawn by a WebView from a program in OpenUI Lang, see {@link AgentProgram}. The
  * page of the WebView comes from the assets of the app, cannot load anything from the network and
@@ -49,6 +50,21 @@ public class AgentsActivity extends PassphraseRequiredActionBarActivity {
   private DcContext dcContext;
   private WebView webView;
   private boolean pageReady;
+
+  /**
+   * Opens the chat with the agent. The agent reads the mail of the own address, so this is the chat
+   * with oneself.
+   */
+  public static void openChat(@androidx.annotation.NonNull android.app.Activity activity) {
+    DcContext dcContext = DcHelper.getContext(activity);
+    int chatId = dcContext.createChatByContactId(DcContact.DC_CONTACT_ID_SELF);
+    if (chatId == 0) {
+      return;
+    }
+    Intent intent = new Intent(activity, org.thoughtcrime.securesms.ConversationActivity.class);
+    intent.putExtra(org.thoughtcrime.securesms.ConversationActivity.CHAT_ID_EXTRA, chatId);
+    activity.startActivity(intent);
+  }
 
   @Override
   protected void onPreCreate() {

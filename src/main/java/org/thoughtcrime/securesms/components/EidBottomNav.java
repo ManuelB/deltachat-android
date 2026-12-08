@@ -62,9 +62,8 @@ public final class EidBottomNav {
         });
     agents.setOnClickListener(
         v -> {
-          if (selected != Tab.AGENTS) {
-            open(activity, selected, AgentsActivity.class);
-          }
+          // the agent listens at the own address: talking to it is writing to oneself
+          AgentsActivity.openChat(activity);
         });
   }
 

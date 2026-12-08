@@ -612,6 +612,7 @@ public class ConversationActivity extends PassphraseRequiredActionBarActivity
     menu.findItem(R.id.menu_send_money).setVisible(paymentChat);
     menu.findItem(R.id.menu_request_money).setVisible(paymentChat);
     updatePayButton(paymentChat);
+    menu.findItem(R.id.menu_agent_rules).setVisible(dcChat.isSelfTalk());
 
     menu.findItem(R.id.menu_start_call)
         .setVisible(
@@ -739,6 +740,9 @@ public class ConversationActivity extends PassphraseRequiredActionBarActivity
       return true;
     } else if (itemId == R.id.menu_request_money) {
       PaymentFlows.requestMoney(this, chatId);
+      return true;
+    } else if (itemId == R.id.menu_agent_rules) {
+      startActivity(new Intent(this, org.thoughtcrime.securesms.agents.AgentsActivity.class));
       return true;
     }
 

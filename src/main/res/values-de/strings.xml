@@ -1546,4 +1546,5 @@
     <string name="eid_agent_note_title">Der Agent kann noch nicht zahlen</string>
     <string name="eid_agent_note_text">Hier legst du seine Regeln fest. Selbstständiges Zahlen und ein eigener Schlüssel, signiert mit deiner eID, sind noch nicht Teil der App.</string>
     <string name="eid_agent_open_url">Diese Adresse im Browser öffnen?</string>
+    <string name="eid_agent_rules">Regeln des Agenten</string>
 </resources>

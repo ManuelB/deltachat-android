@@ -1556,4 +1556,5 @@
     <string name="eid_agent_note_title">The agent cannot pay yet</string>
     <string name="eid_agent_note_text">You set its rules here. Paying on its own and a key of its own, signed with your eID, are not part of the app yet.</string>
     <string name="eid_agent_open_url">Open this address in the browser?</string>
+    <string name="eid_agent_rules">Rules of the Agent</string>
 </resources>
