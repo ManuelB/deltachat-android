@@ -484,5 +484,12 @@
         </LinearLayout>
     </ScrollView>
 
+    <!-- keeps the scrolled content off the status bar; the height is set by ViewUtil.adjustToolbarForE2E() -->
+    <View
+        android:id="@+id/status_bar_background"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:background="?attr/eid_page_background" />
+
     <include layout="@layout/eid_bottom_nav" />
 </FrameLayout>

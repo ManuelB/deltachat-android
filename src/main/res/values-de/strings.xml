@@ -1515,4 +1515,6 @@
     <string name="eid_identity_va_summary">Nachweis mit Führerschein oder Ausweis aus Virginia</string>
     <string name="eid_identity_privacy">Deine Kontakte sehen nur, dass dein Name geprüft ist und mit welchem Nachweis. Die Daten deines Ausweises bleiben auf diesem Gerät.</string>
     <string name="eid_send">Senden</string>
+    <string name="qrshow_cant_scan_code">Code lässt sich nicht scannen?</string>
+    <string name="qrshow_invite_another_way">Auf anderem Weg einladen</string>
 </resources>
