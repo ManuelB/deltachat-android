@@ -26,9 +26,18 @@ public class SolanaRpc {
   }
 
   private final String url;
+  private final int timeoutMs;
 
   public SolanaRpc(String url) {
+    this(url, TIMEOUT_MS);
+  }
+
+  /**
+   * @param timeoutMs how long to wait for connecting and for an answer of the node
+   */
+  public SolanaRpc(String url, int timeoutMs) {
     this.url = url;
+    this.timeoutMs = timeoutMs;
   }
 
   protected JsonNode call(String method, ArrayNode params) throws IOException {
@@ -41,8 +50,8 @@ public class SolanaRpc {
 
     HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
     try {
-      connection.setConnectTimeout(TIMEOUT_MS);
-      connection.setReadTimeout(TIMEOUT_MS);
+      connection.setConnectTimeout(timeoutMs);
+      connection.setReadTimeout(timeoutMs);
       connection.setRequestMethod("POST");
       connection.setRequestProperty("Content-Type", "application/json");
       connection.setDoOutput(true);

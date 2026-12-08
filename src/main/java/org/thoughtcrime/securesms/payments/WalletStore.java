@@ -189,6 +189,39 @@ public final class WalletStore {
     return key;
   }
 
+  /**
+   * A second public node of Mainnet. The node of the Solana Foundation does not answer when asked
+   * for the transactions of an address that has none or only a few.
+   */
+  private static final String MAINNET_HISTORY_RPC_URL = "https://solana-rpc.publicnode.com";
+
+  /**
+   * How long the first node gets to answer a question about the history before the next is asked.
+   */
+  private static final int HISTORY_TIMEOUT_MS = 8_000;
+
+  /**
+   * The nodes to ask for the history of a wallet, in this order: the next one is asked if a node
+   * does not answer. A custom node is the only one, the user chose whom to tell their address.
+   */
+  public static @NonNull java.util.List<SolanaRpc> getHistoryRpcs(@NonNull DcContext dcContext) {
+    return historyRpcs(getNetwork(dcContext), getCustomRpcUrl(dcContext));
+  }
+
+  static @NonNull java.util.List<SolanaRpc> historyRpcs(
+      @NonNull Network network, @Nullable String customUrl) {
+    java.util.List<SolanaRpc> nodes = new java.util.ArrayList<>();
+    if (customUrl != null && !customUrl.isEmpty()) {
+      nodes.add(new SolanaRpc(customUrl));
+    } else if (network != Network.MAINNET) {
+      nodes.add(new SolanaRpc(network.defaultRpcUrl));
+    } else {
+      nodes.add(new SolanaRpc(Network.MAINNET.defaultRpcUrl, HISTORY_TIMEOUT_MS));
+      nodes.add(new SolanaRpc(MAINNET_HISTORY_RPC_URL));
+    }
+    return nodes;
+  }
+
   /** The file caching the history of the wallet on the network in use. */
   public static @NonNull java.io.File getHistoryCache(
       @NonNull android.content.Context context,

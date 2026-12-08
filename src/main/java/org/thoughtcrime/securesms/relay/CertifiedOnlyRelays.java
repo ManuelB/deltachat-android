@@ -11,8 +11,9 @@ import java.util.Locale;
  * The relays that only accept messages of proven senders.
  *
  * <p>The core drops a message received by such a relay unless it is signed by a key that is
- * certified with an eID or a passport, or by the own key. The setting is the list of the addresses
- * of these relays, separated by spaces.
+ * certified with an eID or a passport. Messages of contacts the user knows already, of the
+ * certifier sending back the certified key and copies of own messages are accepted as well. The
+ * setting is the list of the addresses of these relays, separated by spaces.
  */
 public final class CertifiedOnlyRelays {
   private static final String CONFIG = "certified_only_transports";

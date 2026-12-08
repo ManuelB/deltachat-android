@@ -77,7 +77,7 @@ public class WalletHistoryActivity extends PassphraseRequiredActionBarActivity {
     }
     final int generation = ++loadGeneration;
     final SolanaPublicKey wallet = keypair.getPublicKey();
-    final SolanaRpc rpc = WalletStore.getRpc(dcContext);
+    final List<SolanaRpc> nodes = WalletStore.getHistoryRpcs(dcContext);
     final File cache = WalletStore.getHistoryCache(getApplicationContext(), dcContext, wallet);
     statusView.setText(R.string.one_moment);
 
@@ -90,7 +90,7 @@ public class WalletHistoryActivity extends PassphraseRequiredActionBarActivity {
             loadedNames = WalletStore.getContactWalletNames(dcContext);
             entries =
                 WalletHistory.load(
-                    rpc,
+                    nodes,
                     wallet,
                     cache,
                     (done, total) ->

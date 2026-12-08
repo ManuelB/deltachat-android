@@ -1434,7 +1434,7 @@
     <!-- relays that only accept messages of senders with a proven identity -->
     <string name="relay_certified_only">Only eID-Signed Messages</string>
     <!-- %1$s is the email address of the relay -->
-    <string name="relay_certified_only_explain">Messages arriving at %1$s are only accepted if they are signed with a key whose owner proved their identity with an eID (certified by Governikus) or with a passport.\n\nAll other messages for this relay are dropped without notice. They stay on the server, but do not appear here later, even if you switch this off again.\n\nMessages you sent from your other devices are still accepted.</string>
+    <string name="relay_certified_only_explain">Messages arriving at %1$s are only accepted if they are signed with a key whose owner proved their identity with an eID (certified by Governikus) or with a passport.\n\nExceptions:\n• contacts you know already: people you wrote to, whose chat you accepted or whom you invited by QR code or link, even without eID\n• Governikus, when it sends back your certified key\n• messages you sent from your other devices\n\nAll other messages for this relay are dropped without notice. They stay on the server, but do not appear here later, even if you switch this off again.\n\nNote: the sender address of unencrypted emails can be forged, also the one of a known contact.</string>
     <string name="relay_certified_only_enable">Switch On</string>
     <string name="relay_certified_only_badge">eID-signed messages only</string>
 

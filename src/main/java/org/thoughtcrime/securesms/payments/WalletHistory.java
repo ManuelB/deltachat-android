@@ -231,10 +231,29 @@ public final class WalletHistory {
   /**
    * Loads the latest transactions of the wallet, the newest first.
    *
+   * @param nodes the nodes to ask: if one does not answer or fails, the next one is asked
    * @param cache where transactions loaded before are kept, they do not change any more; may be
    *     null
    */
   public static @NonNull List<Entry> load(
+      @NonNull List<SolanaRpc> nodes,
+      @NonNull SolanaPublicKey wallet,
+      @Nullable File cache,
+      @Nullable Progress progress)
+      throws IOException, InterruptedException {
+    IOException last = new IOException("no node to ask");
+    for (SolanaRpc rpc : nodes) {
+      try {
+        return load(rpc, wallet, cache, progress);
+      } catch (IOException e) {
+        last = e;
+      }
+    }
+    throw last;
+  }
+
+  /** Loads the latest transactions of the wallet from one node, see the other {@code load()}. */
+  static @NonNull List<Entry> load(
       @NonNull SolanaRpc rpc,
       @NonNull SolanaPublicKey wallet,
       @Nullable File cache,

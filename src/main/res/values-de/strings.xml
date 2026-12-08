@@ -1429,7 +1429,7 @@
     <!-- relays that only accept messages of senders with a proven identity -->
     <string name="relay_certified_only">Nur eID-signierte Nachrichten</string>
     <!-- %1$s is the email address of the relay -->
-    <string name="relay_certified_only_explain">Nachrichten an %1$s werden nur angenommen, wenn sie mit einem Schlüssel signiert sind, dessen Inhaber seine Identität per eID (beglaubigt von Governikus) oder per Reisepass nachgewiesen hat.\n\nAlle anderen Nachrichten an dieses Relay werden ohne Hinweis verworfen. Sie bleiben auf dem Server, erscheinen hier aber auch später nicht, selbst wenn du dies wieder ausschaltest.\n\nNachrichten, die du von deinen anderen Geräten gesendet hast, werden weiterhin angenommen.</string>
+    <string name="relay_certified_only_explain">Nachrichten an %1$s werden nur angenommen, wenn sie mit einem Schlüssel signiert sind, dessen Inhaber seine Identität per eID (beglaubigt von Governikus) oder per Reisepass nachgewiesen hat.\n\nAusnahmen:\n• Kontakte, die du schon kennst: Personen, denen du geschrieben hast, deren Chat du angenommen hast oder die du per QR-Code oder Link eingeladen hast – auch ohne eID\n• Governikus, wenn es dir deinen beglaubigten Schlüssel zurückschickt\n• Nachrichten, die du von deinen anderen Geräten gesendet hast\n\nAlle anderen Nachrichten an dieses Relay werden ohne Hinweis verworfen. Sie bleiben auf dem Server, erscheinen hier aber auch später nicht, selbst wenn du dies wieder ausschaltest.\n\nHinweis: Die Absenderadresse unverschlüsselter E-Mails lässt sich fälschen, auch die eines bekannten Kontakts.</string>
     <string name="relay_certified_only_enable">Einschalten</string>
     <string name="relay_certified_only_badge">nur eID-signierte Nachrichten</string>
 

@@ -332,6 +332,62 @@ public class WalletTest {
     assertEquals(3, third.count("getTransaction"));
   }
 
+  /** A node that does not answer, as the public node of Mainnet for addresses without history. */
+  private static class SilentRpc extends FakeRpc {
+    @Override
+    protected JsonNode call(String method, ArrayNode params) throws IOException {
+      calls.add(method);
+      throw new java.net.SocketTimeoutException("timeout");
+    }
+  }
+
+  @Test
+  public void loadHistoryAsksNextNode() throws Exception {
+    SolanaPublicKey wallet = SolanaPublicKey.fromBase58(SENDER);
+    SilentRpc silent = new SilentRpc();
+    FakeRpc answering = new FakeRpc();
+    List<WalletHistory.Entry> entries =
+        WalletHistory.load(java.util.Arrays.asList(silent, answering), wallet, null, null);
+    assertEquals(3, entries.size());
+    assertEquals(1, silent.calls.size());
+    assertEquals(3, answering.count("getTransaction"));
+
+    try {
+      WalletHistory.load(
+          java.util.Arrays.<SolanaRpc>asList(silent, new SilentRpc()), wallet, null, null);
+      fail("without an answering node there is no history");
+    } catch (java.net.SocketTimeoutException expected) {
+      // fine
+    }
+  }
+
+  /**
+   * Loads the history of a wallet without transactions from the public nodes of Mainnet, which the
+   * first node does not answer. Only runs if the environment variable {@code SOLANA_MAINNET_TEST}
+   * is set to 1 as it needs the network.
+   */
+  @Test
+  public void loadHistoryOfUnusedWalletFromMainnet() throws Exception {
+    org.junit.Assume.assumeTrue("1".equals(System.getenv("SOLANA_MAINNET_TEST")));
+    assertEquals(1, WalletStore.historyRpcs(WalletStore.Network.DEVNET, "").size());
+    assertEquals(
+        1, WalletStore.historyRpcs(WalletStore.Network.MAINNET, "https://x.invalid").size());
+    List<SolanaRpc> nodes = WalletStore.historyRpcs(WalletStore.Network.MAINNET, null);
+    assertEquals(2, nodes.size());
+
+    long start = System.currentTimeMillis();
+    List<WalletHistory.Entry> unused =
+        WalletHistory.load(nodes, SolanaKeypair.generate().getPublicKey(), null, null);
+    assertTrue(unused.isEmpty());
+    assertTrue(System.currentTimeMillis() - start < 20_000);
+
+    // a wallet with transactions
+    List<WalletHistory.Entry> used =
+        WalletHistory.load(nodes, SolanaPublicKey.fromBase58(RECIPIENT), null, null);
+    assertFalse(used.isEmpty());
+    assertTrue(used.get(0).time > 0);
+  }
+
   @Test
   public void loadHistoryWaitsForBusyNode() throws Exception {
     FakeRpc rpc = new FakeRpc();
