@@ -5,9 +5,14 @@ import static android.app.Activity.RESULT_OK;
 import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
+import android.text.InputType;
+import android.util.Log;
 import android.view.View;
 import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -17,17 +22,30 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.preference.CheckBoxPreference;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
+import chat.delta.rpc.Rpc;
 import com.b44t.messenger.DcContext;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import org.thoughtcrime.securesms.ApplicationPreferencesActivity;
 import org.thoughtcrime.securesms.BlockedContactsActivity;
 import org.thoughtcrime.securesms.R;
+import org.thoughtcrime.securesms.backup.CloudBackup;
 import org.thoughtcrime.securesms.connect.DcHelper;
 import org.thoughtcrime.securesms.permissions.Permissions;
 import org.thoughtcrime.securesms.util.ScreenLockUtil;
 import org.thoughtcrime.securesms.util.Util;
+import org.thoughtcrime.securesms.util.ViewUtil;
+import org.thoughtcrime.securesms.util.views.ProgressDialog;
 
 public class ChatsPreferenceFragment extends ListSummaryPreferenceFragment {
+  private static final String TAG = ChatsPreferenceFragment.class.getSimpleName();
+
   private ActivityResultLauncher<Intent> screenLockLauncher;
+  private ActivityResultLauncher<Intent> cloudScreenLockLauncher;
+  private ActivityResultLauncher<Intent> cloudSaveLauncher;
 
   private ListPreference mediaQuality;
   private ListPreference autoDownload;
@@ -47,6 +65,23 @@ public class ChatsPreferenceFragment extends ListSummaryPreferenceFragment {
                 performBackup();
               }
             });
+
+    cloudScreenLockLauncher =
+        registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+              if (result.getResultCode() == RESULT_OK) {
+                askCloudBackupPassphrase();
+              }
+            });
+    cloudSaveLauncher =
+        registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result ->
+                onCloudBackupDestination(
+                    result.getResultCode() == RESULT_OK && result.getData() != null
+                        ? result.getData().getData()
+                        : null));
 
     mediaQuality = (ListPreference) this.findPreference("pref_compression");
     if (mediaQuality != null) {
@@ -80,6 +115,23 @@ public class ChatsPreferenceFragment extends ListSummaryPreferenceFragment {
     Preference backup = this.findPreference("pref_backup");
     if (backup != null) {
       backup.setOnPreferenceClickListener(new BackupListener());
+    }
+
+    Preference cloudBackup = this.findPreference("pref_cloud_backup");
+    if (cloudBackup != null) {
+      cloudBackup.setOnPreferenceClickListener(
+          preference -> {
+            boolean result =
+                ScreenLockUtil.applyScreenLock(
+                    requireActivity(),
+                    getString(R.string.pref_cloud_backup),
+                    getString(R.string.enter_system_secret_to_continue),
+                    cloudScreenLockLauncher);
+            if (!result) {
+              askCloudBackupPassphrase();
+            }
+            return true;
+          });
     }
 
     autoDelDevice = findPreference("autodel_device");
@@ -286,5 +338,170 @@ public class ChatsPreferenceFragment extends ListSummaryPreferenceFragment {
               builder.show();
             })
         .execute();
+  }
+
+  /***********************************************************************************************
+   * Backup to a storage provider, e.g. Google Drive
+   **********************************************************************************************/
+
+  private EditText passphraseInput(int hint) {
+    EditText input = new EditText(requireActivity());
+    input.setHint(hint);
+    input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+    return input;
+  }
+
+  private void askCloudBackupPassphrase() {
+    EditText passphrase = passphraseInput(R.string.cloud_backup_passphrase);
+    EditText repeated = passphraseInput(R.string.cloud_backup_passphrase_repeat);
+    LinearLayout layout = new LinearLayout(requireActivity());
+    layout.setOrientation(LinearLayout.VERTICAL);
+    int padding = ViewUtil.dpToPx(requireActivity(), 20);
+    layout.setPadding(padding, 0, padding, 0);
+    layout.addView(passphrase);
+    layout.addView(repeated);
+
+    AlertDialog dialog =
+        new AlertDialog.Builder(requireActivity())
+            .setTitle(R.string.pref_cloud_backup)
+            .setMessage(getString(R.string.cloud_backup_explain, CloudBackup.MIN_PASSPHRASE_LENGTH))
+            .setView(layout)
+            .setPositiveButton(R.string.cloud_backup_start, null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .create();
+    dialog.setOnShowListener(
+        d ->
+            dialog
+                .getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(
+                    v -> {
+                      // the dialog stays open until the passphrase is fine
+                      CloudBackup.PassphraseProblem problem =
+                          CloudBackup.checkPassphrase(
+                              passphrase.getText().toString(), repeated.getText().toString());
+                      if (problem == CloudBackup.PassphraseProblem.TOO_SHORT) {
+                        passphrase.setError(
+                            getString(
+                                R.string.cloud_backup_passphrase_too_short,
+                                CloudBackup.MIN_PASSPHRASE_LENGTH));
+                      } else if (problem == CloudBackup.PassphraseProblem.MISMATCH) {
+                        repeated.setError(getString(R.string.cloud_backup_passphrase_mismatch));
+                      } else {
+                        dialog.dismiss();
+                        exportCloudBackup(passphrase.getText().toString());
+                      }
+                    }));
+    dialog.show();
+  }
+
+  /** Writes the encrypted backup to the cache and asks where to store it. */
+  private void exportCloudBackup(String passphrase) {
+    final Context context = requireActivity().getApplicationContext();
+    final int accountId = dcContext.getAccountId();
+    final Rpc rpc = DcHelper.getRpc(context);
+    final ProgressDialog progress = new ProgressDialog(requireActivity());
+    progress.setMessage(getString(R.string.one_moment));
+    progress.setCancelable(false);
+    progress.show();
+
+    Util.runOnAnyBackgroundThread(
+        () -> {
+          File exported = null;
+          String error = null;
+          try {
+            File dir = CloudBackup.prepareDir(context);
+            rpc.exportBackup(accountId, dir.getAbsolutePath(), passphrase);
+            exported = CloudBackup.findExported(context);
+            if (exported == null) {
+              error = "no backup was written";
+            }
+          } catch (Exception e) {
+            Log.w(TAG, "Cannot export the backup", e);
+            error = e.getMessage() == null ? e.toString() : e.getMessage();
+          }
+          final File finalExported = exported;
+          final String finalError = error;
+          Util.runOnMain(
+              () -> {
+                progress.dismiss();
+                if (!isAdded()) {
+                  CloudBackup.clear(context);
+                  return;
+                }
+                if (finalError != null) {
+                  CloudBackup.clear(context);
+                  showCloudBackupMessage(getString(R.string.error_x, finalError));
+                  return;
+                }
+                Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType(CloudBackup.MIME_TYPE);
+                intent.putExtra(Intent.EXTRA_TITLE, finalExported.getName());
+                try {
+                  cloudSaveLauncher.launch(intent);
+                } catch (android.content.ActivityNotFoundException e) {
+                  CloudBackup.clear(context);
+                  showCloudBackupMessage(getString(R.string.cloud_backup_no_provider));
+                }
+              });
+        });
+  }
+
+  /**
+   * Copies the exported backup to the place the user picked and removes it from the cache.
+   *
+   * @param destination null if the user did not pick a place
+   */
+  private void onCloudBackupDestination(@Nullable Uri destination) {
+    final Context context = requireActivity().getApplicationContext();
+    final File exported = CloudBackup.findExported(context);
+    if (destination == null || exported == null) {
+      CloudBackup.clear(context);
+      return;
+    }
+    final ProgressDialog progress = new ProgressDialog(requireActivity());
+    progress.setMessage(getString(R.string.one_moment));
+    progress.setCancelable(false);
+    progress.show();
+
+    Util.runOnAnyBackgroundThread(
+        () -> {
+          String error = null;
+          try (InputStream in = new FileInputStream(exported);
+              OutputStream out = context.getContentResolver().openOutputStream(destination)) {
+            if (out == null) {
+              throw new IOException("the storage cannot be written");
+            }
+            byte[] buffer = new byte[64 * 1024];
+            int read;
+            while ((read = in.read(buffer)) != -1) {
+              out.write(buffer, 0, read);
+            }
+            out.flush();
+          } catch (Exception e) {
+            Log.w(TAG, "Cannot store the backup", e);
+            error = e.getMessage() == null ? e.toString() : e.getMessage();
+          } finally {
+            CloudBackup.clear(context);
+          }
+          final String finalError = error;
+          Util.runOnMain(
+              () -> {
+                progress.dismiss();
+                if (isAdded()) {
+                  showCloudBackupMessage(
+                      finalError == null
+                          ? getString(R.string.cloud_backup_done)
+                          : getString(R.string.error_x, finalError));
+                }
+              });
+        });
+  }
+
+  private void showCloudBackupMessage(String message) {
+    new AlertDialog.Builder(requireActivity())
+        .setMessage(message)
+        .setPositiveButton(android.R.string.ok, null)
+        .show();
   }
 }

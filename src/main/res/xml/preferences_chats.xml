@@ -44,6 +44,10 @@
         <Preference
             android:key="pref_backup"
             android:title="@string/export_backup_desktop" />
+        <Preference
+            android:key="pref_cloud_backup"
+            android:title="@string/pref_cloud_backup"
+            android:summary="@string/pref_cloud_backup_explain" />
     </PreferenceCategory>
 
 </PreferenceScreen>

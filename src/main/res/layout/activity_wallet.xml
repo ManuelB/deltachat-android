@@ -117,6 +117,40 @@
                     android:layout_height="wrap_content"
                     android:text="@string/payments_refresh" />
 
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/wallet_send_sol"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/payments_send_sol" />
+
+                    <Button
+                        android:id="@+id/wallet_receive"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:text="@string/payments_receive" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/wallet_history"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/payments_history" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/payments_send_eurc_hint" />
+
                 <TextView
                     android:id="@+id/wallet_claim_info"
                     android:layout_width="match_parent"

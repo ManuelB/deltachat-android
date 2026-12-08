@@ -7,6 +7,11 @@
         android:id="@+id/menu_edit_relay" />
 
     <item
+        android:title="@string/relay_certified_only"
+        android:checkable="true"
+        android:id="@+id/menu_certified_only_relay" />
+
+    <item
         android:title="@string/remove_transport"
         android:id="@+id/menu_delete_relay" />
 

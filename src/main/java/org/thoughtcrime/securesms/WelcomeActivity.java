@@ -8,17 +8,21 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.InputType;
 import android.text.util.Linkify;
 import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.TextView;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AlertDialog;
+import chat.delta.rpc.Rpc;
 import com.b44t.messenger.DcContext;
 import com.b44t.messenger.DcEvent;
 import com.google.zxing.integration.android.IntentIntegrator;
@@ -28,6 +32,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import org.thoughtcrime.securesms.backup.CloudBackup;
 import org.thoughtcrime.securesms.connect.AccountManager;
 import org.thoughtcrime.securesms.connect.DcEventCenter;
 import org.thoughtcrime.securesms.connect.DcHelper;
@@ -284,9 +289,63 @@ public class WelcomeActivity extends BaseActionBarActivity
             }
           }
 
-          DcHelper.getEventCenter(this).captureNextError();
-          dcContext.imex(DcContext.DC_IMEX_IMPORT_BACKUP, file);
+          final String finalFile = file;
+          if (CloudBackup.isEncrypted(new File(finalFile))) {
+            Util.runOnMain(() -> askBackupPassphrase(finalFile));
+          } else {
+            DcHelper.getEventCenter(this).captureNextError();
+            dcContext.imex(DcContext.DC_IMEX_IMPORT_BACKUP, finalFile);
+          }
         });
+  }
+
+  /** Backups stored outside of the device are encrypted: ask for the passphrase and import. */
+  private void askBackupPassphrase(String file) {
+    if (isFinishing()) {
+      return;
+    }
+    EditText input = new EditText(this);
+    input.setHint(R.string.cloud_backup_passphrase);
+    input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+    FrameLayout layout = new FrameLayout(this);
+    int padding = ViewUtil.dpToPx(this, 20);
+    layout.setPadding(padding, 0, padding, 0);
+    layout.addView(input);
+    new AlertDialog.Builder(this)
+        .setTitle(R.string.import_backup_title)
+        .setMessage(R.string.cloud_backup_import_passphrase)
+        .setView(layout)
+        .setCancelable(false)
+        .setPositiveButton(
+            android.R.string.ok,
+            (dialog, which) -> {
+              String passphrase = input.getText().toString();
+              Rpc rpc = DcHelper.getRpc(this);
+              int accountId = dcContext.getAccountId();
+              Util.runOnAnyBackgroundThread(
+                  () -> {
+                    DcHelper.getEventCenter(this).captureNextError();
+                    try {
+                      // success and failure are reported by DC_EVENT_IMEX_PROGRESS
+                      rpc.importBackup(accountId, file, passphrase);
+                    } catch (Exception e) {
+                      Log.w(TAG, "Importing the encrypted backup failed", e);
+                    }
+                  });
+            })
+        .setNegativeButton(
+            android.R.string.cancel,
+            (dialog, which) -> {
+              imexUserAborted = true;
+              if (progressDialog != null) {
+                progressDialog.dismiss();
+              }
+              if (notificationController != null) {
+                notificationController.close();
+              }
+              cleanupTempBackupFile();
+            })
+        .show();
   }
 
   private File copyToCacheDir(Uri uri) throws IOException {

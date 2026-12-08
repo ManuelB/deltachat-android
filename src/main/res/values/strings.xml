@@ -1430,4 +1430,68 @@
     <!-- %1$s is the first name, %2$s the last name, %3$s the expiration date of the card -->
     <string name="license_proof_done">It is now proven for your key:\n%1$s %2$s\nID card valid until %3$s\n\nThe proof is sent to your contacts automatically.</string>
     <string name="contact_badge_us_va_license_proof">Name proven with a Virginia driver\'s license or ID card (zero-knowledge proof)</string>
+
+    <!-- relays that only accept messages of senders with a proven identity -->
+    <string name="relay_certified_only">Only eID-Signed Messages</string>
+    <!-- %1$s is the email address of the relay -->
+    <string name="relay_certified_only_explain">Messages arriving at %1$s are only accepted if they are signed with a key whose owner proved their identity with an eID (certified by Governikus) or with a passport.\n\nAll other messages for this relay are dropped without notice. They stay on the server, but do not appear here later, even if you switch this off again.\n\nMessages you sent from your other devices are still accepted.</string>
+    <string name="relay_certified_only_enable">Switch On</string>
+    <string name="relay_certified_only_badge">eID-signed messages only</string>
+
+    <!-- notifications for classic emails -->
+    <string name="pref_notify_unencrypted">Unencrypted Emails</string>
+    <string name="pref_notify_unencrypted_explain">Notify about messages that are not end-to-end encrypted, e.g. classic emails</string>
+
+    <!-- backup to a storage provider, e.g. Google Drive -->
+    <string name="pref_cloud_backup">Backup to Cloud Storage</string>
+    <string name="pref_cloud_backup_explain">Save an encrypted backup to Google Drive or another storage</string>
+    <!-- %1$d is the minimum number of characters of the passphrase -->
+    <string name="cloud_backup_explain">The backup of this profile is encrypted with a passphrase. In the next step, you choose where to save it, e.g. Google Drive.\n\nThe backup contains all messages, your key and your wallet. Without the passphrase it cannot be restored: choose at least %1$d characters and keep them safe.</string>
+    <string name="cloud_backup_passphrase">Passphrase</string>
+    <string name="cloud_backup_passphrase_repeat">Repeat passphrase</string>
+    <string name="cloud_backup_passphrase_too_short">At least %1$d characters</string>
+    <string name="cloud_backup_passphrase_mismatch">The passphrases are not the same</string>
+    <string name="cloud_backup_start">Create Backup</string>
+    <string name="cloud_backup_no_provider">No app for saving files was found.</string>
+    <string name="cloud_backup_done">The encrypted backup was saved.\n\nTo restore it, choose \"Restore from Backup\" when setting up the app and pick the file.</string>
+    <string name="cloud_backup_import_passphrase">This backup is encrypted. Enter its passphrase.</string>
+
+    <!-- wallet: sending SOL, receiving, history -->
+    <string name="payments_send_sol">Send SOL</string>
+    <string name="payments_receive">Receive</string>
+    <string name="payments_history">History</string>
+    <string name="payments_send_eurc_hint">To send EURC, open the chat with the recipient and choose \"Send Money\" in the menu.</string>
+    <!-- %1$s is the name of the network, e.g. "Solana Mainnet (real money)" -->
+    <string name="payments_receive_explain">Let the sender scan this code or give them your wallet address. It works for EURC and SOL on %1$s.</string>
+    <string name="payments_sol_recipient_hint">Wallet address of the recipient</string>
+    <string name="payments_sol_amount_hint">Amount in SOL</string>
+    <string name="payments_sol_amount_invalid">Enter an amount like 0.05</string>
+    <string name="payments_address_invalid">This is not the address of a Solana wallet.</string>
+    <string name="payments_pick_contact">Choose Contact</string>
+    <string name="payments_no_contact_wallets">No wallets of contacts are known yet.</string>
+    <!-- %1$s is the amount, %2$s the recipient, %3$s the network fee, %4$s the name of the network -->
+    <string name="payments_sol_confirm">Send %1$s to %2$s?\n\nNetwork fee: %3$s\nNetwork: %4$s\n\nPayments cannot be reversed.</string>
+    <string name="payments_sol_same_wallet">This is the address of your own wallet.</string>
+    <!-- %1$s is the balance, %2$s the network fee -->
+    <string name="payments_sol_insufficient">Your balance of %1$s is not sufficient for this amount and the network fee of %2$s.</string>
+    <!-- %1$s is the amount that has to stay, %2$s the highest amount that can be sent -->
+    <string name="payments_sol_below_reserve">%1$s have to stay in your wallet so that it continues to exist. You can send %2$s at most.</string>
+    <string name="payments_sol_below_minimum">The wallet of the recipient is new: send at least %1$s, otherwise the network rejects the payment.</string>
+    <string name="payments_sol_sent">%1$s were sent.</string>
+    <string name="payments_history_empty">No transactions yet.</string>
+    <string name="payments_history_loading">Loading transactions… %1$d/%2$d</string>
+    <string name="payments_history_error">The history could not be loaded: %1$s</string>
+    <!-- %1$d is the number of transactions, %2$s the name of the network -->
+    <string name="payments_history_note">The latest transactions (up to %1$d) of your wallet on %2$s</string>
+    <!-- %1$s is the name of a contact or a shortened wallet address -->
+    <string name="payments_history_sent_to">Sent to %1$s</string>
+    <string name="payments_history_received_from">Received from %1$s</string>
+    <string name="payments_history_sent">Sent</string>
+    <string name="payments_history_received">Received</string>
+    <string name="payments_history_other">Other Transaction</string>
+    <string name="payments_history_failed">failed</string>
+    <string name="payments_history_fee">Network fee: %1$s</string>
+    <string name="payments_history_transaction">Transaction</string>
+    <string name="payments_history_open_explorer">Show in Explorer</string>
+    <string name="payments_history_copy_address">Copy Address</string>
 </resources>

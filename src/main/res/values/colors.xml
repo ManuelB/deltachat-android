@@ -74,4 +74,7 @@
     <color name="calls_button_background">#6B6B6B</color>
     <color name="calls_red">#FF0017</color>
     <color name="calls_green">#00AD00</color>
+    <!-- money received and money sent in the history of the wallet; readable in light and in darkmode -->
+    <color name="wallet_history_in">#ff2e9e44</color>
+    <color name="wallet_history_out">#ffd9534f</color>
 </resources>

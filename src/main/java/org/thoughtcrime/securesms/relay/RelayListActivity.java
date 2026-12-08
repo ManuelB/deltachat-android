@@ -185,6 +185,11 @@ public class RelayListActivity extends BaseActionBarActivity
 
     Util.redMenuItem(menu, R.id.menu_delete_relay);
     menu.findItem(R.id.menu_delete_relay).setVisible(adapter.getItemCount() > 1);
+    if (contextMenuRelay != null) {
+      menu.findItem(R.id.menu_certified_only_relay)
+          .setChecked(
+              CertifiedOnlyRelays.isEnabled(DcHelper.getContext(this), contextMenuRelay.addr));
+    }
   }
 
   @Override
@@ -206,6 +211,10 @@ public class RelayListActivity extends BaseActionBarActivity
       onRelayDelete(contextMenuRelay);
       contextMenuRelay = null;
       return true;
+    } else if (itemId == R.id.menu_certified_only_relay) {
+      onRelayCertifiedOnly(contextMenuRelay);
+      contextMenuRelay = null;
+      return true;
     }
 
     return super.onContextItemSelected(item);
@@ -215,6 +224,27 @@ public class RelayListActivity extends BaseActionBarActivity
     Intent intent = new Intent(this, EditRelayActivity.class);
     intent.putExtra(EditRelayActivity.EXTRA_ADDR, relay.addr);
     startActivity(intent);
+  }
+
+  /** Switches whether the relay only accepts messages signed by a certified key. */
+  private void onRelayCertifiedOnly(EnteredLoginParam relay) {
+    DcContext dcContext = DcHelper.getContext(this);
+    if (CertifiedOnlyRelays.isEnabled(dcContext, relay.addr)) {
+      CertifiedOnlyRelays.setEnabled(dcContext, relay.addr, false);
+      loadRelays();
+      return;
+    }
+    new AlertDialog.Builder(this)
+        .setTitle(R.string.relay_certified_only)
+        .setMessage(getString(R.string.relay_certified_only_explain, relay.addr))
+        .setPositiveButton(
+            R.string.relay_certified_only_enable,
+            (d, which) -> {
+              CertifiedOnlyRelays.setEnabled(dcContext, relay.addr, true);
+              loadRelays();
+            })
+        .setNegativeButton(R.string.cancel, null)
+        .show();
   }
 
   private void onRelayDelete(EnteredLoginParam relay) {

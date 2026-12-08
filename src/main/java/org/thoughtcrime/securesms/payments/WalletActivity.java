@@ -46,6 +46,12 @@ public class WalletActivity extends PassphraseRequiredActionBarActivity {
   /** Counts refreshes so that outdated answers of the network are ignored. */
   private int refreshGeneration;
 
+  /** Whether the QR code being scanned is the address of a recipient, not a wallet to import. */
+  private boolean scanForRecipient;
+
+  /** The amount typed in before the scanner or the list of contacts was opened. */
+  private String pendingSolAmount = "";
+
   @Override
   protected void onCreate(Bundle bundle, boolean ready) {
     setContentView(R.layout.activity_wallet);
@@ -79,6 +85,10 @@ public class WalletActivity extends PassphraseRequiredActionBarActivity {
     findViewById(R.id.wallet_show_secret).setOnClickListener(v -> confirmShowSecret());
     findViewById(R.id.wallet_remove).setOnClickListener(v -> confirmRemove());
     claimButton.setOnClickListener(v -> claimFromOpenPgpKey());
+    findViewById(R.id.wallet_send_sol).setOnClickListener(v -> askSendSol("", ""));
+    findViewById(R.id.wallet_receive).setOnClickListener(v -> showReceive());
+    findViewById(R.id.wallet_history)
+        .setOnClickListener(v -> startActivity(new Intent(this, WalletHistoryActivity.class)));
   }
 
   @Override
@@ -284,6 +294,7 @@ public class WalletActivity extends PassphraseRequiredActionBarActivity {
   }
 
   private void scanImportQr() {
+    scanForRecipient = false;
     new com.google.zxing.integration.android.IntentIntegrator(this)
         .setCaptureActivity(org.thoughtcrime.securesms.qr.QrActivity.class)
         .addExtra(org.thoughtcrime.securesms.qr.QrActivity.EXTRA_SCAN_RELAY, true)
@@ -301,7 +312,11 @@ public class WalletActivity extends PassphraseRequiredActionBarActivity {
           com.google.zxing.integration.android.IntentIntegrator.parseActivityResult(
               resultCode, data);
       if (result != null && result.getContents() != null) {
-        importFrom(result.getContents());
+        if (scanForRecipient) {
+          askSendSol(result.getContents().trim(), pendingSolAmount);
+        } else {
+          importFrom(result.getContents());
+        }
       }
     }
   }
@@ -475,6 +490,303 @@ public class WalletActivity extends PassphraseRequiredActionBarActivity {
             })
         .setNegativeButton(R.string.cancel, null)
         .show();
+  }
+
+  // Receiving
+
+  /** Shows the address of the wallet as text and as QR code for the sender to scan. */
+  private void showReceive() {
+    SolanaKeypair wallet = WalletStore.getKeypair(dcContext);
+    if (wallet == null) {
+      return;
+    }
+    String address = wallet.getPublicKey().toBase58();
+    int padding = org.thoughtcrime.securesms.util.ViewUtil.dpToPx(this, 20);
+    android.widget.LinearLayout layout = new android.widget.LinearLayout(this);
+    layout.setOrientation(android.widget.LinearLayout.VERTICAL);
+    layout.setPadding(padding, padding / 2, padding, 0);
+
+    TextView explain = new TextView(this);
+    explain.setText(
+        getString(R.string.payments_receive_explain, PaymentFlows.networkName(this, dcContext)));
+    layout.addView(explain);
+
+    try {
+      int size = org.thoughtcrime.securesms.util.ViewUtil.dpToPx(this, 220);
+      android.graphics.Bitmap qr =
+          new com.journeyapps.barcodescanner.BarcodeEncoder()
+              .encodeBitmap(address, com.google.zxing.BarcodeFormat.QR_CODE, size, size);
+      android.widget.ImageView image = new android.widget.ImageView(this);
+      image.setImageBitmap(qr);
+      image.setPadding(0, padding / 2, 0, padding / 2);
+      layout.addView(image);
+    } catch (Exception e) {
+      Log.w(TAG, "Cannot draw the QR code", e);
+    }
+
+    TextView addressView = new TextView(this);
+    addressView.setTypeface(android.graphics.Typeface.MONOSPACE);
+    addressView.setTextIsSelectable(true);
+    addressView.setText(address);
+    layout.addView(addressView);
+
+    new AlertDialog.Builder(this)
+        .setTitle(R.string.payments_receive)
+        .setView(layout)
+        .setPositiveButton(R.string.ok, null)
+        .setNeutralButton(R.string.menu_copy_to_clipboard, (d, w) -> copyAddress())
+        .show();
+  }
+
+  // Sending SOL
+
+  /**
+   * Asks for the recipient and the amount of a transfer of SOL.
+   *
+   * @param address the address to start with, e.g. from a scanned QR code
+   * @param amount the amount to start with as it was typed in
+   */
+  private void askSendSol(String address, String amount) {
+    if (WalletStore.getKeypair(dcContext) == null || isFinishing()) {
+      return;
+    }
+    int padding = org.thoughtcrime.securesms.util.ViewUtil.dpToPx(this, 20);
+    android.widget.LinearLayout layout = new android.widget.LinearLayout(this);
+    layout.setOrientation(android.widget.LinearLayout.VERTICAL);
+    layout.setPadding(padding, padding / 2, padding, 0);
+
+    EditText addressView = new EditText(this);
+    addressView.setHint(R.string.payments_sol_recipient_hint);
+    addressView.setInputType(
+        InputType.TYPE_CLASS_TEXT
+            | InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+    addressView.setTypeface(android.graphics.Typeface.MONOSPACE);
+    addressView.setTextSize(14);
+    addressView.setText(address);
+    layout.addView(addressView);
+
+    EditText amountView = new EditText(this);
+    amountView.setHint(R.string.payments_sol_amount_hint);
+    amountView.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+    // both separators are accepted, whatever the keyboard offers
+    amountView.setKeyListener(android.text.method.DigitsKeyListener.getInstance("0123456789.,"));
+    amountView.setText(amount);
+    layout.addView(amountView);
+
+    android.widget.LinearLayout helpers = new android.widget.LinearLayout(this);
+    helpers.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+    Button pickContact = new Button(this, null, android.R.attr.borderlessButtonStyle);
+    pickContact.setText(R.string.payments_pick_contact);
+    helpers.addView(pickContact);
+    Button scan = new Button(this, null, android.R.attr.borderlessButtonStyle);
+    scan.setText(R.string.qrscan_title);
+    helpers.addView(scan);
+    layout.addView(helpers);
+
+    AlertDialog dialog =
+        new AlertDialog.Builder(this)
+            .setTitle(R.string.payments_send_sol)
+            .setView(layout)
+            .setPositiveButton(R.string.ok, null)
+            .setNegativeButton(R.string.cancel, null)
+            .create();
+    pickContact.setOnClickListener(
+        v -> {
+          dialog.dismiss();
+          pickRecipient(amountView.getText().toString());
+        });
+    scan.setOnClickListener(
+        v -> {
+          dialog.dismiss();
+          pendingSolAmount = amountView.getText().toString();
+          scanForRecipient = true;
+          new com.google.zxing.integration.android.IntentIntegrator(this)
+              .setCaptureActivity(org.thoughtcrime.securesms.qr.QrActivity.class)
+              .addExtra(org.thoughtcrime.securesms.qr.QrActivity.EXTRA_SCAN_RELAY, true)
+              .addExtra(
+                  org.thoughtcrime.securesms.qr.QrActivity.EXTRA_SCAN_TITLE,
+                  R.string.payments_send_sol)
+              .initiateScan();
+        });
+    dialog.setOnShowListener(
+        d ->
+            dialog
+                .getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(
+                    v -> {
+                      // the dialog stays open until recipient and amount are fine
+                      SolanaPublicKey recipient;
+                      try {
+                        recipient =
+                            WalletStore.parseWalletAddress(addressView.getText().toString());
+                      } catch (IllegalArgumentException e) {
+                        addressView.setError(getString(R.string.payments_address_invalid));
+                        return;
+                      }
+                      long lamports;
+                      try {
+                        lamports = SolTransfer.parse(amountView.getText().toString());
+                      } catch (IllegalArgumentException | ArithmeticException e) {
+                        amountView.setError(getString(R.string.payments_sol_amount_invalid));
+                        return;
+                      }
+                      dialog.dismiss();
+                      checkAndConfirmSol(recipient, lamports);
+                    }));
+    dialog.show();
+  }
+
+  /** Lets the user pick one of the contacts whose wallet is known as recipient. */
+  private void pickRecipient(String amount) {
+    Util.runOnAnyBackgroundThread(
+        () -> {
+          java.util.Map<String, String> names = WalletStore.getContactWalletNames(dcContext);
+          Util.runOnMain(
+              () -> {
+                if (isFinishing()) {
+                  return;
+                }
+                if (names.isEmpty()) {
+                  new AlertDialog.Builder(this)
+                      .setMessage(R.string.payments_no_contact_wallets)
+                      .setPositiveButton(R.string.ok, (d, w) -> askSendSol("", amount))
+                      .setOnCancelListener(d -> askSendSol("", amount))
+                      .show();
+                  return;
+                }
+                java.util.List<String> addresses = new java.util.ArrayList<>(names.keySet());
+                CharSequence[] items = new CharSequence[addresses.size()];
+                for (int i = 0; i < items.length; i++) {
+                  items[i] = names.get(addresses.get(i));
+                }
+                new AlertDialog.Builder(this)
+                    .setTitle(R.string.payments_pick_contact)
+                    .setItems(items, (d, which) -> askSendSol(addresses.get(which), amount))
+                    .setNegativeButton(R.string.cancel, (d, w) -> askSendSol("", amount))
+                    .show();
+              });
+        });
+  }
+
+  /** Asks the network whether the transfer is possible and the user whether they are sure. */
+  private void checkAndConfirmSol(SolanaPublicKey recipient, long lamports) {
+    SolanaKeypair wallet = WalletStore.getKeypair(dcContext);
+    if (wallet == null) {
+      return;
+    }
+    SolanaRpc rpc = WalletStore.getRpc(dcContext);
+    org.thoughtcrime.securesms.util.views.ProgressDialog progress =
+        org.thoughtcrime.securesms.util.views.ProgressDialog.show(
+            this, null, getString(R.string.payments_preparing), true, false);
+    Util.runOnAnyBackgroundThread(
+        () -> {
+          SolTransfer.Check check = null;
+          String error = null;
+          String name = null;
+          try {
+            check = SolTransfer.check(rpc, wallet.getPublicKey(), recipient, lamports);
+            name = WalletStore.getContactWalletNames(dcContext).get(recipient.toBase58());
+          } catch (Exception e) {
+            Log.w(TAG, "Cannot check the transfer", e);
+            error = messageOf(e);
+          }
+          final SolTransfer.Check finalCheck = check;
+          final String finalError = error;
+          final String finalName = name;
+          Util.runOnMain(
+              () -> {
+                progress.dismiss();
+                if (isFinishing()) {
+                  return;
+                }
+                if (finalCheck == null) {
+                  PaymentFlows.showMessage(this, getString(R.string.payments_failed, finalError));
+                } else if (finalCheck.problem != null) {
+                  PaymentFlows.showMessage(this, describeProblem(finalCheck));
+                } else {
+                  confirmSendSol(recipient, finalName, lamports, finalCheck);
+                }
+              });
+        });
+  }
+
+  private String describeProblem(SolTransfer.Check check) {
+    switch (check.problem) {
+      case SAME_WALLET:
+        return getString(R.string.payments_sol_same_wallet);
+      case NOT_A_WALLET:
+        return getString(R.string.payments_address_invalid);
+      case INSUFFICIENT:
+        return getString(
+            R.string.payments_sol_insufficient,
+            PaymentFlows.formatSol(check.senderBalance),
+            PaymentFlows.formatSol(check.fee));
+      case BELOW_RESERVE:
+        return getString(
+            R.string.payments_sol_below_reserve,
+            PaymentFlows.formatSol(check.walletRent),
+            PaymentFlows.formatSol(check.maxAmount()));
+      case BELOW_MINIMUM:
+      default:
+        return getString(
+            R.string.payments_sol_below_minimum, PaymentFlows.formatSol(check.walletRent));
+    }
+  }
+
+  private void confirmSendSol(
+      SolanaPublicKey recipient, String name, long lamports, SolTransfer.Check check) {
+    String address = recipient.toBase58();
+    String to = TextUtils.isEmpty(name) ? address : name + " (" + address + ")";
+    new AlertDialog.Builder(this)
+        .setTitle(R.string.payments_send_sol)
+        .setMessage(
+            getString(
+                R.string.payments_sol_confirm,
+                PaymentFlows.formatSol(lamports),
+                to,
+                PaymentFlows.formatSol(check.fee),
+                PaymentFlows.networkName(this, dcContext)))
+        .setPositiveButton(R.string.payments_send_now, (d, w) -> sendSol(recipient, lamports))
+        .setNegativeButton(R.string.cancel, null)
+        .show();
+  }
+
+  private void sendSol(SolanaPublicKey recipient, long lamports) {
+    SolanaKeypair wallet = WalletStore.getKeypair(dcContext);
+    if (wallet == null) {
+      return;
+    }
+    SolanaRpc rpc = WalletStore.getRpc(dcContext);
+    org.thoughtcrime.securesms.util.views.ProgressDialog progress =
+        org.thoughtcrime.securesms.util.views.ProgressDialog.show(
+            this, null, getString(R.string.payments_sending), true, false);
+    Util.runOnAnyBackgroundThread(
+        () -> {
+          String result;
+          try {
+            String id = SolTransfer.send(rpc, wallet, recipient, lamports);
+            boolean confirmed = PaymentFlows.waitForConfirmation(rpc, id);
+            result =
+                confirmed
+                    ? getString(R.string.payments_sol_sent, PaymentFlows.formatSol(lamports))
+                    : getString(
+                        R.string.payments_unconfirmed, WalletStore.getExplorerUrl(dcContext, id));
+          } catch (Exception e) {
+            Log.w(TAG, "Sending SOL failed", e);
+            result = getString(R.string.payments_failed, messageOf(e));
+          }
+          final String finalResult = result;
+          Util.runOnMain(
+              () -> {
+                progress.dismiss();
+                if (isFinishing()) {
+                  return;
+                }
+                PaymentFlows.showMessage(this, finalResult);
+                refreshBalances();
+              });
+        });
   }
 
   // Claiming

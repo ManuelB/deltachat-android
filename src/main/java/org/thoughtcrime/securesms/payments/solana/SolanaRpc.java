@@ -50,6 +50,9 @@ public class SolanaRpc {
         out.write(body);
       }
       int status = connection.getResponseCode();
+      if (status == 429) {
+        throw new IOException("HTTP 429: too many requests to the Solana node");
+      }
       InputStream stream =
           status >= 400 ? connection.getErrorStream() : connection.getInputStream();
       if (stream == null) {
@@ -177,6 +180,45 @@ public class SolanaRpc {
       }
     }
     return reason.toString();
+  }
+
+  /** A transaction mentioning an address. */
+  public static final class SignatureInfo {
+    /** The ID of the transaction. */
+    public final String signature;
+
+    /** The place of the transaction in the chain; later transactions have higher slots. */
+    public final long slot;
+
+    SignatureInfo(String signature, long slot) {
+      this.signature = signature;
+      this.slot = slot;
+    }
+  }
+
+  /** The latest transactions that mention the address, the newest first. */
+  public java.util.List<SignatureInfo> getSignaturesForAddress(SolanaPublicKey address, int limit)
+      throws IOException {
+    ArrayNode params = MAPPER.createArrayNode().add(address.toBase58());
+    params.add(commitment().put("limit", limit));
+    java.util.List<SignatureInfo> result = new java.util.ArrayList<>();
+    for (JsonNode item : call("getSignaturesForAddress", params)) {
+      String signature = item.path("signature").asText("");
+      if (!signature.isEmpty()) {
+        result.add(new SignatureInfo(signature, item.path("slot").asLong()));
+      }
+    }
+    return result;
+  }
+
+  /**
+   * The transaction with its effects on balances; a null node if the node does not know the
+   * transaction.
+   */
+  public JsonNode getTransaction(String id) throws IOException {
+    ArrayNode params = MAPPER.createArrayNode().add(id);
+    params.add(commitment().put("encoding", "jsonParsed").put("maxSupportedTransactionVersion", 0));
+    return call("getTransaction", params);
   }
 
   /** Status of a sent transaction. */

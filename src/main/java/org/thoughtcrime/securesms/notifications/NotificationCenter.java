@@ -441,6 +441,16 @@ public class NotificationCenter {
   // add notifications & co.
   // --------------------------------------------------------------------------------------------
 
+  /**
+   * Whether a new message causes a notification. Messages that are not end-to-end encrypted are
+   * classic emails: they stay silent unless the user wants to be notified about them. Messages of
+   * the app itself (device chat, info messages) are never encrypted and always notify.
+   */
+  static boolean shouldNotify(
+      boolean notifyUnencrypted, boolean encrypted, boolean deviceChat, boolean infoMessage) {
+    return notifyUnencrypted || encrypted || deviceChat || infoMessage;
+  }
+
   public void notifyMessage(int accountId, int chatId, int msgId) {
     Util.runOnAnyBackgroundThread(
         () -> {
@@ -448,6 +458,13 @@ public class NotificationCenter {
           DcChat dcChat = dcContext.getChat(chatId);
 
           DcMsg dcMsg = dcContext.getMsg(msgId);
+          if (!shouldNotify(
+              Prefs.isNotifyUnencryptedEnabled(context),
+              dcMsg.showPadlock() != 0,
+              dcChat.isDeviceTalk(),
+              dcMsg.isInfo())) {
+            return;
+          }
           NotificationPrivacyPreference privacy = Prefs.getNotificationPrivacy(context);
 
           DcContact sender = dcContext.getContact(dcMsg.getFromId());

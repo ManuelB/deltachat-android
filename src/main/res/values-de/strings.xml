@@ -1425,4 +1425,68 @@
     <!-- %1$s is the first name, %2$s the last name, %3$s the expiration date of the card -->
     <string name="license_proof_done">Für deinen Schlüssel ist jetzt nachgewiesen:\n%1$s %2$s\nAusweis gültig bis %3$s\n\nDer Beweis wird automatisch an deine Kontakte gesendet.</string>
     <string name="contact_badge_us_va_license_proof">Name mit einem Führerschein oder Ausweis aus Virginia nachgewiesen (Zero-Knowledge-Beweis)</string>
+
+    <!-- relays that only accept messages of senders with a proven identity -->
+    <string name="relay_certified_only">Nur eID-signierte Nachrichten</string>
+    <!-- %1$s is the email address of the relay -->
+    <string name="relay_certified_only_explain">Nachrichten an %1$s werden nur angenommen, wenn sie mit einem Schlüssel signiert sind, dessen Inhaber seine Identität per eID (beglaubigt von Governikus) oder per Reisepass nachgewiesen hat.\n\nAlle anderen Nachrichten an dieses Relay werden ohne Hinweis verworfen. Sie bleiben auf dem Server, erscheinen hier aber auch später nicht, selbst wenn du dies wieder ausschaltest.\n\nNachrichten, die du von deinen anderen Geräten gesendet hast, werden weiterhin angenommen.</string>
+    <string name="relay_certified_only_enable">Einschalten</string>
+    <string name="relay_certified_only_badge">nur eID-signierte Nachrichten</string>
+
+    <!-- notifications for classic emails -->
+    <string name="pref_notify_unencrypted">Unverschlüsselte E-Mails</string>
+    <string name="pref_notify_unencrypted_explain">Über Nachrichten benachrichtigen, die nicht Ende-zu-Ende-verschlüsselt sind, z. B. klassische E-Mails</string>
+
+    <!-- backup to a storage provider, e.g. Google Drive -->
+    <string name="pref_cloud_backup">Backup in Cloud-Speicher</string>
+    <string name="pref_cloud_backup_explain">Verschlüsseltes Backup in Google Drive oder einem anderen Speicher sichern</string>
+    <!-- %1$d is the minimum number of characters of the passphrase -->
+    <string name="cloud_backup_explain">Das Backup dieses Profils wird mit einer Passphrase verschlüsselt. Im nächsten Schritt wählst du, wo es gespeichert wird, z. B. in Google Drive.\n\nDas Backup enthält alle Nachrichten, deinen Schlüssel und dein Wallet. Ohne die Passphrase lässt es sich nicht wiederherstellen: Wähle mindestens %1$d Zeichen und bewahre sie sicher auf.</string>
+    <string name="cloud_backup_passphrase">Passphrase</string>
+    <string name="cloud_backup_passphrase_repeat">Passphrase wiederholen</string>
+    <string name="cloud_backup_passphrase_too_short">Mindestens %1$d Zeichen</string>
+    <string name="cloud_backup_passphrase_mismatch">Die Passphrasen stimmen nicht überein</string>
+    <string name="cloud_backup_start">Backup erstellen</string>
+    <string name="cloud_backup_no_provider">Es wurde keine App zum Speichern von Dateien gefunden.</string>
+    <string name="cloud_backup_done">Das verschlüsselte Backup wurde gespeichert.\n\nZum Wiederherstellen wählst du beim Einrichten der App „Wiederherstellen aus Backup“ und dann die Datei.</string>
+    <string name="cloud_backup_import_passphrase">Dieses Backup ist verschlüsselt. Gib die Passphrase ein.</string>
+
+    <!-- wallet: sending SOL, receiving, history -->
+    <string name="payments_send_sol">SOL senden</string>
+    <string name="payments_receive">Empfangen</string>
+    <string name="payments_history">Verlauf</string>
+    <string name="payments_send_eurc_hint">Um EURC zu senden, öffne den Chat mit dem Empfänger und wähle im Menü „Geld senden“.</string>
+    <!-- %1$s is the name of the network, e.g. "Solana Mainnet (real money)" -->
+    <string name="payments_receive_explain">Lass den Absender diesen Code scannen oder gib ihm deine Wallet-Adresse. Sie gilt für EURC und SOL im Netzwerk %1$s.</string>
+    <string name="payments_sol_recipient_hint">Wallet-Adresse des Empfängers</string>
+    <string name="payments_sol_amount_hint">Betrag in SOL</string>
+    <string name="payments_sol_amount_invalid">Gib einen Betrag wie 0,05 ein</string>
+    <string name="payments_address_invalid">Das ist keine Adresse eines Solana-Wallets.</string>
+    <string name="payments_pick_contact">Kontakt wählen</string>
+    <string name="payments_no_contact_wallets">Bisher sind keine Wallets von Kontakten bekannt.</string>
+    <!-- %1$s is the amount, %2$s the recipient, %3$s the network fee, %4$s the name of the network -->
+    <string name="payments_sol_confirm">%1$s an %2$s senden?\n\nNetzwerkgebühr: %3$s\nNetzwerk: %4$s\n\nZahlungen können nicht rückgängig gemacht werden.</string>
+    <string name="payments_sol_same_wallet">Das ist die Adresse deines eigenen Wallets.</string>
+    <!-- %1$s is the balance, %2$s the network fee -->
+    <string name="payments_sol_insufficient">Dein Guthaben von %1$s reicht für diesen Betrag und die Netzwerkgebühr von %2$s nicht aus.</string>
+    <!-- %1$s is the amount that has to stay, %2$s the highest amount that can be sent -->
+    <string name="payments_sol_below_reserve">%1$s müssen in deinem Wallet bleiben, damit es weiter besteht. Du kannst höchstens %2$s senden.</string>
+    <string name="payments_sol_below_minimum">Das Wallet des Empfängers ist neu: Sende mindestens %1$s, sonst lehnt das Netzwerk die Zahlung ab.</string>
+    <string name="payments_sol_sent">%1$s wurden gesendet.</string>
+    <string name="payments_history_empty">Noch keine Transaktionen.</string>
+    <string name="payments_history_loading">Transaktionen werden geladen … %1$d/%2$d</string>
+    <string name="payments_history_error">Der Verlauf konnte nicht geladen werden: %1$s</string>
+    <!-- %1$d is the number of transactions, %2$s the name of the network -->
+    <string name="payments_history_note">Die neuesten Transaktionen (bis zu %1$d) deines Wallets im Netzwerk %2$s</string>
+    <!-- %1$s is the name of a contact or a shortened wallet address -->
+    <string name="payments_history_sent_to">Gesendet an %1$s</string>
+    <string name="payments_history_received_from">Empfangen von %1$s</string>
+    <string name="payments_history_sent">Gesendet</string>
+    <string name="payments_history_received">Empfangen</string>
+    <string name="payments_history_other">Sonstige Transaktion</string>
+    <string name="payments_history_failed">fehlgeschlagen</string>
+    <string name="payments_history_fee">Netzwerkgebühr: %1$s</string>
+    <string name="payments_history_transaction">Transaktion</string>
+    <string name="payments_history_open_explorer">Im Explorer anzeigen</string>
+    <string name="payments_history_copy_address">Adresse kopieren</string>
 </resources>

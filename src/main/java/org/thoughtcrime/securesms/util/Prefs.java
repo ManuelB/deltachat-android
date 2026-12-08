@@ -46,6 +46,7 @@ public class Prefs {
   public static final String ASKED_FOR_LOCAL_NETWORK_PERMISSION =
       "asked_for_local_network_permission";
   private static final String IN_THREAD_NOTIFICATION_PREF = "pref_key_inthread_notifications";
+  public static final String NOTIFY_UNENCRYPTED_PREF = "pref_notify_unencrypted";
 
   public static final String NOTIFICATION_PRIVACY_PREF = "pref_notification_privacy";
   public static final String NOTIFICATION_PRIORITY_PREF = "pref_notification_priority";
@@ -120,6 +121,14 @@ public class Prefs {
   public static NotificationPrivacyPreference getNotificationPrivacy(Context context) {
     return new NotificationPrivacyPreference(
         getStringPreference(context, NOTIFICATION_PRIVACY_PREF, "all"));
+  }
+
+  /**
+   * Whether messages that are not end-to-end encrypted cause notifications, i.e. classic emails.
+   * Off by default: a profile using a classic mailbox would notify about every email otherwise.
+   */
+  public static boolean isNotifyUnencryptedEnabled(Context context) {
+    return getBooleanPreference(context, NOTIFY_UNENCRYPTED_PREF, false);
   }
 
   public static boolean isInChatNotifications(Context context) {

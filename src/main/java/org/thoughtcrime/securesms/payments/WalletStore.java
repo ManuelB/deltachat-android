@@ -151,6 +151,61 @@ public final class WalletStore {
     return PROOF_CONFIRMED.equals(dcContext.getConfig(KEY_CONTACT_WALLET_PROOF + contactId));
   }
 
+  /**
+   * The names of the contacts whose wallets are known, by the address of the wallet. Reads a
+   * setting per contact, so call it in the background.
+   */
+  public static @NonNull java.util.Map<String, String> getContactWalletNames(
+      @NonNull DcContext dcContext) {
+    java.util.Map<String, String> names = new java.util.LinkedHashMap<>();
+    for (int contactId : dcContext.getContacts(0, null)) {
+      SolanaPublicKey wallet = getContactWallet(dcContext, contactId);
+      if (wallet != null) {
+        names.put(wallet.toBase58(), dcContext.getContact(contactId).getDisplayName());
+      }
+    }
+    return names;
+  }
+
+  /**
+   * Reads a wallet address as typed in, pasted or scanned; QR codes for payments have the form
+   * {@code solana:ADDRESS?amount=...}.
+   *
+   * @throws IllegalArgumentException if the text is not the address of a wallet
+   */
+  public static @NonNull SolanaPublicKey parseWalletAddress(@Nullable String text) {
+    String address = text == null ? "" : text.trim();
+    if (address.regionMatches(true, 0, "solana:", 0, 7)) {
+      address = address.substring(7);
+    }
+    int end = address.indexOf('?');
+    if (end >= 0) {
+      address = address.substring(0, end);
+    }
+    SolanaPublicKey key = SolanaPublicKey.fromBase58(address);
+    if (!key.isOnCurve()) {
+      throw new IllegalArgumentException("not the address of a wallet");
+    }
+    return key;
+  }
+
+  /** The file caching the history of the wallet on the network in use. */
+  public static @NonNull java.io.File getHistoryCache(
+      @NonNull android.content.Context context,
+      @NonNull DcContext dcContext,
+      @NonNull SolanaPublicKey wallet) {
+    return new java.io.File(
+        new java.io.File(context.getCacheDir(), "wallet-history"),
+        getNetwork(dcContext).id + "-" + wallet.toBase58() + ".json");
+  }
+
+  /** Link showing the wallet in a block explorer. */
+  public static @NonNull String getExplorerAddressUrl(
+      @NonNull DcContext dcContext, @NonNull String address) {
+    String url = "https://explorer.solana.com/address/" + address;
+    return getNetwork(dcContext) == Network.DEVNET ? url + "?cluster=devnet" : url;
+  }
+
   static void setContactWallet(
       @NonNull DcContext dcContext,
       int contactId,

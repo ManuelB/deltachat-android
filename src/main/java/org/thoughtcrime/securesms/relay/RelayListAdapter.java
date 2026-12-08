@@ -12,6 +12,7 @@ import chat.delta.rpc.types.EnteredLoginParam;
 import java.util.ArrayList;
 import java.util.List;
 import org.thoughtcrime.securesms.R;
+import org.thoughtcrime.securesms.connect.DcHelper;
 
 public class RelayListAdapter extends RecyclerView.Adapter<RelayListAdapter.RelayViewHolder> {
 
@@ -68,6 +69,10 @@ public class RelayListAdapter extends RecyclerView.Adapter<RelayListAdapter.Rela
       titleText.setText(parts.length == 2 ? parts[1] : parts[0]);
 
       String subtitle = parts.length == 2 ? parts[0] : "";
+      if (CertifiedOnlyRelays.isEnabled(DcHelper.getContext(context), relay.addr)) {
+        String hint = context.getString(R.string.relay_certified_only_badge);
+        subtitle = subtitle.isEmpty() ? hint : subtitle + " · " + hint;
+      }
       subtitleText.setText(subtitle);
 
       itemView.setOnClickListener(

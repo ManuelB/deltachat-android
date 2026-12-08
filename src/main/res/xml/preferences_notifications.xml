@@ -14,6 +14,13 @@
         android:summary="@string/pref_mention_notifications_explain"
         android:defaultValue="true" />
 
+    <org.thoughtcrime.securesms.components.SwitchPreferenceCompat
+        android:dependency="pref_enable_notifications"
+        android:key="pref_notify_unencrypted"
+        android:title="@string/pref_notify_unencrypted"
+        android:summary="@string/pref_notify_unencrypted_explain"
+        android:defaultValue="false" />
+
     <Preference
         android:dependency="pref_enable_notifications"
         android:key="pref_key_ringtone"
