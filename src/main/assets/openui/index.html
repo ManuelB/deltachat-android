@@ -11,13 +11,17 @@
 <div id="app"></div>
 <script>
 /* Called by the app: shows a program in OpenUI Lang and reports the actions of the user. */
-function showProgram(source, dark) {
-  document.body.className = dark ? 'dark' : '';
+function showProgram(source, dark, embedded) {
+  document.body.className = (dark ? 'dark' : '') + (embedded ? ' embedded' : '');
   var errors = OpenUI.render(document.getElementById('app'), source, function (events) {
     EidHost.onAction(JSON.stringify(events));
   });
   EidHost.onErrors(JSON.stringify(errors));
 }
+/* A view showing a message of a chat is as high as the program. */
+new ResizeObserver(function () {
+  EidHost.onHeight(Math.ceil(document.getElementById('app').getBoundingClientRect().height));
+}).observe(document.getElementById('app'));
 EidHost.onReady();
 </script>
 </body>

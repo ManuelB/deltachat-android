@@ -67,3 +67,8 @@ body.dark .button.ink { background: #FFFFFF; color: #100030; }
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field input, .field select { height: 44px; border-radius: 14px; border: 1px solid var(--hairline);
   background: var(--card); color: var(--text); font: inherit; padding: 0 12px; }
+
+/* in a message of a chat: no page around the program */
+body.embedded, html:has(body.embedded) { background: transparent; }
+/* the program has its own surface, whatever the color of the bubble is */
+body.embedded #app { padding: 12px; border-radius: 14px; background: var(--page); }

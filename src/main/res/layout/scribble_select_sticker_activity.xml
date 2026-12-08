@@ -16,9 +16,9 @@
         app:tabPaddingStart="3dp"
         app:tabPaddingEnd="3dp"
         app:tabBackground="?attr/colorPrimary"
-        app:tabIndicatorColor="@color/white"
-        app:tabTextColor="@color/gray10"
-        app:tabSelectedTextColor="@color/white"
+        app:tabIndicatorColor="?attr/colorAccent"
+        app:tabTextColor="?attr/eid_text_muted"
+        app:tabSelectedTextColor="?attr/toolbar_foreground"
         app:tabMode="fixed" />
 
     <androidx.viewpager.widget.ViewPager

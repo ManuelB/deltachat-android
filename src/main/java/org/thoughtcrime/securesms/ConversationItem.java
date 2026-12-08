@@ -49,6 +49,8 @@ import com.b44t.messenger.DcMsg;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import org.thoughtcrime.securesms.agents.OpenUiMessage;
+import org.thoughtcrime.securesms.agents.OpenUiView;
 import org.thoughtcrime.securesms.calls.CallCoordinator;
 import org.thoughtcrime.securesms.calls.CallUtil;
 import org.thoughtcrime.securesms.components.AvatarImageView;
@@ -79,6 +81,7 @@ import org.thoughtcrime.securesms.util.Linkifier;
 import org.thoughtcrime.securesms.util.LongClickCopySpan;
 import org.thoughtcrime.securesms.util.LongClickMovementMethod;
 import org.thoughtcrime.securesms.util.MediaUtil;
+import org.thoughtcrime.securesms.util.ThemeUtil;
 import org.thoughtcrime.securesms.util.Util;
 import org.thoughtcrime.securesms.util.ViewUtil;
 import org.thoughtcrime.securesms.util.views.Stub;
@@ -102,6 +105,7 @@ public class ConversationItem extends BaseConversationItem {
   private GlideRequests glideRequests;
 
   protected ViewGroup bodyBubble;
+  private @Nullable OpenUiView programView;
   protected ReactionsConversationView reactionsView;
   protected View replyView;
   protected View jumptoView;
@@ -305,11 +309,43 @@ public class ConversationItem extends BaseConversationItem {
 
   /// DcMsg Attribute Parsers
 
+  /**
+   * eid.chat: own messages are violet with white text. Everything else a message can hold
+   * (attachments, quotes, programs) is made for a light bubble, so own messages with more than text
+   * get a light one, where all of it is readable.
+   */
   private void setBubbleState(DcMsg messageRecord) {
-    if (messageRecord.isOutgoing()) {
-      bodyBubble.getBackground().setColorFilter(outgoingBubbleColor, PorterDuff.Mode.MULTIPLY);
-    } else {
-      bodyBubble.getBackground().setColorFilter(incomingBubbleColor, PorterDuff.Mode.MULTIPLY);
+    boolean outgoing = messageRecord.isOutgoing();
+    boolean light =
+        outgoing
+            && (messageRecord.getType() != DcMsg.DC_MSG_TEXT
+                || hasQuote(messageRecord)
+                || messageRecord.isForwarded()
+                || showSender
+                || (programView != null && programView.getVisibility() == View.VISIBLE));
+    int bubble =
+        !outgoing
+            ? incomingBubbleColor
+            : light
+                ? ThemeUtil.getThemedColor(context, R.attr.eid_tint_background)
+                : outgoingBubbleColor;
+    bodyBubble.getBackground().setColorFilter(bubble, PorterDuff.Mode.MULTIPLY);
+
+    if (outgoing) {
+      int primary =
+          ThemeUtil.getThemedColor(
+              context,
+              light
+                  ? R.attr.eid_text_primary
+                  : R.attr.conversation_item_outgoing_text_primary_color);
+      int link = light ? ThemeUtil.getThemedColor(context, R.attr.eid_accent_text) : primary;
+      bodyText.setTextColor(primary);
+      bodyText.setLinkTextColor(link);
+      showFullButton.setTextColor(link);
+      footer.setTextColor(
+          light
+              ? ThemeUtil.getThemedColor(context, R.attr.eid_text_muted)
+              : outgoingTextSecondaryColor);
     }
   }
 
@@ -433,6 +469,73 @@ public class ConversationItem extends BaseConversationItem {
     return dcMsg.getType() == DcMsg.DC_MSG_FILE;
   }
 
+  /**
+   * eid.chat: the agent answers in the chat with oneself, and its answers may be programs in OpenUI
+   * Lang. They are rendered instead of shown as text; buttons answer the agent with a message.
+   *
+   * <p>Only in the chat with oneself: a program of someone else could dress up as something it is
+   * not.
+   *
+   * @return the text to show above the program
+   */
+  private String setProgram(DcMsg messageRecord, String text) {
+    OpenUiMessage message = null;
+    if (dcChat != null && dcChat.isSelfTalk()) {
+      message =
+          messageRecord.getType() == DcMsg.DC_MSG_FILE
+              ? OpenUiMessage.ofFile(messageRecord.getFilename(), messageRecord.getFile(), text)
+              : OpenUiMessage.find(text);
+    }
+    ViewGroup.MarginLayoutParams bubbleParams =
+        (ViewGroup.MarginLayoutParams) bodyBubble.getLayoutParams();
+    int edgeMargin = message == null ? readDimen(R.dimen.message_bubble_edge_margin) : 0;
+    if (bubbleParams.getMarginStart() != edgeMargin) {
+      bubbleParams.setMarginStart(edgeMargin);
+      bodyBubble.setLayoutParams(bubbleParams);
+    }
+    if (message == null) {
+      if (programView != null) {
+        programView.setVisibility(View.GONE);
+      }
+      return text;
+    }
+    if (programView == null) {
+      programView = new OpenUiView(context);
+      int margin = readDimen(R.dimen.message_bubble_horizontal_padding);
+      // as wide as the screen allows: the bubble of a program has no margin at its far side
+      android.widget.LinearLayout.LayoutParams params =
+          new android.widget.LinearLayout.LayoutParams(
+              getResources().getDisplayMetrics().widthPixels - ViewUtil.dpToPx(48),
+              ViewUtil.dpToPx(48));
+      params.setMargins(margin, ViewUtil.dpToPx(6), margin, ViewUtil.dpToPx(2));
+      bodyBubble.addView(programView, bodyBubble.indexOfChild(bodyText) + 1, params);
+    }
+    programView.setVisibility(View.VISIBLE);
+    final int chatId = messageRecord.getChatId();
+    programView.setProgram(
+        message.program,
+        true,
+        (type, params, label, id) -> {
+          if ("open_url".equals(type)) {
+            if (context instanceof android.app.Activity) {
+              org.thoughtcrime.securesms.agents.AgentsActivity.confirmOpenUrl(
+                  (android.app.Activity) context, params.path("url").asText());
+            }
+            return;
+          }
+          // everything else goes to the agent: the message the program names, else which button
+          // was clicked
+          String answer =
+              "continue_conversation".equals(type) ? params.path("message").asText("") : "";
+          if (answer.isEmpty()) {
+            answer = (id.isEmpty() ? (label.isEmpty() ? type : label) : id) + " clicked";
+          }
+          final String finalAnswer = answer;
+          Util.runOnAnyBackgroundThread(() -> dcContext.sendTextMsg(chatId, finalAnswer));
+        });
+    return message.prose;
+  }
+
   private void setBodyText(DcMsg messageRecord) {
     bodyText.setClickable(false);
     bodyText.setFocusable(false);
@@ -444,6 +547,7 @@ public class ConversationItem extends BaseConversationItem {
     linkActionIds.clear();
 
     String text = messageRecord.getText();
+    text = setProgram(messageRecord, text);
 
     if (messageRecord.getType() == DcMsg.DC_MSG_CALL || text.isEmpty()) {
       bodyText.setVisibility(View.GONE);

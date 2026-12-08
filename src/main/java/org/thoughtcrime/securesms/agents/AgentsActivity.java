@@ -1,26 +1,18 @@
 package org.thoughtcrime.securesms.agents;
 
-import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
-import android.webkit.JavascriptInterface;
-import android.webkit.WebResourceRequest;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
 import android.widget.EditText;
 import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import com.b44t.messenger.DcContact;
 import com.b44t.messenger.DcContext;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Locale;
-import org.json.JSONObject;
 import org.thoughtcrime.securesms.ApplicationPreferencesActivity;
 import org.thoughtcrime.securesms.PassphraseRequiredActionBarActivity;
 import org.thoughtcrime.securesms.R;
@@ -30,7 +22,6 @@ import org.thoughtcrime.securesms.connect.DcHelper;
 import org.thoughtcrime.securesms.mms.GlideApp;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.util.DynamicNoActionBarTheme;
-import org.thoughtcrime.securesms.util.DynamicTheme;
 import org.thoughtcrime.securesms.util.IntentUtils;
 import org.thoughtcrime.securesms.util.ViewUtil;
 
@@ -44,12 +35,9 @@ import org.thoughtcrime.securesms.util.ViewUtil;
  */
 public class AgentsActivity extends PassphraseRequiredActionBarActivity {
   private static final String TAG = AgentsActivity.class.getSimpleName();
-  private static final String PAGE = "file:///android_asset/openui/index.html";
-  private static final ObjectMapper MAPPER = new ObjectMapper();
 
   private DcContext dcContext;
-  private WebView webView;
-  private boolean pageReady;
+  private OpenUiView webView;
 
   /**
    * Opens the chat with the agent. The agent reads the mail of the own address, so this is the chat
@@ -73,7 +61,6 @@ public class AgentsActivity extends PassphraseRequiredActionBarActivity {
     super.onPreCreate();
   }
 
-  @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
   @Override
   protected void onCreate(Bundle bundle, boolean ready) {
     setContentView(R.layout.activity_agents);
@@ -94,24 +81,6 @@ public class AgentsActivity extends PassphraseRequiredActionBarActivity {
         v -> startActivity(new Intent(this, ApplicationPreferencesActivity.class)));
 
     webView = findViewById(R.id.agents_web_view);
-    webView.setBackgroundColor(0);
-    WebSettings settings = webView.getSettings();
-    settings.setJavaScriptEnabled(true);
-    // the page is part of the app and must not reach anything else
-    settings.setBlockNetworkLoads(true);
-    settings.setAllowContentAccess(false);
-    settings.setAllowFileAccessFromFileURLs(false);
-    settings.setAllowUniversalAccessFromFileURLs(false);
-    settings.setSupportMultipleWindows(false);
-    webView.setWebViewClient(
-        new WebViewClient() {
-          @Override
-          public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-            return true; // the page never navigates
-          }
-        });
-    webView.addJavascriptInterface(new Host(), "EidHost");
-    webView.loadUrl(PAGE);
   }
 
   @Override
@@ -123,44 +92,17 @@ public class AgentsActivity extends PassphraseRequiredActionBarActivity {
   @Override
   protected void onDestroy() {
     if (webView != null) {
-      webView.removeJavascriptInterface("EidHost");
       webView.destroy();
     }
     super.onDestroy();
   }
 
-  /** What the page calls. The methods run on a thread of the WebView. */
-  private class Host {
-    @JavascriptInterface
-    public void onReady() {
-      runOnUiThread(
-          () -> {
-            pageReady = true;
-            showProgram();
-          });
-    }
-
-    @JavascriptInterface
-    public void onAction(String events) {
-      runOnUiThread(() -> handleEvents(events));
-    }
-
-    @JavascriptInterface
-    public void onErrors(String errors) {
-      if (errors != null && !"[]".equals(errors)) {
-        Log.w(TAG, "OpenUI Lang: " + errors);
-      }
-    }
-  }
-
   private void showProgram() {
-    if (!pageReady || isFinishing()) {
+    if (isFinishing()) {
       return;
     }
     String program = AgentProgram.build(AgentStore.get(dcContext), texts(), Locale.getDefault());
-    webView.evaluateJavascript(
-        "showProgram(" + JSONObject.quote(program) + "," + DynamicTheme.isDarkTheme(this) + ")",
-        null);
+    webView.setProgram(program, false, this::handleAction);
   }
 
   private AgentProgram.Texts texts() {
@@ -187,40 +129,32 @@ public class AgentsActivity extends PassphraseRequiredActionBarActivity {
     return t;
   }
 
-  /** Handles the events of an action of the program, see the action events of OpenUI Lang. */
-  private void handleEvents(String json) {
+  /** Handles an action of the program. */
+  private void handleAction(String type, JsonNode params, String label, String id) {
     if (isFinishing()) {
       return;
     }
-    try {
-      for (JsonNode event : MAPPER.readTree(json)) {
-        String type = event.path("type").asText();
-        JsonNode params = event.path("params");
-        switch (type) {
-          case AgentProgram.ACTION_EDIT:
-            editAgent();
-            break;
-          case AgentProgram.ACTION_SET_MODE:
-            Agent agent = AgentStore.get(dcContext);
-            if (agent != null) {
-              AgentStore.set(
-                  dcContext, agent.withMode(Agent.Mode.of(params.path("args").path(0).asText())));
-              showProgram();
-            }
-            break;
-          case AgentProgram.ACTION_REMOVE:
-            confirmRemove();
-            break;
-          case "open_url":
-            confirmOpenUrl(params.path("url").asText());
-            break;
-          default:
-            // e.g. continue_conversation: there is no assistant to talk to
-            Log.i(TAG, "Ignoring the action " + type);
+    switch (type) {
+      case AgentProgram.ACTION_EDIT:
+        editAgent();
+        break;
+      case AgentProgram.ACTION_SET_MODE:
+        Agent agent = AgentStore.get(dcContext);
+        if (agent != null) {
+          AgentStore.set(
+              dcContext, agent.withMode(Agent.Mode.of(params.path("args").path(0).asText())));
+          showProgram();
         }
-      }
-    } catch (Exception e) {
-      Log.w(TAG, "Cannot read the action", e);
+        break;
+      case AgentProgram.ACTION_REMOVE:
+        confirmRemove();
+        break;
+      case "open_url":
+        confirmOpenUrl(this, params.path("url").asText());
+        break;
+      default:
+        // e.g. continue_conversation: this screen is no conversation
+        Log.i(TAG, "Ignoring the action " + type);
     }
   }
 
@@ -284,16 +218,17 @@ public class AgentsActivity extends PassphraseRequiredActionBarActivity {
   }
 
   /** A program may ask to open an address; the user decides, and only the web is opened. */
-  private void confirmOpenUrl(String url) {
+  public static void confirmOpenUrl(
+      @androidx.annotation.NonNull android.app.Activity activity, String url) {
     Uri uri = Uri.parse(url);
     if (!"https".equals(uri.getScheme())) {
       return;
     }
-    new AlertDialog.Builder(this)
+    new AlertDialog.Builder(activity)
         .setTitle(R.string.eid_agent_open_url)
         .setMessage(url)
         .setNegativeButton(R.string.cancel, null)
-        .setPositiveButton(R.string.ok, (dialog, which) -> IntentUtils.showInBrowser(this, url))
+        .setPositiveButton(R.string.ok, (dialog, which) -> IntentUtils.showInBrowser(activity, url))
         .show();
   }
 }

@@ -84,15 +84,15 @@
     <style
         name="TextSecure.TitleTextStyle"
         parent="TextAppearance.AppCompat.Widget.ActionBar.Title">
-        <item name="android:textColor">@color/white</item>
-        <item name="android:textColorHint">#BFffffff</item>
+        <item name="android:textColor">?attr/toolbar_foreground</item>
+        <item name="android:textColorHint">?attr/eid_text_muted</item>
         <item name="android:textSize">20dp</item>
     </style>
 
     <style
         name="TextSecure.SubtitleTextStyle"
         parent="TextAppearance.AppCompat.Widget.ActionBar.Subtitle">
-        <item name="android:textColor">#BFffffff</item>
+        <item name="android:textColor">?attr/eid_text_muted</item>
     </style>
 
     <!-- titles of the light bars of the eid.chat design -->

@@ -42,6 +42,12 @@ public class DocumentView extends FrameLayout {
     this.viewListener = listener;
   }
 
+  /** Sets the color of name and size: the bubble of an own message has another background. */
+  public void setTextColor(int color) {
+    fileName.setTextColor(color);
+    fileSize.setTextColor(color);
+  }
+
   public void setDocument(final @NonNull DocumentSlide documentSlide) {
     this.fileName.setText(documentSlide.getFileName().or(getContext().getString(R.string.unknown)));
 

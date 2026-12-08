@@ -253,7 +253,10 @@
         if (ast.n in scope) return scope[ast.n];
         if (ast.n[0] === '$') return ast.n in this.state ? this.state[ast.n] : null;
         if (!(ast.n in this.program.statements) || stack.indexOf(ast.n) >= 0) return null;
-        return this.evaluate(this.program.statements[ast.n], {}, stack.concat(ast.n));
+        var value = this.evaluate(this.program.statements[ast.n], {}, stack.concat(ast.n));
+        // a component knows the statement that defines it: the host gets it as the id of a button
+        if (value && value.__component && !value.__id) value.__id = ast.n;
+        return value;
       case 'member':
         var obj = ev(ast.o);
         if (Array.isArray(obj)) return obj.map(function (x) { return x == null ? null : x[ast.n]; });
@@ -485,10 +488,12 @@
     },
     Button: {
       props: [P('label', true), P('action'), P('variant')],
-      render: function (p, ctx) {
+      render: function (p, ctx, self) {
         var e = el('button', 'button ' + token(p.variant, ['primary', 'secondary', 'highlight', 'ink', 'text'], 'primary'), p.label);
         e.type = 'button';
-        e.addEventListener('click', function () { ctx.act(p.action, p.label); });
+        // the id: the name of the statement, else an action given as a plain name, else the label
+        var id = (self && self.__id) || (typeof p.action === 'string' && p.action) || String(p.label);
+        e.addEventListener('click', function () { ctx.act(p.action, p.label, id); });
         return e;
       }
     },
@@ -587,9 +592,15 @@
         children: function (list) {
           return (Array.isArray(list) ? list : [list]).map(node).filter(Boolean);
         },
-        act: function (action, label) {
+        act: function (action, label, id) {
           var result = runtime.run(action, label);
           if (result.changed) draw();
+          // a button that neither tells the host anything nor changes the screen is still a click
+          if (id && !result.events.length && !result.changed) {
+            result.events.push({type: 'button_clicked', params: {}, humanFriendlyMessage: label || '',
+              formState: Object.assign({}, runtime.state)});
+          }
+          result.events.forEach(function (e) { e.id = id || ''; });
           if (result.events.length) ctx.emit(result.events);
         },
         emit: function (events) { if (onAction) onAction(events); },
@@ -605,7 +616,7 @@
           // plain text between components is shown as text
           return typeof v === 'string' || typeof v === 'number' ? el('div', 'text body', v) : null;
         }
-        try { return LIBRARY[v.__component].render(v.props, ctx); }
+        try { return LIBRARY[v.__component].render(v.props, ctx, v); }
         catch (e) { runtime.error('render-error', e.message); return null; }
       }
       var root = node(runtime.root());

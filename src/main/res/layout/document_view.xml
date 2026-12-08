@@ -43,7 +43,7 @@
                 android:singleLine="true"
                 android:clickable="false"
                 android:ellipsize="middle"
-                android:textColor="@color/document_icon_text"
+                android:textColor="?attr/eid_text_primary"
                 tools:text="The-Anarchist-Tension-by-Alfredo-Bonanno.pdf" />
 
             <TextView
@@ -52,7 +52,7 @@
                 android:layout_height="wrap_content"
                 style="@style/Signal.Text.Caption"
                 android:clickable="false"
-                android:textColor="@color/document_icon_text"
+                android:textColor="?attr/eid_text_muted"
                 tools:text="24kb" />
         </LinearLayout>
     </LinearLayout>
