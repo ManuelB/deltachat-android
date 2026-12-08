@@ -49,7 +49,7 @@ android {
         vectorDrawables.useSupportLibrary = true
 
         // base name of the generated apk
-        project.ext.set("archivesBaseName", "deltachat");
+        project.ext.set("archivesBaseName", "eidchat");
 
         buildConfigField "boolean", "DEV_BUILD", "false"
 
@@ -151,7 +151,7 @@ android {
             variant.outputs.each { output ->
                 output.outputFileName.set(
                 output.outputFileName.get()
-                .replace("deltachat-android", "deltachat")
+                .replace("deltachat-android", "eidchat")
                 .replace(".apk", "-${output.versionName.get()}.apk")
                 )
             }

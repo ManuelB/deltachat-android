@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <!-- common strings without special context -->
-    <string name="app_name">ဒယ်လ်တာချတ်</string>
+    <string name="app_name">eid.chat</string>
     <string name="ok">ကောင်းပြီ</string>
     <string name="cancel">မဟုတ်တော့ပါ</string>
     <string name="clear_search">ရှာဖွေမှုကို ရှင်းလင်းပါ</string>
@@ -1043,7 +1043,7 @@
     <string name="menu.view.developer.open.current.log.file">လက်ရှိ မှတ်တမ်းဖိုင်ကို ဖွင့်ရန်</string>
     <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">Tray သို့ ခေါက်ထားခြင်းကို ပိတ်ထားသည်</string>
     <string name="show_window">ဝင်းဒိုးကို ပြရန်</string>
-    <string name="data_found_other_installation_message">အခြား ဒယ်လ်တာချတ် ထည့်သွင်းမှုမှ သင်၏ ပရိုဖိုင်များကို အသုံးပြု၍မရနိုင်ပါ - ထည့်သွင်းမှု အမျိုးမျိုးသည် ၎င်းတို့၏ အချက်အလက်များကို သီးခြားနေရာများတွင် သိမ်းဆည်းသောကြောင့် ဖြစ်ပါသည်။\n\nရှိပြီးသား ပရိုဖိုင်များကို ဆက်လက်သိမ်းဆည်းထားရန်-\n၁။ ယခု ထွက်လိုက်ပါ။\n၂။ အခြား Delta Chat ကို ဖွင့်ပါ - လိုအပ်ပါက %1$s မှ ပြန်လည်ထည့်သွင်းပါ။\n၃။ \"ဆက်တင်များ/ချတ်များ\" တွင် ပရိုဖိုင်တစ်ခုချင်းစီကို အရန်ကူးယူပါ။\n၄။ ဤဗားရှင်းကို ပြန်ဖွင့်ပါ။\n၅။ \"ကျွန်ုပ်မှာ ပရိုဖိုင်တစ်ခု ရှိပြီးသား\"ကို အသုံးပြု၍ အရန်ကူးယူမှုများကို ပြန်လည်ထည့်သွင်းပါ။\"\n\nသင်၏ ယခင်ပရိုဖိုင်များ မပါဘဲ ဆက်လက်လုပ်ဆောင်မှာလား?</string>
+    <string name="data_found_other_installation_message">အခြား ဒယ်လ်တာချတ် ထည့်သွင်းမှုမှ သင်၏ ပရိုဖိုင်များကို အသုံးပြု၍မရနိုင်ပါ - ထည့်သွင်းမှု အမျိုးမျိုးသည် ၎င်းတို့၏ အချက်အလက်များကို သီးခြားနေရာများတွင် သိမ်းဆည်းသောကြောင့် ဖြစ်ပါသည်။\n\nရှိပြီးသား ပရိုဖိုင်များကို ဆက်လက်သိမ်းဆည်းထားရန်-\n၁။ ယခု ထွက်လိုက်ပါ။\n၂။ အခြား eid.chat ကို ဖွင့်ပါ - လိုအပ်ပါက %1$s မှ ပြန်လည်ထည့်သွင်းပါ။\n၃။ \"ဆက်တင်များ/ချတ်များ\" တွင် ပရိုဖိုင်တစ်ခုချင်းစီကို အရန်ကူးယူပါ။\n၄။ ဤဗားရှင်းကို ပြန်ဖွင့်ပါ။\n၅။ \"ကျွန်ုပ်မှာ ပရိုဖိုင်တစ်ခု ရှိပြီးသား\"ကို အသုံးပြု၍ အရန်ကူးယူမှုများကို ပြန်လည်ထည့်သွင်းပါ။\"\n\nသင်၏ ယခင်ပရိုဖိုင်များ မပါဘဲ ဆက်လက်လုပ်ဆောင်မှာလား?</string>
 
     <!-- title of the "keybindings" dialog (for the keybindings names as such, where possible the normal command strings are used) -->
     <string name="keybindings">ကီးဘုတ် ဖြတ်လမ်းများ</string>

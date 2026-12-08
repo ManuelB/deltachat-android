@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <!-- common strings without special context -->
-    <string name="app_name">Delta Chat</string>
+    <string name="app_name">eid.chat</string>
     <string name="ok">У реду</string>
     <string name="cancel">Откажи</string>
     <string name="clear_search">Избриши претрагу</string>
@@ -47,7 +47,7 @@
     <!-- Adjective "smth is muted". used to describe a muted or silenced chat, that e.g. does not make noise or cause notifications -->
     <string name="muted">Утишано</string>
     <string name="ephemeral_messages">Нестајуће поруке</string>
-    <string name="ephemeral_messages_hint">Односи се на све чланове овог ћаскања ако користе Delta Chat; и даље могу да копирају, сниме и прослеђују поруке или да користе друге клијенте за е-пошту.</string>
+    <string name="ephemeral_messages_hint">Односи се на све чланове овог ћаскања ако користе eid.chat; и даље могу да копирају, сниме и прослеђују поруке или да користе друге клијенте за е-пошту.</string>
     <string name="save">Сачувај</string>
     <string name="chat">Ћаскање</string>
     <string name="media">Медији</string>
@@ -358,7 +358,7 @@
         <item quantity="other">%d нових порука</item>
     </plurals>
     <!-- The placeholder will be replaced by the name of the recipient in a one-to-one chat. -->
-    <string name="chat_new_one_to_one_hint">Пошаљи поруку %1$s; они је могу примити и ако немају Delta Chat.</string>
+    <string name="chat_new_one_to_one_hint">Пошаљи поруку %1$s; они је могу примити и ако немају eid.chat.</string>
     <string name="chat_new_group_hint">Остали учесници ће видети ову групу само када пошаљете прву поруку.</string>
     <string name="chat_record_slide_to_cancel">Превуците за отказивање</string>
     <string name="chat_record_explain">Додирните и држите за снимање гласовне поруке, пустите за слање</string>
@@ -725,7 +725,7 @@
     <string name="ImageEditorHud_flip">Окрени</string>
     <string name="ImageEditorHud_rotate">Обрни</string>
 
-    <string name="welcome_desktop">Добродошли у Delta Chat.</string>
+    <string name="welcome_desktop">Добродошли у eid.chat.</string>
     <string name="global_menu_preferences_language_desktop">Језик</string>
     <!-- The "File" menu in desktop apps. For referring to a file or document object (manual.pdf, readme.txt and so on), see the strings "file" or "files" -->
     <string name="global_menu_file_desktop">Фајл</string>
@@ -742,8 +742,8 @@
     <string name="global_menu_view_developer_tools_desktop">Алати за развој</string>
     <string name="global_menu_help_desktop">Помоћ</string>
     <string name="global_menu_help_report_desktop">Пријавите проблем</string>
-    <string name="global_menu_help_about_desktop">О Delta Chat</string>
-    <string name="global_menu_file_open_desktop">Отвори Delta Chat</string>
+    <string name="global_menu_help_about_desktop">О eid.chat</string>
+    <string name="global_menu_file_open_desktop">Отвори eid.chat</string>
     <string name="global_menu_minimize_to_tray">Минимизуј</string>
     <string name="no_chat_selected_suggestion_desktop">Изабери ћаскање или направи ново ћаскање</string>
     <string name="write_message_desktop">Напишите поруку</string>
@@ -760,7 +760,7 @@
     <string name="message_detail_received_desktop">примљено</string>
     <string name="menu.view.developer.open.log.folder">Отвори директоријум где се налазе дневници</string>
     <string name="menu.view.developer.open.current.log.file">Отвори тренутни дневник</string>
-    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">Иконица на системској касети не може да се онемогући јер је Delta Chat покренут са --minimized опцијом.</string>
+    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">Иконица на системској касети не може да се онемогући јер је eid.chat покренут са --minimized опцијом.</string>
     <string name="show_window">Прикажи прозор</string>
     <!-- title of the "keybindings" dialog (for the keybindings names as such, where possible the normal command strings are used) -->
     <string name="keybindings">Комбинације тастера</string>
@@ -795,15 +795,15 @@
     <string name="disabled_in_system_settings">Онемогућено у поставкама оперативног система</string>
     <string name="bg_app_refresh_disabled">„Освежавање апликације у позадини“ је онемогућено у поставкама оперативног система</string>
     <!-- iOS permissions, copy from "deltachat-ios/Info.plist", which is used on missing translations in "deltachat-ios/LANG.lproj/InfoPlist.strings" -->
-    <string name="InfoPlist_NSCameraUsageDescription">Delta Chat користи вашу камеру за снимање и слање фотографија и видео записа и за очитавање бар-кôда.</string>
-    <string name="InfoPlist_NSLocationAlwaysAndWhenInUseUsageDescription">Delta Chat захтева дозволу за дељење вашег положаја током периода у коме сте омогућили дељење положаја.</string>
-    <string name="InfoPlist_NSLocationWhenInUseUsageDescription">Delta Chat захтева дозволу за дељење вашег положаја током периода у коме сте омогућили дељење положаја.</string>
-    <string name="InfoPlist_NSMicrophoneUsageDescription">Delta Chat користи микрофон да снима и шаље звучне поруке и видео записе са звуком.</string>
-    <string name="InfoPlist_NSPhotoLibraryUsageDescription">Delta Chat ће вам дозволити да изаберете које од слика из вашег фото албума желите да пошаљете.</string>
-    <string name="InfoPlist_NSPhotoLibraryAddUsageDescription">Delta Chat жели да сними слике у ваш фото албум.</string>
-    <string name="pref_background_notifications_rationale">Да би сте одржавали везу са вашим сервером за е-пошту и да би сте примали поруке у позадини, игноришите оптимизације ефикасности батерије у следећем кораку.\n\nDelta Chat не користи много енергије и води рачуна да вам не испразни батерију.</string>
+    <string name="InfoPlist_NSCameraUsageDescription">eid.chat користи вашу камеру за снимање и слање фотографија и видео записа и за очитавање бар-кôда.</string>
+    <string name="InfoPlist_NSLocationAlwaysAndWhenInUseUsageDescription">eid.chat захтева дозволу за дељење вашег положаја током периода у коме сте омогућили дељење положаја.</string>
+    <string name="InfoPlist_NSLocationWhenInUseUsageDescription">eid.chat захтева дозволу за дељење вашег положаја током периода у коме сте омогућили дељење положаја.</string>
+    <string name="InfoPlist_NSMicrophoneUsageDescription">eid.chat користи микрофон да снима и шаље звучне поруке и видео записе са звуком.</string>
+    <string name="InfoPlist_NSPhotoLibraryUsageDescription">eid.chat ће вам дозволити да изаберете које од слика из вашег фото албума желите да пошаљете.</string>
+    <string name="InfoPlist_NSPhotoLibraryAddUsageDescription">eid.chat жели да сними слике у ваш фото албум.</string>
+    <string name="pref_background_notifications_rationale">Да би сте одржавали везу са вашим сервером за е-пошту и да би сте примали поруке у позадини, игноришите оптимизације ефикасности батерије у следећем кораку.\n\neid.chat не користи много енергије и води рачуна да вам не испразни батерију.</string>
     <!-- disabling "Reliable service" will hide the maybe annoying permanent-notification with the drawback that new-message-notifications get potentially unreliable -->
-    <string name="perm_enable_bg_reminder_title">Додирните овде да би примали поруке када је Delta Chat у позадини.</string>
-    <string name="perm_enable_bg_already_done">Ви сте већ омогућили Delta Chat-у достављање порука у позадини.\n\nАко поруке и даље не стижу у позадини, погледајте поставке у оперативном систему.</string>
+    <string name="perm_enable_bg_reminder_title">Додирните овде да би примали поруке када је eid.chat у позадини.</string>
+    <string name="perm_enable_bg_already_done">Ви сте већ омогућили eid.chat-у достављање порука у позадини.\n\nАко поруке и даље не стижу у позадини, погледајте поставке у оперативном систему.</string>
 
     </resources>

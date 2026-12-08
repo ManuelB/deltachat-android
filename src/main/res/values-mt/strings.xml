@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <!-- common strings without special context -->
-    <string name="app_name">Delta Chat</string>
+    <string name="app_name">eid.chat</string>
     <string name="ok">OK</string>
     <string name="cancel">Ikkanċella</string>
     <string name="clear_search">Battal il-kaxxa tat-tiftix</string>
@@ -286,7 +286,7 @@
     <string name="webxdc_perm_ask_location">Tixtieq tħalli lil \"%1$s\" issib il-post fejn jinsab it-tagħmir tiegħek?</string>
     <!-- The placeholder is replaced by the name of a Mini App that wants to have access to motion/orientation sensors. -->
     <string name="webxdc_perm_ask_sensors">Tixtieq tħalli lil \"%1$s\" tuża s-sensuri taċ-ċaqliq tat-tagħmir tiegħek?</string>
-    <string name="webxdc_perm_denied_settings">Delta Chat għandha xi permessi neqsin. Jekk jogħġbok agħti l-permessi meħtieġ lil Delta Chat mill-għażliet ta\' Android.</string>
+    <string name="webxdc_perm_denied_settings">eid.chat għandha xi permessi neqsin. Jekk jogħġbok agħti l-permessi meħtieġ lil eid.chat mill-għażliet ta\' Android.</string>
     <string name="webxdc_perm_reset">Reġġa\' l-permessi lura</string>
     <string name="home">Paġna ewlenija</string>
     <string name="games">Logħob</string>
@@ -369,7 +369,7 @@
     <string name="share_invite_link_explain">Kull min ikollu din il-ħolqa jista\' jiftaħ il-profil tiegħek u jibda taħdita miegħek. Taqsamhiex ma\' dawk li ma tafdahomx.</string>
     <string name="invite_friends">Stieden lil sħabek</string>
     <!-- %1$s is replaced by the user's invitation link ("https://i.delta.chat/...") -->
-    <string name="invite_friends_text">Ejja nitkellmu fuq Delta Chat:\n%1$s</string>
+    <string name="invite_friends_text">Ejja nitkellmu fuq eid.chat:\n%1$s</string>
     <string name="menu_copy_selection_to_clipboard">Ikkopja l-għażla</string>
     <string name="menu_copy_link_to_clipboard">Ikkopja l-ħolqa</string>
     <string name="menu_copy_text_to_clipboard">Ikkopja l-kitba</string>
@@ -674,13 +674,13 @@
     <string name="multidevice_this_creates_a_qr_code">Dil-ħaġa toħloq kodiċi QR li tista\' tiftħu mit-tieni tagħmir biex tikkopja l-profil.\n\nAra li ma jkun hemm ħadd mhux mixtieq u lanqas xi kamera fil-qrib li jistgħu jaraw il-paġna li jmiss.</string>
     <string name="multidevice_install_dc_on_other_device">Installa Delta Chat fuq it-tagħmir l-ieħor (https://get.delta.chat)</string>
     <!-- "I Already Have a Profile / Add as Second Device” should be the same text as defined by the keys onboarding_alternative_logins and multidevice_receiver_title -->
-    <string name="multidevice_tap_scan_on_other_device">Iftaħ Delta Chat, agħfas fuq \"Diġà għandi profil / Żid bħata t-tieni tagħmir\" u aqra l-kodiċi li qed nuruk hawn taħt</string>
+    <string name="multidevice_tap_scan_on_other_device">Iftaħ eid.chat, agħfas fuq \"Diġà għandi profil / Żid bħata t-tieni tagħmir\" u aqra l-kodiċi li qed nuruk hawn taħt</string>
     <!-- Shown inside a "QR code card" with very limited space; please formulate the text as short as possible therefore. The placeholder will be replaced by the profile name eg. "Scan to set up second device for Alice" -->
     <string name="multidevice_qr_subtitle">Aqra l-kodiċi QR biex tħejji t-tieni tagħmir għal %1$s</string>
     <string name="multidevice_receiver_title">Żid bħala t-tieni tagħmir</string>
-    <string name="multidevice_open_settings_on_other_device">Iftaħ Delta Chat, żur \"Għażliet / Żid it-tieni tagħmir\" u aqra l-kodiċi li qed nuruk hawn taħt mill-ewwel tagħmir</string>
+    <string name="multidevice_open_settings_on_other_device">Iftaħ eid.chat, żur \"Għażliet / Żid it-tieni tagħmir\" u aqra l-kodiċi li qed nuruk hawn taħt mill-ewwel tagħmir</string>
     <string name="multidevice_receiver_scanning_ask">Tixtieq tikkopja l-profil mit-tagħmir l-ieħor għal fuq dat-tagħmir?</string>
-    <string name="multidevice_receiver_needs_update">Il-profil li tixtieq iddaħħal ġej mnn verżjoni ta\' Delta Chat li hija iġded.\n\nJekk jogħġbok ġedded il-verżjoni ta\' Delta Chat għall-iġded waħda fuq dat-tagħmir biex tkompli tħejji t-tieni tagħmir.</string>
+    <string name="multidevice_receiver_needs_update">Il-profil li tixtieq iddaħħal ġej mnn verżjoni ta\' eid.chat li hija iġded.\n\nJekk jogħġbok ġedded il-verżjoni ta\' eid.chat għall-iġded waħda fuq dat-tagħmir biex tkompli tħejji t-tieni tagħmir.</string>
     <string name="multidevice_abort">Tixtieq ittemm it-tħejjija tat-tieni tagħmir?</string>
     <string name="multidevice_abort_will_invalidate_copied_qr">Dil-ħaġa se twassal biex il-kodiċi QR li għandek fil-memorja temporanja jieqaf jaħdem.</string>
     <string name="multidevice_transfer_done_devicemsg">ℹ️ Mexxejt il-profil fuq it-tieni tagħmir tiegħek.</string>
@@ -896,7 +896,7 @@
 
     <!-- location streaming -->
     <string name="location_streaming_notification_text">Qed taqsam il-post fejn jinsab it-tagħmir</string>
-    <string name="location_rationale">Ħalli lil Delta Chat tuża t-tagħrif tal-post fejn jinsab it-tagħmir biex taqsam il-post fejn jinsab it-tagħmir mal-membri tat-taħdita.\n\nBiex il-faċilità tal-qsim tal-post fejn jinsab it-tagħmir taħdem kif suppost, it-tagħrif tal-post fejn jinsab it-tagħmir jintuża wkoll anki meta l-app tkun magħluqa jew ma tkunx qed tintuża.</string>
+    <string name="location_rationale">Ħalli lil eid.chat tuża t-tagħrif tal-post fejn jinsab it-tagħmir biex taqsam il-post fejn jinsab it-tagħmir mal-membri tat-taħdita.\n\nBiex il-faċilità tal-qsim tal-post fejn jinsab it-tagħmir taħdem kif suppost, it-tagħrif tal-post fejn jinsab it-tagħmir jintuża wkoll anki meta l-app tkun magħluqa jew ma tkunx qed tintuża.</string>
 
     <!-- permissions -->
     <string name="perm_required_title">Teħtieġ permess</string>
@@ -906,8 +906,8 @@
     <string name="perm_explain_access_to_mic_denied">Iftaħ l-għażliet tal-app, agħżel \"Permessi u Sigurtà\" u ixgħel \"Mikrofonu\" biex tkun tista\' tibgħat il-messaġġi bil-ħoss.</string>
     <string name="perm_explain_access_to_storage_denied">Iftaħ l-għażliet tal-app, agħżel \"Permessi\" u ixgħel \"Ħażna\" biex tkun tista\' tibgħat u tikseb il-fajls.</string>
     <string name="perm_explain_access_to_location_denied">Iftaħ l-għażliet tal-app, agħżel \"Permessi\" u ixgħel \"Post fejn tinsab\" biex tkun tista\' tehmeż il-post fejn tinsab.</string>
-    <string name="perm_explain_access_to_notifications_denied">Iftaħ \"Għażliet tas-sistema / Apps / Delta Chat\" u ixgħel \"Notifikazzjonijiet\" biex tkun tista\' tikseb in-notifikazzjonijiet.</string>
-    <string name="perm_explain_local_network_denied">Biex taqbad mat-tagħmir fuq in-netwerk tiegħek, Delta Chat teħtieġ il-permess \"Tagħmir fil-qrib\". Tista\' tagħtih minn Apps / Delta Chat / Permessi.</string>
+    <string name="perm_explain_access_to_notifications_denied">Iftaħ \"Għażliet tas-sistema / Apps / eid.chat\" u ixgħel \"Notifikazzjonijiet\" biex tkun tista\' tikseb in-notifikazzjonijiet.</string>
+    <string name="perm_explain_local_network_denied">Biex taqbad mat-tagħmir fuq in-netwerk tiegħek, eid.chat teħtieġ il-permess \"Tagħmir fil-qrib\". Tista\' tagħtih minn Apps / eid.chat / Permessi.</string>
 
     <!-- ImageEditorHud -->
     <string name="ImageEditorHud_draw_anywhere_to_blur">Pinġi fejn tixtieq li żżelleġ</string>
@@ -919,7 +919,7 @@
     <string name="ImageEditorHud_flip">Aqleb ta\' taħt fuq</string>
     <string name="ImageEditorHud_rotate">Dawwar</string>
 
-    <string name="welcome_desktop">Merħba f\'Delta Chat</string>
+    <string name="welcome_desktop">Merħba f\'eid.chat</string>
     <string name="global_menu_preferences_language_desktop">Ilsien</string>
     <!-- The "File" menu in desktop apps. For referring to a file or document object (manual.pdf, readme.txt and so on), see the strings "file" or "files" -->
     <string name="global_menu_file_desktop">Fajl</string>
@@ -938,8 +938,8 @@
     <string name="delta_chat_homepage">Paġna ewlenija ta\' Delta Chat</string>
     <string name="contribute">Agħti sehmek</string>
     <string name="global_menu_help_report_desktop">Għarrafna bi problema</string>
-    <string name="global_menu_help_about_desktop">Dwar Delta Chat</string>
-    <string name="global_menu_file_open_desktop">Iftaħ Delta Chat</string>
+    <string name="global_menu_help_about_desktop">Dwar eid.chat</string>
+    <string name="global_menu_file_open_desktop">Iftaħ eid.chat</string>
     <string name="global_menu_minimize_to_tray">Ċekken</string>
     <string name="no_account_selected">Agħżel profil jew oħloq profil ġdid</string>
     <string name="no_chat_selected_suggestion_desktop">Agħżel taħdita jew oħloq taħdita ġdida</string>
@@ -959,9 +959,9 @@
     <string name="message_detail_received_desktop">Miksub</string>
     <string name="menu.view.developer.open.log.folder">Iftaħ il-fowlder tar-reġistri</string>
     <string name="menu.view.developer.open.current.log.file">Iftaħ il-fajl tar-reġistri</string>
-    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">Ma tistax tneħħi l-ikona ta\' qiegħ l-iskrin għax ftaħt Delta Chat bl-għażla --minimized.</string>
+    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">Ma tistax tneħħi l-ikona ta\' qiegħ l-iskrin għax ftaħt eid.chat bl-għażla --minimized.</string>
     <string name="show_window">Uri t-tieqa</string>
-    <string name="data_found_other_installation_message">Ma tistax tuża l-profili tiegħek minn installazzjoni ta\' Delta Chat oħra - kull installazzjoni taħżen id-dejta tagħha fi mkien differenti.\n\nBiex ma titlifx il-profili li għandek bħalissa:\n1. Agħlaq l-app issa\n2. Iftaħ id-Delta Chat l-oħra - tista\' tinstallaha minn hawn %1$s jekk teħtieġ\n3. Aħżen kopja ta\' kull profil minn \"Għażliet/Taħditiet\"\n4. Erġa\' iftaħ dil-verżjoni\n5. Ikseb il-kopji maħżuna minn \"Diġà għandi profil\"\n\nTixtieq tkompli mingħajr il-profili li kellek qabel?</string>
+    <string name="data_found_other_installation_message">Ma tistax tuża l-profili tiegħek minn installazzjoni ta\' eid.chat oħra - kull installazzjoni taħżen id-dejta tagħha fi mkien differenti.\n\nBiex ma titlifx il-profili li għandek bħalissa:\n1. Agħlaq l-app issa\n2. Iftaħ id-eid.chat l-oħra - tista\' tinstallaha minn hawn %1$s jekk teħtieġ\n3. Aħżen kopja ta\' kull profil minn \"Għażliet/Taħditiet\"\n4. Erġa\' iftaħ dil-verżjoni\n5. Ikseb il-kopji maħżuna minn \"Diġà għandi profil\"\n\nTixtieq tkompli mingħajr il-profili li kellek qabel?</string>
 
     <!-- subtitle in the "keybindings" dialog -->
     <string name="navigation_shortcut_section">Navigazzjoni</string>
@@ -1009,19 +1009,19 @@
     <!-- use the same translation for "Shortcuts" as the system is using, often the term "Shortcut" stays untranslated; check eg. how the "Shortcuts" system app is called in your locale -->
     <string name="shortcuts_widget_title">Taqsiriet</string>
     <!-- use the same translation for "Widget" as the system is using; often the term "Widget" stays untranslated -->
-    <string name="shortcuts_widget_description">Biex iżżid il-ħwejjeġ, uża \"Żid mal-wiġit\" ta\' Delta Chat</string>
+    <string name="shortcuts_widget_description">Biex iżżid il-ħwejjeġ, uża \"Żid mal-wiġit\" ta\' eid.chat</string>
     <!-- use the same translation for "Widget" as the system is using; often the term "Widget" stays untranslated -->
     <string name="remove_from_widget">Neħħi mill-wiġit</string>
     <!-- use the same translation for "Widget" as the system is using; often the term "Widget" stays untranslated -->
     <string name="add_to_widget">Żid mal-wiġit</string>
     <!-- iOS permissions, copy from "deltachat-ios/Info.plist", which is used on missing translations in "deltachat-ios/LANG.lproj/InfoPlist.strings" -->
-    <string name="InfoPlist_NSCameraUsageDescription">Delta Chat tuża l-kamera tat-tagħmir tiegħek biex tieħu u tibgħat ir-ritratti u l-filmati u biex taqra l-kodiċi QR.</string>
-    <string name="InfoPlist_NSLocationAlwaysAndWhenInUseUsageDescription">Delta Chat teħtieġ il-permess biex taqsam il-post fejn tinsab għat-tul tal-ħin li għażilt għall-qsim tal-post fejn tinsab.</string>
-    <string name="InfoPlist_NSLocationWhenInUseUsageDescription">Delta Chat teħtieġ il-permess biex taqsam il-post fejn tinsab għat-tul tal-ħin li għażilt għall-qsim tal-post fejn tinsab.</string>
-    <string name="InfoPlist_NSMicrophoneUsageDescription">Delta Chat tuża l-mikrofonu tat-tagħmir tiegħek biex tirreġistra u tibgħat il-messaġġi bil-leħen u l-filmati bil-ħoss.</string>
-    <string name="InfoPlist_NSPhotoLibraryUsageDescription">Delta Chat se tħallik tagħżel liema ritratti mill-biblijoteka tat-tagħmir tiegħek tixtieq tibgħat.</string>
-    <string name="InfoPlist_NSPhotoLibraryAddUsageDescription">Delta Chat tixtieq terfa\' l-istampi fil-biblijoteka tar-ritratti tat-tagħmir tiegħek.</string>
-    <string name="InfoPlist_NSFaceIDUsageDescription">Delta Chat tista\' tuża Face ID biex tħares il-profil fuq it-tagħmir tiegħek, biex taħżen il-kopji u biex tħejji t-tieni tagħmir.</string>
+    <string name="InfoPlist_NSCameraUsageDescription">eid.chat tuża l-kamera tat-tagħmir tiegħek biex tieħu u tibgħat ir-ritratti u l-filmati u biex taqra l-kodiċi QR.</string>
+    <string name="InfoPlist_NSLocationAlwaysAndWhenInUseUsageDescription">eid.chat teħtieġ il-permess biex taqsam il-post fejn tinsab għat-tul tal-ħin li għażilt għall-qsim tal-post fejn tinsab.</string>
+    <string name="InfoPlist_NSLocationWhenInUseUsageDescription">eid.chat teħtieġ il-permess biex taqsam il-post fejn tinsab għat-tul tal-ħin li għażilt għall-qsim tal-post fejn tinsab.</string>
+    <string name="InfoPlist_NSMicrophoneUsageDescription">eid.chat tuża l-mikrofonu tat-tagħmir tiegħek biex tirreġistra u tibgħat il-messaġġi bil-leħen u l-filmati bil-ħoss.</string>
+    <string name="InfoPlist_NSPhotoLibraryUsageDescription">eid.chat se tħallik tagħżel liema ritratti mill-biblijoteka tat-tagħmir tiegħek tixtieq tibgħat.</string>
+    <string name="InfoPlist_NSPhotoLibraryAddUsageDescription">eid.chat tixtieq terfa\' l-istampi fil-biblijoteka tar-ritratti tat-tagħmir tiegħek.</string>
+    <string name="InfoPlist_NSFaceIDUsageDescription">eid.chat tista\' tuża Face ID biex tħares il-profil fuq it-tagħmir tiegħek, biex taħżen il-kopji u biex tħejji t-tieni tagħmir.</string>
 
     <!-- android specific strings, developers: please take care to remove strings that are no longer used! -->
     <string name="pref_instant_delivery">Twassil minnufih</string>
@@ -1030,10 +1030,10 @@
     <string name="pref_reliable_service">Ġiegħel il-konnessjoni tinżamm meta ma tkunx qed tuża l-app</string>
     <string name="pref_reliable_service_explain">Toħloq notifikazzjoni dejjiema</string>
 
-    <string name="pref_background_notifications_rationale">Biex iżżomm il-konnessjoni mqabbda u tkompli tikseb il-messaġġi meta ma tkunx qed tuża l-app, fil-pass li jmiss agħżel li taqbeż it-titjib tal-batterija.\n\nDelta Chat ma tantx tuża riżorsi u tipprova ma twaqqagħlekx il-batterija.</string>
+    <string name="pref_background_notifications_rationale">Biex iżżomm il-konnessjoni mqabbda u tkompli tikseb il-messaġġi meta ma tkunx qed tuża l-app, fil-pass li jmiss agħżel li taqbeż it-titjib tal-batterija.\n\neid.chat ma tantx tuża riżorsi u tipprova ma twaqqagħlekx il-batterija.</string>
     <!-- disabling "Reliable service" will hide the maybe annoying permanent-notification with the drawback that new-message-notifications get potentially unreliable -->
-    <string name="perm_enable_bg_reminder_title">Agħfas hawn biex tħalli l-messaġġi jidħlu anki meta ma jkollokx Delta Chat miftuħa.</string>
-    <string name="perm_enable_bg_already_done">Diġà ħallejt lil Delta Chat tikseb il-messaġġi meta ma tkunx miftuħa.\n\nIċċekkja l-għażliet tas-sistema jekk il-messaġġi jibqgħu ma jidħlux meta ma tkunx qed tuża l-app.</string>
+    <string name="perm_enable_bg_reminder_title">Agħfas hawn biex tħalli l-messaġġi jidħlu anki meta ma jkollokx eid.chat miftuħa.</string>
+    <string name="perm_enable_bg_already_done">Diġà ħallejt lil eid.chat tikseb il-messaġġi meta ma tkunx miftuħa.\n\nIċċekkja l-għażliet tas-sistema jekk il-messaġġi jibqgħu ma jidħlux meta ma tkunx qed tuża l-app.</string>
 
     <!-- device messages for updates -->
     <string name="update_2_6">Għadna ftit aħbarijiet!\n\n🌐 Il-messaġġi jitwasslu aħjar: Jekk tuża iktar minn messaġġier wieħed, jekk messaġġier minnhom ma jkunx qed jaħdem, il-messaġġi jitwasslu mill-ieħor\n\n📞 Is-sejħiet issa faċilità uffiċjali; m\'għadhomx esperiment\n\n📢 L-istazzjonijiet issa jagħtuk reazzjonijiet interattivi\n\n✍️ Żid deskrizzjoni tat-taħdita biex kulħadd ikun jaf is-suġġett tat-taħdita\n\n👌 L-istampi li tibgħat se jkunu iktar ċari\n\n🔵 Tista\' timmarka t-taħditiet bħala mhux moqrija biex ma tinsihomx</string>
@@ -1047,5 +1047,5 @@
     <!-- The placeholder will be replaced by a version name, e.g. "Downloading v2.50.0 …" -->
     <string name="update_downloading">Qed tniżżel %1$s …</string>
     <string name="update_now">Ġeddidha issa</string>
-    <string name="update_install_permission_explain">L-ewwel ħalli lil Delta Chat tinstalla l-apps mill-għażliet tas-sistema biex tinstalla l-verżjoni l-ġdida.</string>
+    <string name="update_install_permission_explain">L-ewwel ħalli lil eid.chat tinstalla l-apps mill-għażliet tas-sistema biex tinstalla l-verżjoni l-ġdida.</string>
 </resources>

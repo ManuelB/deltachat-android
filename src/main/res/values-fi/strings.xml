@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <!-- common strings without special context -->
-    <string name="app_name">Delta Chat</string>
+    <string name="app_name">eid.chat</string>
     <string name="ok">OK</string>
     <string name="cancel">Peruuta</string>
     <string name="clear_search">Tyhjennä haku</string>
@@ -54,7 +54,7 @@
     <!-- Adjective "smth is muted". used to describe a muted or silenced chat, that e.g. does not make noise or cause notifications -->
     <string name="muted">Mykistetty</string>
     <string name="ephemeral_messages">Katoavat viestit</string>
-    <string name="ephemeral_messages_hint">Nämä asetukset pätevät kaikkiin Delta Chat -käyttäjiin. He voivat kuitenkin kopioida, tallentaa ja välittää viestejä tai käyttää toisia sähköpostisovelluksia.</string>
+    <string name="ephemeral_messages_hint">Nämä asetukset pätevät kaikkiin eid.chat -käyttäjiin. He voivat kuitenkin kopioida, tallentaa ja välittää viestejä tai käyttää toisia sähköpostisovelluksia.</string>
     <string name="save">Tallenna</string>
     <string name="chat">Keskustelu</string>
     <string name="media">Media</string>
@@ -324,7 +324,7 @@
     <string name="share_invite_link">Jaa kutsulinkki</string>
     <string name="invite_friends">Kutsu kavereita</string>
     <!-- %1$s is replaced by the user's invitation link ("https://i.delta.chat/...") -->
-    <string name="invite_friends_text">Ota yhteys Delta Chatin kautta:\n%1$s</string>
+    <string name="invite_friends_text">Ota yhteys eid.chatin kautta:\n%1$s</string>
     <string name="menu_copy_selection_to_clipboard">Kopioi valinta</string>
     <string name="menu_copy_link_to_clipboard">Kopioi linkki</string>
     <string name="menu_copy_text_to_clipboard">Kopioi teksti</string>
@@ -376,7 +376,7 @@
     <string name="title_share_location">Jaa sijainti kaikille ryhmän jäsenille</string>
     <string name="device_talk">Laitteen viestit</string>
     <string name="device_talk_subtitle">Paikallisesti luodut viestit</string>
-    <string name="device_talk_explain">Viestit tässä keskustelussa luodaan paikallisesti Delta Chat -sovelluksessa. Kehittäjät ilmoittavat niiden avulla sovelluksen päivityksistä ja mahdollisista ongelmista.</string>
+    <string name="device_talk_explain">Viestit tässä keskustelussa luodaan paikallisesti eid.chat -sovelluksessa. Kehittäjät ilmoittavat niiden avulla sovelluksen päivityksistä ja mahdollisista ongelmista.</string>
     <string name="device_talk_welcome_message2">Aloita keskustelu!\n\n🙌 Täppää \"QR koodi\" päänäkymässä molemmilla laitteilla. Valitse \"Skannaa QR koodi\" toisella laitteella, ja osoita sillä toista\n\n🌍 Jos ette ole samassa huoneessa, skannaa vaikkapa videopuhelun yli tai jaa kutsulinkki \"Skannaa QR koodi\" -sivulta\n\nSitten voit nauttia pikaviestittelystä suurimmassa hajautetussa sosiaalisessa verkostossa mitä on koskaan ollut olemassa: eli sähköpostissa. Kontrastina toisiin suosittuihin sovelluksiin, ilman keskitettyä tahoa kontrolloimassa, keräämässä massadataa tai myymässä sinua, ystäviäsi, kollegojasi tai perhettäsi suurille organisaatioille.</string>
     <string name="edit_contact">Muokkaa yhteystietoa</string>
     <!-- Verb "to pin", making something sticky, not a noun or abbreviation for "pin number". -->
@@ -502,7 +502,7 @@
         <item quantity="other">%1$d lukematonta viestiä</item>
     </plurals>
     <!-- The placeholder will be replaced by the name of the recipient in a one-to-one chat. -->
-    <string name="chat_new_one_to_one_hint">Lähetä viesti. Ei haittaa, vaikka %1$s ei käyttäisi Delta Chatia.</string>
+    <string name="chat_new_one_to_one_hint">Lähetä viesti. Ei haittaa, vaikka %1$s ei käyttäisi eid.chatia.</string>
     <string name="chat_new_group_hint">Muut näkevät ryhmän vasta, kun lähetät ensimmäisen viestin.</string>
     <string name="chat_record_slide_to_cancel">Pyyhkäise peruuttaaksesi</string>
     <string name="chat_record_explain">Pidä painettuna nauhoittaaksesi ääniviestin, irrota lähettääksesi</string>
@@ -592,7 +592,7 @@
     <string name="multidevice_this_creates_a_qr_code">Tämä luo QR koodin, jolla toinen laite saa ladattua kopion profiilista.</string>
     <string name="multidevice_install_dc_on_other_device">Lataa Delta Chat toiselle laitteellesi (https://get.delta.chat)</string>
     <!-- "I Already Have a Profile / Add as Second Device” should be the same text as defined by the keys onboarding_alternative_logins and multidevice_receiver_title -->
-    <string name="multidevice_tap_scan_on_other_device">Avaa Delta Chat, valitse \"Minulla on jo profiili / Lisää toiseksi laitteeksi\" ja skannaa täällä näkyvä koodi</string>
+    <string name="multidevice_tap_scan_on_other_device">Avaa eid.chat, valitse \"Minulla on jo profiili / Lisää toiseksi laitteeksi\" ja skannaa täällä näkyvä koodi</string>
     <!-- Shown inside a "QR code card" with very limited space; please formulate the text as short as possible therefore. The placeholder will be replaced by the profile name eg. "Scan to set up second device for Alice" -->
     <string name="multidevice_qr_subtitle">Lisää toiseksi laitteeksi profiilille %1$s</string>
     <string name="multidevice_receiver_title">Lisää toiseksi laitteeksi</string>
@@ -1027,7 +1027,7 @@
     <string name="perm_explain_access_to_mic_denied">Lähettääksesi ääniviestin mene sovelluksen asetuksiin, valitse \"Käyttöluvat\" ja kytke päälle \"Mikrofoni\".</string>
     <string name="perm_explain_access_to_storage_denied">Lähettääksesi tai vastaanottaaksesi tiedostoja mene sovelluksen asetuksiin, valitse \"Käyttöluvat\" ja kytke päälle \"Tallennustila\".</string>
     <string name="perm_explain_access_to_location_denied">Jakaaksesi sijaintisi mene sovelluksen asetuksiin, valitse \"Käyttöluvat\" ja kytke päälle \"Sijainti\".</string>
-    <string name="perm_explain_access_to_notifications_denied">Voit ottaa \"Ilmoitukset\" käyttöön navigoimalla kohteeseen \"Järjestelmäasetukset / Sovellukset / Delta Chat\"</string>
+    <string name="perm_explain_access_to_notifications_denied">Voit ottaa \"Ilmoitukset\" käyttöön navigoimalla kohteeseen \"Järjestelmäasetukset / Sovellukset / eid.chat\"</string>
     <!-- ImageEditorHud -->
     <string name="ImageEditorHud_draw_anywhere_to_blur">Piirrää sumentaaksesi</string>
     <string name="ImageEditorHud_add_text">Lisää teksti</string>
@@ -1038,7 +1038,7 @@
     <string name="ImageEditorHud_flip">Käännä</string>
     <string name="ImageEditorHud_rotate">Pyöritä</string>
 
-    <string name="welcome_desktop">Tervetuloa Delta Chatiin</string>
+    <string name="welcome_desktop">Tervetuloa eid.chatiin</string>
     <string name="global_menu_preferences_language_desktop">Kieli</string>
     <!-- The "File" menu in desktop apps. For referring to a file or document object (manual.pdf, readme.txt and so on), see the strings "file" or "files" -->
     <string name="global_menu_file_desktop">Tiedosto</string>
@@ -1057,8 +1057,8 @@
     <string name="delta_chat_homepage">Delta Chatin sivusto</string>
     <string name="contribute">Osallistu</string>
     <string name="global_menu_help_report_desktop">Ilmoita ongelma</string>
-    <string name="global_menu_help_about_desktop">Tietoja Delta Chatista</string>
-    <string name="global_menu_file_open_desktop">Avaa Delta Chat</string>
+    <string name="global_menu_help_about_desktop">Tietoja eid.chatista</string>
+    <string name="global_menu_file_open_desktop">Avaa eid.chat</string>
     <string name="global_menu_minimize_to_tray">Pienennä</string>
     <string name="no_account_selected">Valitse profiili tai luo uusi profiili</string>
     <string name="no_chat_selected_suggestion_desktop">Valitse tai luo keskustelu</string>
@@ -1076,7 +1076,7 @@
     <string name="message_detail_received_desktop">vastaanotettu</string>
     <string name="menu.view.developer.open.log.folder">Avaa lokikansio</string>
     <string name="menu.view.developer.open.current.log.file">Avaa nykyinen lokitiedosto</string>
-    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">Työkalupalkin kuvaketta ei voida poistaa, koska Delta Chat käynnistettiin \"Käynnistä pienennettynä\" -valinnalla.</string>
+    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">Työkalupalkin kuvaketta ei voida poistaa, koska eid.chat käynnistettiin \"Käynnistä pienennettynä\" -valinnalla.</string>
     <string name="show_window">Näytä ikkuna</string>
     <!-- title of the "keybindings" dialog (for the keybindings names as such, where possible the normal command strings are used) -->
     <string name="keybindings">Näppäinkomennot</string>
@@ -1121,12 +1121,12 @@
     <string name="bg_app_refresh_disabled">Taustasovelluksen päivitys kytketty pois järjestelmäasetuksissa</string>
     <string name="system_settings">Järjestelmän asetukset</string>
     <!-- iOS permissions, copy from "deltachat-ios/Info.plist", which is used on missing translations in "deltachat-ios/LANG.lproj/InfoPlist.strings" -->
-    <string name="InfoPlist_NSCameraUsageDescription">Delta Chat käyttää kameraa kuvien ja videoiden kuvaamiseen ja lähettämiseen sekä QR-koodien skannaamiseen.</string>
-    <string name="InfoPlist_NSLocationAlwaysAndWhenInUseUsageDescription">Delta Chat tarvitsee oikeuden sijainnin tarkasteluun jakaakseen sijaintisi sallimallasi aikavälillä.</string>
-    <string name="InfoPlist_NSLocationWhenInUseUsageDescription">Delta Chat tarvitsee oikeuden sijainnin tarkasteluun jakaakseen sijaintisi sallimallasi aikavälillä.</string>
-    <string name="InfoPlist_NSMicrophoneUsageDescription">Delta Chat käyttää mikrofonia ääniviestien ja äänellisten videoiden tallentamiseen ja lähettämiseen.</string>
-    <string name="InfoPlist_NSPhotoLibraryUsageDescription">Delta Chat antaa sinun valita, mitkä kuvat kirjastostasi haluat lähettää.</string>
-    <string name="InfoPlist_NSPhotoLibraryAddUsageDescription">Delta Chat haluaa tallentaa kuvia kirjastoosi.</string>
+    <string name="InfoPlist_NSCameraUsageDescription">eid.chat käyttää kameraa kuvien ja videoiden kuvaamiseen ja lähettämiseen sekä QR-koodien skannaamiseen.</string>
+    <string name="InfoPlist_NSLocationAlwaysAndWhenInUseUsageDescription">eid.chat tarvitsee oikeuden sijainnin tarkasteluun jakaakseen sijaintisi sallimallasi aikavälillä.</string>
+    <string name="InfoPlist_NSLocationWhenInUseUsageDescription">eid.chat tarvitsee oikeuden sijainnin tarkasteluun jakaakseen sijaintisi sallimallasi aikavälillä.</string>
+    <string name="InfoPlist_NSMicrophoneUsageDescription">eid.chat käyttää mikrofonia ääniviestien ja äänellisten videoiden tallentamiseen ja lähettämiseen.</string>
+    <string name="InfoPlist_NSPhotoLibraryUsageDescription">eid.chat antaa sinun valita, mitkä kuvat kirjastostasi haluat lähettää.</string>
+    <string name="InfoPlist_NSPhotoLibraryAddUsageDescription">eid.chat haluaa tallentaa kuvia kirjastoosi.</string>
     <!-- android specific strings, developers: please take care to remove strings that are no longer used! -->
     <string name="pref_instant_delivery">Välitön toimitus</string>
     <string name="pref_background_notifications">Käytä taustayhteyttä</string>
@@ -1134,9 +1134,9 @@
     <string name="pref_reliable_service">Pakota yhteys taustalla</string>
     <string name="pref_reliable_service_explain">Aiheuttaa pysyvän ilmoituksen</string>
 
-    <string name="pref_background_notifications_rationale">Yhteyden ylläpitämiseksi sähköpostipalvelimen kanssa ja viestien vastaanottamiseksi taustalla, poista akun käytön optimointi käytöstä seuraavassa vaiheessa.\n\nDelta Chat käyttää vain vähän laitteen suorituskyvystä, eikä juurikaan kuluta akkua.</string>
+    <string name="pref_background_notifications_rationale">Yhteyden ylläpitämiseksi sähköpostipalvelimen kanssa ja viestien vastaanottamiseksi taustalla, poista akun käytön optimointi käytöstä seuraavassa vaiheessa.\n\neid.chat käyttää vain vähän laitteen suorituskyvystä, eikä juurikaan kuluta akkua.</string>
     <!-- disabling "Reliable service" will hide the maybe annoying permanent-notification with the drawback that new-message-notifications get potentially unreliable -->
-    <string name="perm_enable_bg_reminder_title">Napauta vastaanottaaksesi viestejä, kun Delta Chat on taustalla.</string>
+    <string name="perm_enable_bg_reminder_title">Napauta vastaanottaaksesi viestejä, kun eid.chat on taustalla.</string>
     <string name="perm_enable_bg_already_done">Annoit jo luvan viestien vastaanottamiselle taustalla.\n\nJos et saa viestejä taustalla, tarkista myös järjestelmäasetukset.</string>
 
     <!-- The placeholder will be replaced by a version name, e.g. "v2.50.0" -->
@@ -1144,5 +1144,5 @@
     <!-- The placeholder will be replaced by a version name, e.g. "Downloading v2.50.0 …" -->
     <string name="update_downloading">Ladataan %1$s …</string>
     <string name="update_now">Päivitä nyt</string>
-    <string name="update_install_permission_explain">Jotta voit asentaa päivityksen, salli ensin Delta Chatin asentaa sovelluksia järjestelmän asetuksista.</string>
+    <string name="update_install_permission_explain">Jotta voit asentaa päivityksen, salli ensin eid.chatin asentaa sovelluksia järjestelmän asetuksista.</string>
 </resources>

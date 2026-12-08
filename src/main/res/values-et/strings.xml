@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <!-- common strings without special context -->
-    <string name="app_name">Delta Chat</string>
+    <string name="app_name">eid.chat</string>
     <string name="ok">Sobib</string>
     <string name="cancel">Katkesta</string>
     <string name="clear_search">Eemalda otsing</string>
@@ -264,7 +264,7 @@
     <string name="webxdc_perm_ask_location">Kas lubad „%1$s“ minirakendusel tuvastada sinu seadme asukohta?</string>
     <!-- The placeholder is replaced by the name of a Mini App that wants to have access to motion/orientation sensors. -->
     <string name="webxdc_perm_ask_sensors">Kas lubad „%1$s“ minirakendusel kasutada sinu seadme liikumis- ja suunasensoreid?</string>
-    <string name="webxdc_perm_denied_settings">Delta Chatil on puudu õigusi. Palun luba Androidis seadistustes Delta Chatil kasutada vajalikke õigusi.</string>
+    <string name="webxdc_perm_denied_settings">eid.chatil on puudu õigusi. Palun luba Androidis seadistustes eid.chatil kasutada vajalikke õigusi.</string>
     <string name="webxdc_perm_reset">Lähtesta õigused</string>
     <string name="home">Avaleht</string>
     <string name="games">Mängud</string>
@@ -345,7 +345,7 @@
     <string name="share_invite_link_explain">Kellel iganes on see link, saab vaadata sinu profiili ja alustada sinuga vestlust. Jaga seda nendega, keda sa tõeliselt usaldad.</string>
     <string name="invite_friends">Kutsu sõptu</string>
     <!-- %1$s is replaced by the user's invitation link ("https://i.delta.chat/...") -->
-    <string name="invite_friends_text">Suhtle minuga Delta Chati abil:\n%1$s</string>
+    <string name="invite_friends_text">Suhtle minuga eid.chati abil:\n%1$s</string>
     <string name="menu_copy_selection_to_clipboard">Kopeeri valik</string>
     <string name="menu_copy_link_to_clipboard">Kopeeri link</string>
     <string name="menu_copy_text_to_clipboard">Kopeeri tekst</string>
@@ -642,7 +642,7 @@
     <string name="multidevice_receiver_title">Lisa täiendava seadmena</string>
     <string name="multidevice_open_settings_on_other_device">Oma esimeses seadmes ava „Seadistused / Lisa täiendav seade“ ja skaneeri siintoodud koodi</string>
     <string name="multidevice_receiver_scanning_ask">Kas kopeerid oma profiili teisest seadmest sellesse seadmesse?</string>
-    <string name="multidevice_receiver_needs_update">Profiil, mida soovid importida, on pärit uuemast Delta Chati versioonist.\n\nJätkamaks täiendava seadme seadistamist palun uuenda selle seadme Delta Chat viimase versioonini.</string>
+    <string name="multidevice_receiver_needs_update">Profiil, mida soovid importida, on pärit uuemast eid.chati versioonist.\n\nJätkamaks täiendava seadme seadistamist palun uuenda selle seadme eid.chat viimase versioonini.</string>
     <string name="multidevice_abort">Kas katkestad täiendava seadme lisamise?</string>
     <string name="multidevice_abort_will_invalidate_copied_qr">Sellega muutub lõikelauale kopeeritud QR-kood mittekehtivaks.</string>
     <string name="multidevice_transfer_done_devicemsg">ℹ️ Profiil on kopeeritud sinu täiendavasse seadmesse.</string>
@@ -1095,7 +1095,7 @@
 
     <!-- location streaming -->
     <string name="location_streaming_notification_text">Sa jada oma asukohta teistega</string>
-    <string name="location_rationale">Jagamaks reaalajas oma asukohta teiste vestluse liikmetega, palun luba Delta Chatil kasutada sinu asukohaandmeid.\n\nEt asukoha edastamine toimiks sujuvalt, on asukohaandmed kasutusel ka siis, kui rakendus on suletud või pole kasutusel.</string>
+    <string name="location_rationale">Jagamaks reaalajas oma asukohta teiste vestluse liikmetega, palun luba eid.chatil kasutada sinu asukohaandmeid.\n\nEt asukoha edastamine toimiks sujuvalt, on asukohaandmed kasutusel ka siis, kui rakendus on suletud või pole kasutusel.</string>
 
     <!-- permissions -->
     <string name="perm_required_title">Õigused on vajalikud</string>
@@ -1106,7 +1106,7 @@
     <string name="perm_explain_access_to_storage_denied">Failide saatmiseks ja vastuvõtmiseks ava rakenduse seadistused, sealt „Õigused“ / „Load“ ning luba „Mäluruum“.</string>
     <string name="perm_explain_access_to_location_denied">Asukoha tuvastamiseks ava rakenduse seadistused, sealt „Õigused“ / „Load“ ning luba „Asukoht“.</string>
     <string name="perm_explain_access_to_notifications_denied">Teavituste saamiseks ava rakenduse seadistused, sealt „Õigused“ / „Load“ ning luba „Märguanded“.</string>
-    <string name="perm_explain_local_network_denied">Ühendamaks seadmetega kohtvõrgus vajab Delta Chat õigust „Seadmed läheduses“. Saad seda seadistada siit: „Rakendused“ → „Delta Chat“ → „Õigused“.</string>
+    <string name="perm_explain_local_network_denied">Ühendamaks seadmetega kohtvõrgus vajab eid.chat õigust „Seadmed läheduses“. Saad seda seadistada siit: „Rakendused“ → „eid.chat“ → „Õigused“.</string>
 
     <!-- ImageEditorHud -->
     <string name="ImageEditorHud_draw_anywhere_to_blur">Hägustamiseks joonista kusagil</string>
@@ -1118,7 +1118,7 @@
     <string name="ImageEditorHud_flip">Pööra teistpidi</string>
     <string name="ImageEditorHud_rotate">Pööra</string>
 
-    <string name="welcome_desktop">Tere tulemast, see on Delta Chat</string>
+    <string name="welcome_desktop">Tere tulemast, see on eid.chat</string>
     <string name="global_menu_preferences_language_desktop">Keel</string>
     <!-- The "File" menu in desktop apps. For referring to a file or document object (manual.pdf, readme.txt and so on), see the strings "file" or "files" -->
     <string name="global_menu_file_desktop">Fail</string>
@@ -1137,8 +1137,8 @@
     <string name="delta_chat_homepage">Delta Chati koduleht</string>
     <string name="contribute">Tee kaastööd</string>
     <string name="global_menu_help_report_desktop">Teata veast</string>
-    <string name="global_menu_help_about_desktop">Rakenduse teave: Delta Chat</string>
-    <string name="global_menu_file_open_desktop">Ava Delta Chat</string>
+    <string name="global_menu_help_about_desktop">Rakenduse teave: eid.chat</string>
+    <string name="global_menu_file_open_desktop">Ava eid.chat</string>
     <string name="global_menu_minimize_to_tray">Minimeeri</string>
     <string name="no_account_selected">Vali olemasolev profiil või loo uus profiil</string>
     <string name="no_chat_selected_suggestion_desktop">Vali olemasolev vestlus või liitu uuega</string>
@@ -1158,9 +1158,9 @@
     <string name="message_detail_received_desktop">vastuvõetud</string>
     <string name="menu.view.developer.open.log.folder">Ava logifailide kaust</string>
     <string name="menu.view.developer.open.current.log.file">Ava praegune logifail</string>
-    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">Kuna Delta Chat juba käivitati --minimized argumendiga, siis süsteemisalve ikooni ei saa välja lülitada.</string>
+    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">Kuna eid.chat juba käivitati --minimized argumendiga, siis süsteemisalve ikooni ei saa välja lülitada.</string>
     <string name="show_window">Näita akent</string>
-    <string name="data_found_other_installation_message">Sinu profiilid teisest Delta Chati paigaldusest ei ole kättesaadavad -erinevad paigaldused salvestavad oma andmed eraldi kohtadesse.\n\nOlemasolevate profiilide säilitamiseks:\n1. Sulge rakendus\n2. Ava teine Delta Chat - vajadusel paigalda see uuesti siit:%1$s\n3. Tee igast profiilist varukoopia menüüs „Seadistused/Vestlused“\n4. Käivita see versioon uuesti\n5. Taasta varukoopiad valikust „Mul juba on profiil olemas“\n\nVõi jätkad ilma oma varasemate profiilideta?</string>
+    <string name="data_found_other_installation_message">Sinu profiilid teisest eid.chati paigaldusest ei ole kättesaadavad -erinevad paigaldused salvestavad oma andmed eraldi kohtadesse.\n\nOlemasolevate profiilide säilitamiseks:\n1. Sulge rakendus\n2. Ava teine eid.chat - vajadusel paigalda see uuesti siit:%1$s\n3. Tee igast profiilist varukoopia menüüs „Seadistused/Vestlused“\n4. Käivita see versioon uuesti\n5. Taasta varukoopiad valikust „Mul juba on profiil olemas“\n\nVõi jätkad ilma oma varasemate profiilideta?</string>
 
     <!-- title of the "keybindings" dialog (for the keybindings names as such, where possible the normal command strings are used) -->
     <string name="keybindings">Klahvide seosed</string>
@@ -1210,19 +1210,19 @@
     <!-- use the same translation for "Shortcuts" as the system is using, often the term "Shortcut" stays untranslated; check eg. how the "Shortcuts" system app is called in your locale -->
     <string name="shortcuts_widget_title">Otseteed</string>
     <!-- use the same translation for "Widget" as the system is using; often the term "Widget" stays untranslated -->
-    <string name="shortcuts_widget_description">Objektide lisamiseks kasuta Delta Chati „Lisa vidinale“ võimalust</string>
+    <string name="shortcuts_widget_description">Objektide lisamiseks kasuta eid.chati „Lisa vidinale“ võimalust</string>
     <!-- use the same translation for "Widget" as the system is using; often the term "Widget" stays untranslated -->
     <string name="remove_from_widget">Eemalda vidinast</string>
     <!-- use the same translation for "Widget" as the system is using; often the term "Widget" stays untranslated -->
     <string name="add_to_widget">Lisa vidinale</string>
     <!-- iOS permissions, copy from "deltachat-ios/Info.plist", which is used on missing translations in "deltachat-ios/LANG.lproj/InfoPlist.strings" -->
-    <string name="InfoPlist_NSCameraUsageDescription">Delta Chat kasutab sinu nutiseadme kaamerat pildistamiseks, videote salvestamiseks ja QR-koodide skaneerimiseks.</string>
-    <string name="InfoPlist_NSLocationAlwaysAndWhenInUseUsageDescription">Delta Chat vajab õigust sinu asukoha jagamiseks nii kaua, kui sul see teenus on sisse lülitatud.</string>
-    <string name="InfoPlist_NSLocationWhenInUseUsageDescription">Delta Chat vajab õigust sinu asukoha jagamiseks nii kaua, kui sul see teenus on sisse lülitatud.</string>
-    <string name="InfoPlist_NSMicrophoneUsageDescription">Delta Chat kasutab sinu nutiseadme mikrofoni häälsõnumite ja videote heliriba salvestamiseks.</string>
-    <string name="InfoPlist_NSPhotoLibraryUsageDescription">Delta Chat võimaldab sul valida fotosid teistele edastamiseks.</string>
-    <string name="InfoPlist_NSPhotoLibraryAddUsageDescription">Delta Chat soovib pilte salvestada sinu fotode kogusse.</string>
-    <string name="InfoPlist_NSFaceIDUsageDescription">Delta Chat võib kasutada Face ID teenust sinu kohaliku profiili kaitsmiseks, varukoopia tegemiseks ja täiendavate seadmete seadistamiseks.</string>
+    <string name="InfoPlist_NSCameraUsageDescription">eid.chat kasutab sinu nutiseadme kaamerat pildistamiseks, videote salvestamiseks ja QR-koodide skaneerimiseks.</string>
+    <string name="InfoPlist_NSLocationAlwaysAndWhenInUseUsageDescription">eid.chat vajab õigust sinu asukoha jagamiseks nii kaua, kui sul see teenus on sisse lülitatud.</string>
+    <string name="InfoPlist_NSLocationWhenInUseUsageDescription">eid.chat vajab õigust sinu asukoha jagamiseks nii kaua, kui sul see teenus on sisse lülitatud.</string>
+    <string name="InfoPlist_NSMicrophoneUsageDescription">eid.chat kasutab sinu nutiseadme mikrofoni häälsõnumite ja videote heliriba salvestamiseks.</string>
+    <string name="InfoPlist_NSPhotoLibraryUsageDescription">eid.chat võimaldab sul valida fotosid teistele edastamiseks.</string>
+    <string name="InfoPlist_NSPhotoLibraryAddUsageDescription">eid.chat soovib pilte salvestada sinu fotode kogusse.</string>
+    <string name="InfoPlist_NSFaceIDUsageDescription">eid.chat võib kasutada Face ID teenust sinu kohaliku profiili kaitsmiseks, varukoopia tegemiseks ja täiendavate seadmete seadistamiseks.</string>
 
     <!-- android specific strings, developers: please take care to remove strings that are no longer used! -->
     <string name="pref_instant_delivery">Kohene kättetoimetamine</string>
@@ -1231,10 +1231,10 @@
     <string name="pref_reliable_service">Kasuta ühendust taustal</string>
     <string name="pref_reliable_service_explain">Põhjustab püsiteavituse</string>
 
-    <string name="pref_background_notifications_rationale">Tagamaks, et rakenduse võrguühendus jääb taustal tööle ning sõnumite vastuvõtmine jätkub, siis keela järgmises sammus selle rakenduse jaoks akukasutuse optimeerimine.\n\nDelta Chat kasutab väga vähe nutiseadme ressursse ning oleme eraldi pingutanud, et koormus akule oleks minimaalne.</string>
+    <string name="pref_background_notifications_rationale">Tagamaks, et rakenduse võrguühendus jääb taustal tööle ning sõnumite vastuvõtmine jätkub, siis keela järgmises sammus selle rakenduse jaoks akukasutuse optimeerimine.\n\neid.chat kasutab väga vähe nutiseadme ressursse ning oleme eraldi pingutanud, et koormus akule oleks minimaalne.</string>
     <!-- disabling "Reliable service" will hide the maybe annoying permanent-notification with the drawback that new-message-notifications get potentially unreliable -->
-    <string name="perm_enable_bg_reminder_title">Kui soovid, et Delta Chat saaks sõnumeid ka taustateenusena toimides, siis klõpsi siin.</string>
-    <string name="perm_enable_bg_already_done">Sa juba oled Delta Chatil lubanud laadida sõnumeid taustal.\n\nKui see siiski ei toimi, siis palun kontrolli rakenduse õigusi süsteemi seadistustest.</string>
+    <string name="perm_enable_bg_reminder_title">Kui soovid, et eid.chat saaks sõnumeid ka taustateenusena toimides, siis klõpsi siin.</string>
+    <string name="perm_enable_bg_already_done">Sa juba oled eid.chatil lubanud laadida sõnumeid taustal.\n\nKui see siiski ei toimi, siis palun kontrolli rakenduse õigusi süsteemi seadistustest.</string>
 
     <!-- device messages for updates -->
     <string name="update_2_6">Vaata, mida meil on uut!\n\n🌐 Sinu sõnumid liiguvad nutikamalt: kui kasutusel on mitu edastusserverit, siis ühe kadumine ei peata liiklust\n\n📞 Kõned pole enam katselised\n\n📢 Kanalid on siin ja edaspidi - sealhulgas reageerimise võimalusega\n\n✍️ Vestlustele saad lisada kirjelduse ja kõigil on pilt selgem\n\n👌 Saadetud pildid näevad nüüd välja selgemad\n\n🔵 Saad vestlusi märkida mitteloetuks ja see aitab sul asju meelde jätta</string>
@@ -1248,5 +1248,5 @@
     <!-- The placeholder will be replaced by a version name, e.g. "Downloading v2.50.0 …" -->
     <string name="update_downloading">%1$s on allalaadimisel…</string>
     <string name="update_now">Uuenda kohe</string>
-    <string name="update_install_permission_explain">Et uuenduse paigaldamine oleks võimalik, luba palun esmalt süsteemi seadistustest Delta Chatil pakendusi paigaldada.</string>
+    <string name="update_install_permission_explain">Et uuenduse paigaldamine oleks võimalik, luba palun esmalt süsteemi seadistustest eid.chatil pakendusi paigaldada.</string>
 </resources>

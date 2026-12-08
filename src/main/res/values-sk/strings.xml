@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <!-- common strings without special context -->
-    <string name="app_name">Delta Chat</string>
+    <string name="app_name">eid.chat</string>
     <string name="ok">OK</string>
     <string name="cancel">Zrušiť</string>
     <string name="clear_search">Zrušiť hľadanie</string>
@@ -286,7 +286,7 @@
     <string name="webxdc_perm_ask_location">Povoliť aplikácii „%1$s“ pristupovať k údajom o vašej polohe?</string>
     <!-- The placeholder is replaced by the name of a Mini App that wants to have access to motion/orientation sensors. -->
     <string name="webxdc_perm_ask_sensors">Povoliť aplikácii „%1$s“ pristupovať k údajom zo senzorov pohybu?</string>
-    <string name="webxdc_perm_denied_settings">Chýbajúce oprávnenia pre aplikáciu Delta Chat. Prosím udeľte požadované oprávnenia aplikácii Delta Chat v aplikácii Nastavenia.</string>
+    <string name="webxdc_perm_denied_settings">Chýbajúce oprávnenia pre aplikáciu eid.chat. Prosím udeľte požadované oprávnenia aplikácii eid.chat v aplikácii Nastavenia.</string>
     <string name="webxdc_perm_reset">Obnoviť oprávnenia</string>
     <string name="home">Domov</string>
     <string name="games">Hry</string>
@@ -369,7 +369,7 @@
     <string name="share_invite_link_explain">Každý, kto má tento odkaz, môže nájsť váš účet a začať s vami konverzáciu. Zdieľajte ho len s ľuďmi, ktorým dôverujete.</string>
     <string name="invite_friends">Pozvať priateľov</string>
     <!-- %1$s is replaced by the user's invitation link ("https://i.delta.chat/...") -->
-    <string name="invite_friends_text">Kontaktujte ma cez aplikáciu Delta Chat: %1$s</string>
+    <string name="invite_friends_text">Kontaktujte ma cez aplikáciu eid.chat: %1$s</string>
     <string name="menu_copy_selection_to_clipboard">Kopírovať výber</string>
     <string name="menu_copy_link_to_clipboard">Skopírovať odkaz</string>
     <string name="menu_copy_text_to_clipboard">Kopírovať text</string>
@@ -423,7 +423,7 @@
     <string name="title_share_location">Zdieľať polohu so všetkými členmi skupiny</string>
     <string name="device_talk">Správy zariadenia</string>
     <string name="device_talk_subtitle">Správy generované lokálne</string>
-    <string name="device_talk_explain">Správy v tejto konverzácií sú generované lokálne vašou aplikáciou Delta Chat. Jeho tvorcovia ho používajú na informovanie o aktualizáciách aplikácií a problémoch počas používania.</string>
+    <string name="device_talk_explain">Správy v tejto konverzácií sú generované lokálne vašou aplikáciou eid.chat. Jeho tvorcovia ho používajú na informovanie o aktualizáciách aplikácií a problémoch počas používania.</string>
     <string name="device_talk_welcome_message2">Skontaktujte sa!\n\n🙌 Na hlavnej obrazovke oboch zariadení klepnite na tlačidlo „QR kód“. Na jednom zariadení vyberte možnosť „Skenovať QR kód“ a nasmerujte ho na druhé zariadenie\n\n🌍 Ak nie ste v tej istej miestnosti, naskenujte kód prostredníctvom videohovoru alebo zdieľajte odkaz z obrazovky „QR pozývací kód“\n\nPotom: Vychutnajte si decentralizovaný zážitok z komunikácie. Na rozdiel od iných populárnych aplikácií tu neexistuje žiadna centrálna kontrola, sledovanie ani predaj vašich údajov, údajov vašich priateľov, kolegov či rodiny veľkým organizáciám.</string>
     <string name="edit_contact">Upraviť kontakt</string>
     <!-- Verb "to pin", making something sticky, not a noun or abbreviation for "pin number". -->
@@ -676,13 +676,13 @@
     <string name="multidevice_this_creates_a_qr_code">Týmto spôsobom sa vytvorí QR kód, ktorý môžete naskenovať ďalším zariadením a skopírovať tak profil.\n\nUistite sa, že nasledujúcu obrazovku nemôže vidieť žiadny nežiadúci pozorovateľ ani ju nie je možné odfotografovať.</string>
     <string name="multidevice_install_dc_on_other_device">Nainštalujte Delta Chat na vašom ďalšom zariadení (https://get.delta.chat)</string>
     <!-- "I Already Have a Profile / Add as Second Device” should be the same text as defined by the keys onboarding_alternative_logins and multidevice_receiver_title -->
-    <string name="multidevice_tap_scan_on_other_device">Otvorte Delta Chat, klepnite na „Existujúci účet / Pridať ako ďalšie zariadenie„ a naskenujte zobrazený kód</string>
+    <string name="multidevice_tap_scan_on_other_device">Otvorte eid.chat, klepnite na „Existujúci účet / Pridať ako ďalšie zariadenie„ a naskenujte zobrazený kód</string>
     <!-- Shown inside a "QR code card" with very limited space; please formulate the text as short as possible therefore. The placeholder will be replaced by the profile name eg. "Scan to set up second device for Alice" -->
     <string name="multidevice_qr_subtitle">Naskenovaním nastavíte ďalšie zariadenie pre %1$s</string>
     <string name="multidevice_receiver_title">Pridať ako ďalšie zariadenie</string>
     <string name="multidevice_open_settings_on_other_device">Na pôvodnom zariadení, choďte do „Nastavenia / Pridať ďalšie zariadenie„ a naskenujte zobrazený kód</string>
     <string name="multidevice_receiver_scanning_ask">Skopírovať účet na toto zariadenie?</string>
-    <string name="multidevice_receiver_needs_update">Účet, ktorý sa snažíte importovať bol vytvorený novšou verziou Delta Chat. Ak chcete pokračovať, aktualizujte toto zariadenie na najnovšiu verziu Delta Chat.</string>
+    <string name="multidevice_receiver_needs_update">Účet, ktorý sa snažíte importovať bol vytvorený novšou verziou eid.chat. Ak chcete pokračovať, aktualizujte toto zariadenie na najnovšiu verziu eid.chat.</string>
     <string name="multidevice_abort">Zrušiť pridávanie nového zariadenia?</string>
     <string name="multidevice_abort_will_invalidate_copied_qr">Toto zneplatní QR kód skopírovaný do schránky.</string>
     <string name="multidevice_transfer_done_devicemsg">ℹ️ Účet pridaný do ďalšieho zariadenia.</string>
@@ -1135,7 +1135,7 @@
 
     <!-- location streaming -->
     <string name="location_streaming_notification_text">Zdieľate svoju polohu</string>
-    <string name="location_rationale">Ak chcete zdieľať svoju aktuálnu polohu s ostatnými, povoľte aplikácii Delta Chat pristupovať k údajom o vašej polohe.\n\nAby funkcia zdieľania aktuálnej polohy fungovala bez prerušenia, údaje o polohe sa využívajú aj vtedy, keď je aplikácia zatvorená alebo beží na pozadí.</string>
+    <string name="location_rationale">Ak chcete zdieľať svoju aktuálnu polohu s ostatnými, povoľte aplikácii eid.chat pristupovať k údajom o vašej polohe.\n\nAby funkcia zdieľania aktuálnej polohy fungovala bez prerušenia, údaje o polohe sa využívajú aj vtedy, keď je aplikácia zatvorená alebo beží na pozadí.</string>
 
     <!-- permissions -->
     <string name="perm_required_title">Vyžaduje sa povolenie</string>
@@ -1145,8 +1145,8 @@
     <string name="perm_explain_access_to_mic_denied">Ak chcete odosielať zvukové správy, prejdite do nastavení aplikácie, klepnite na „Povolenia“ a začiarknite „Mikrofón“.</string>
     <string name="perm_explain_access_to_storage_denied">Ak chcete prijímať alebo odosielať súbory, prejdite do nastavení aplikácie, klepnite na „Povolenia“ a začiarknite „Úložisko“.</string>
     <string name="perm_explain_access_to_location_denied">Ak chcete zdieľať polohu, prejdite do nastavení aplikácie, klepnite na „Povolenia“ a začiarknite „Poloha“.</string>
-    <string name="perm_explain_access_to_notifications_denied">Ak chcete dostávať upozornenia, prejdite do aplikácie Nastavenia / Aplikácie / Delta Chat“ a povoľte „Upozornenia“.</string>
-    <string name="perm_explain_local_network_denied">Aplikácia Delta Chat potrebuje oprávnenie „Zariadenia v okolí“, aby mohla komunikovať s inými vašimi aplikáciami Delta Chat na zariadeniach v lokálnej sieti. Toto oprávnenie môžete nastaviť v aplikácii Nastavenia, časti Aplikácie / Delta Chat / Oprávnenia.</string>
+    <string name="perm_explain_access_to_notifications_denied">Ak chcete dostávať upozornenia, prejdite do aplikácie Nastavenia / Aplikácie / eid.chat“ a povoľte „Upozornenia“.</string>
+    <string name="perm_explain_local_network_denied">Aplikácia eid.chat potrebuje oprávnenie „Zariadenia v okolí“, aby mohla komunikovať s inými vašimi aplikáciami eid.chat na zariadeniach v lokálnej sieti. Toto oprávnenie môžete nastaviť v aplikácii Nastavenia, časti Aplikácie / eid.chat / Oprávnenia.</string>
 
     <!-- ImageEditorHud -->
     <string name="ImageEditorHud_draw_anywhere_to_blur">Rozmazať môžete kreslením kamkoľvek</string>
@@ -1158,7 +1158,7 @@
     <string name="ImageEditorHud_flip">Prevrátiť</string>
     <string name="ImageEditorHud_rotate">Otočiť</string>
 
-    <string name="welcome_desktop">Víta vás Delta Chat</string>
+    <string name="welcome_desktop">Víta vás eid.chat</string>
     <string name="global_menu_preferences_language_desktop">Jazyk</string>
     <!-- The "File" menu in desktop apps. For referring to a file or document object (manual.pdf, readme.txt and so on), see the strings "file" or "files" -->
     <string name="global_menu_file_desktop">Súbor</string>
@@ -1177,8 +1177,8 @@
     <string name="delta_chat_homepage">Stránka Delta Chat</string>
     <string name="contribute">Prispieť</string>
     <string name="global_menu_help_report_desktop">Nahlásiť problém</string>
-    <string name="global_menu_help_about_desktop">O aplikácii Delta Chat</string>
-    <string name="global_menu_file_open_desktop">Otvoriť Delta Chat</string>
+    <string name="global_menu_help_about_desktop">O aplikácii eid.chat</string>
+    <string name="global_menu_file_open_desktop">Otvoriť eid.chat</string>
     <string name="global_menu_minimize_to_tray">Minimalizovať</string>
     <string name="no_account_selected">Vyberte účet, alebo si vytvorte nový</string>
     <string name="no_chat_selected_suggestion_desktop">Vyberte konverzáciu alebo začnite novú</string>
@@ -1198,9 +1198,9 @@
     <string name="message_detail_received_desktop">prijaté</string>
     <string name="menu.view.developer.open.log.folder">Otvoriť priečinok so záznamom</string>
     <string name="menu.view.developer.open.current.log.file">Otvoriť aktuálny súbor so záznamom</string>
-    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">Ikonu v systémovej lište nie je možné deaktivovať, pretože Delta Chat bol spustený s prepínačom --minimized.</string>
+    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">Ikonu v systémovej lište nie je možné deaktivovať, pretože eid.chat bol spustený s prepínačom --minimized.</string>
     <string name="show_window">Zobraziť okno</string>
-    <string name="data_found_other_installation_message">Vaše účty z inej inštalácie aplikácie Delta Chat nie sú k dispozícii – jednotlivé inštalácie ukladajú svoje údaje na rôznych miestach.\n\nAk si chcete zachovať existujúce profily:\n1. Teraz ukončite aplikáciu\n2. Otvorte druhú inštaláciu aplikácie Delta Chat – v prípade potreby ju preinštalujte z %1$s\n3. Zálohujte každý profil v časti „Nastavenia/Konverzácie“\n4. Znovu spustite túto verziu\n5. Obnovte zálohy pomocou možnosti „Existujúci účet“\n\nChcete pokračovať bez predchádzajúcich účtov?</string>
+    <string name="data_found_other_installation_message">Vaše účty z inej inštalácie aplikácie eid.chat nie sú k dispozícii – jednotlivé inštalácie ukladajú svoje údaje na rôznych miestach.\n\nAk si chcete zachovať existujúce profily:\n1. Teraz ukončite aplikáciu\n2. Otvorte druhú inštaláciu aplikácie eid.chat – v prípade potreby ju preinštalujte z %1$s\n3. Zálohujte každý profil v časti „Nastavenia/Konverzácie“\n4. Znovu spustite túto verziu\n5. Obnovte zálohy pomocou možnosti „Existujúci účet“\n\nChcete pokračovať bez predchádzajúcich účtov?</string>
 
     <!-- title of the "keybindings" dialog (for the keybindings names as such, where possible the normal command strings are used) -->
     <string name="keybindings">Klávesové skratky</string>
@@ -1250,17 +1250,17 @@
     <!-- use the same translation for "Shortcuts" as the system is using, often the term "Shortcut" stays untranslated; check eg. how the "Shortcuts" system app is called in your locale -->
     <string name="shortcuts_widget_title">Skratky</string>
     <!-- use the same translation for "Widget" as the system is using; often the term "Widget" stays untranslated -->
-    <string name="shortcuts_widget_description">Na pridanie položiek použite funkciu „Pridať do widgetu“ v aplikácii Delta Chat</string>
+    <string name="shortcuts_widget_description">Na pridanie položiek použite funkciu „Pridať do widgetu“ v aplikácii eid.chat</string>
     <!-- use the same translation for "Widget" as the system is using; often the term "Widget" stays untranslated -->
     <string name="remove_from_widget">Odstrániť z widgetu</string>
     <!-- iOS permissions, copy from "deltachat-ios/Info.plist", which is used on missing translations in "deltachat-ios/LANG.lproj/InfoPlist.strings" -->
-    <string name="InfoPlist_NSCameraUsageDescription">Delta Chat používa váš fotoaparát na snímanie a odosielanie fotografií a videí a na skenovanie QR kódov.</string>
-    <string name="InfoPlist_NSLocationAlwaysAndWhenInUseUsageDescription">Delta Chat vyžaduje oprávnenie na získanie polohy, aby ste mohli zdieľať Vašu polohu v intervale, ktorý ste si nastavili.</string>
-    <string name="InfoPlist_NSLocationWhenInUseUsageDescription">Delta Chat vyžaduje oprávnenia na zdieľanie vašej polohy počas doby, kým bude zdieľanie polohy aktívne.</string>
-    <string name="InfoPlist_NSMicrophoneUsageDescription">Aplikácia Delta Chat používa váš mikrofón na zaznamenávanie a odosielanie hlasových správ a videí so zvukom.</string>
-    <string name="InfoPlist_NSPhotoLibraryUsageDescription">Delta Chat vám umožní zvoliť si, ktoré fotografie z vašej knižnice chcete odoslať.</string>
-    <string name="InfoPlist_NSPhotoLibraryAddUsageDescription">Delta Chat chce uložiť obrázky do vašej knižnice fotografií.</string>
-    <string name="InfoPlist_NSFaceIDUsageDescription">Aplikácia Delta Chat môže využívať funkciu Face ID na ochranu vášho účtu, vytváranie záloh a nastavenie druhého zariadenia.</string>
+    <string name="InfoPlist_NSCameraUsageDescription">eid.chat používa váš fotoaparát na snímanie a odosielanie fotografií a videí a na skenovanie QR kódov.</string>
+    <string name="InfoPlist_NSLocationAlwaysAndWhenInUseUsageDescription">eid.chat vyžaduje oprávnenie na získanie polohy, aby ste mohli zdieľať Vašu polohu v intervale, ktorý ste si nastavili.</string>
+    <string name="InfoPlist_NSLocationWhenInUseUsageDescription">eid.chat vyžaduje oprávnenia na zdieľanie vašej polohy počas doby, kým bude zdieľanie polohy aktívne.</string>
+    <string name="InfoPlist_NSMicrophoneUsageDescription">Aplikácia eid.chat používa váš mikrofón na zaznamenávanie a odosielanie hlasových správ a videí so zvukom.</string>
+    <string name="InfoPlist_NSPhotoLibraryUsageDescription">eid.chat vám umožní zvoliť si, ktoré fotografie z vašej knižnice chcete odoslať.</string>
+    <string name="InfoPlist_NSPhotoLibraryAddUsageDescription">eid.chat chce uložiť obrázky do vašej knižnice fotografií.</string>
+    <string name="InfoPlist_NSFaceIDUsageDescription">Aplikácia eid.chat môže využívať funkciu Face ID na ochranu vášho účtu, vytváranie záloh a nastavenie druhého zariadenia.</string>
 
     <!-- android specific strings, developers: please take care to remove strings that are no longer used! -->
     <string name="pref_instant_delivery">Okamžité doručovanie</string>
@@ -1269,10 +1269,10 @@
     <string name="pref_reliable_service">Vynútiť pripojenie na pozadí</string>
     <string name="pref_reliable_service_explain">Zobrazí trvalé upozornenie</string>
 
-    <string name="pref_background_notifications_rationale">Ak chcete zachovať pripojenie k svojmu e-mailovému serveru a prijímať správy na pozadí, v ďalšom kroku ignorujte optimalizáciu batérie. \n\nDelta Chat využíva málo zdrojov a dbá na to, aby sa batéria nevybíjala.</string>
+    <string name="pref_background_notifications_rationale">Ak chcete zachovať pripojenie k svojmu e-mailovému serveru a prijímať správy na pozadí, v ďalšom kroku ignorujte optimalizáciu batérie. \n\neid.chat využíva málo zdrojov a dbá na to, aby sa batéria nevybíjala.</string>
     <!-- disabling "Reliable service" will hide the maybe annoying permanent-notification with the drawback that new-message-notifications get potentially unreliable -->
-    <string name="perm_enable_bg_reminder_title">Klepnutím sem prijmete správy, zatiaľ čo je Delta Chat na pozadí.</string>
-    <string name="perm_enable_bg_already_done">Aplikácii Delta Chat ste už povolili príjem správ na pozadí.\n\nAk správy stále neprichádzajú na pozadí, skontrolujte tiež nastavenia systému.</string>
+    <string name="perm_enable_bg_reminder_title">Klepnutím sem prijmete správy, zatiaľ čo je eid.chat na pozadí.</string>
+    <string name="perm_enable_bg_already_done">Aplikácii eid.chat ste už povolili príjem správ na pozadí.\n\nAk správy stále neprichádzajú na pozadí, skontrolujte tiež nastavenia systému.</string>
 
     <!-- device messages for updates -->
     <string name="update_2_6">Hádajte, čo je nové!\n\n🌐 Vaše správy teraz putujú efektívnejšie: vďaka viacerým serverom relay, výpadok jedného z nich ich nezastaví\n\n📞 Hovory dospeli a už nie sú v experimentálnej fáze\n\n📢 Kanály sa stali interaktívnymi vďaka reakciám\n\n✍️ Pridajte popis chatu, aby nikto nebol v neistote\n\n👌 Odoslané obrázky teraz vyzerajú ostrejšie\n\n🔵 Označujte si chaty ako neprečítané, aby ste na ne nezabudli</string>
@@ -1286,5 +1286,5 @@
     <!-- The placeholder will be replaced by a version name, e.g. "Downloading v2.50.0 …" -->
     <string name="update_downloading">Preberanie %1$s …</string>
     <string name="update_now">Aktualizovať teraz</string>
-    <string name="update_install_permission_explain">Ak chcete nainštalovať aktualizáciu, najskôr v aplikácii Nastavenia povoľte aplikácii Delta Chat inštaláciu aplikácií.</string>
+    <string name="update_install_permission_explain">Ak chcete nainštalovať aktualizáciu, najskôr v aplikácii Nastavenia povoľte aplikácii eid.chat inštaláciu aplikácií.</string>
 </resources>

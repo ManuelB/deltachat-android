@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <!-- common strings without special context -->
-    <string name="app_name">Delta Chat</string>
+    <string name="app_name">eid.chat</string>
     <string name="ok">Gerai</string>
     <string name="cancel">Atsisakyti</string>
     <string name="clear_search">Išvalyti paiešką</string>
@@ -54,7 +54,7 @@
     <!-- Adjective "smth is muted". used to describe a muted or silenced chat, that e.g. does not make noise or cause notifications -->
     <string name="muted">Pranešimai išjungti</string>
     <string name="ephemeral_messages">Išnykstančios žinutės</string>
-    <string name="ephemeral_messages_hint">Šie nustatymai taikomi visiems Delta Chat besinaudojantiems dalyviams. Vis dėlto, jie gali kopijuoti, įrašyti ir persiųsti žinutes arba naudoti kitas el. pašto kliento programas.</string>
+    <string name="ephemeral_messages_hint">Šie nustatymai taikomi visiems eid.chat besinaudojantiems dalyviams. Vis dėlto, jie gali kopijuoti, įrašyti ir persiųsti žinutes arba naudoti kitas el. pašto kliento programas.</string>
     <string name="save">Įrašyti</string>
     <string name="media">Medija</string>
     <string name="apps_and_media">Programėlės ir medija</string>
@@ -296,7 +296,7 @@
     <string name="share_invite_link_explain">Kiekvienas, turintis šią nuorodą, gali peržiūrėti jūsų profilį ar pradėti su jumis pokalbį. Bendrinkite ją tik su žmonėmis, kuriais pasitikite.</string>
     <string name="invite_friends">Pakviesti draugus</string>
     <!-- %1$s is replaced by the user's invitation link ("https://i.delta.chat/...") -->
-    <string name="invite_friends_text">Susisiekite su manimi Delta Chat programoje:\n%1$s</string>
+    <string name="invite_friends_text">Susisiekite su manimi eid.chat programoje:\n%1$s</string>
     <string name="menu_copy_selection_to_clipboard">Kopijuoti žymėjimą</string>
     <string name="menu_copy_link_to_clipboard">Kopijuoti nuorodą</string>
     <string name="menu_copy_text_to_clipboard">Kopijuoti tekstą</string>
@@ -461,7 +461,7 @@
     </plurals>
     <!-- The placeholder will be replaced by the name of the recipient in a one-to-one chat. -->
     <string name="chat_new_one_to_one_hint">Siųsti žinutę naudotojui %1$s.</string>
-    <string name="chat_new_group_hint">Rašykite pirmąją žinutę, taip leisdami kitiems atsakyti šioje grupėje..\n\n• Nieko tokio, jei ne visi dalyviai naudoja Delta Chat.\n\n• Pirmosios žinutės pristatymas gali šiek tiek užtrukti.</string>
+    <string name="chat_new_group_hint">Rašykite pirmąją žinutę, taip leisdami kitiems atsakyti šioje grupėje..\n\n• Nieko tokio, jei ne visi dalyviai naudoja eid.chat.\n\n• Pirmosios žinutės pristatymas gali šiek tiek užtrukti.</string>
     <string name="chat_record_slide_to_cancel">Perbraukite, norėdami atsisakyti</string>
     <string name="chat_record_explain">Bakstelėkite ir laikykite, norėdami įrašyti balso žinutę. Atleiskite, norėdami išsiųsti</string>
     <string name="chat_no_chats_yet_title">Nėra pokalbių.\nPaspauskite „+“ norėdami pradėti naują pokalbį.</string>
@@ -537,13 +537,13 @@
     <string name="multidevice_this_creates_a_qr_code">Tai sukuria QR kodą, kurį antrasis įrenginys gali nuskenuoti, kad nukopijuotų profilį.\n\nĮsitikinkite, kad joks pašalinis stebėtojas ar kamera nematys lango, kuris bus parodytas paspaudus mygtuką.</string>
     <string name="multidevice_install_dc_on_other_device">Įsidiekite Delta Chat kitame savo įrenginyje (https://get.delta.chat)</string>
     <!-- "I Already Have a Profile / Add as Second Device” should be the same text as defined by the keys onboarding_alternative_logins and multidevice_receiver_title -->
-    <string name="multidevice_tap_scan_on_other_device">Paleiskite Delta Chat, bakstelėkite „Aš jau turiu profilį / Pridėti kaip antrąjį įrenginį“ ir nuskenuokite čia rodomą kodą</string>
+    <string name="multidevice_tap_scan_on_other_device">Paleiskite eid.chat, bakstelėkite „Aš jau turiu profilį / Pridėti kaip antrąjį įrenginį“ ir nuskenuokite čia rodomą kodą</string>
     <!-- Shown inside a "QR code card" with very limited space; please formulate the text as short as possible therefore. The placeholder will be replaced by the profile name eg. "Scan to set up second device for Alice" -->
     <string name="multidevice_qr_subtitle">Nuskenuokite norėdami nustatyti antrąjį įrenginį, skirtą %1$s</string>
     <string name="multidevice_receiver_title">Pridėti kaip antrąjį įrenginį</string>
     <string name="multidevice_open_settings_on_other_device">Pirmajame įrenginyje pereikite į „Nustatymai / Pridėti antrąjį įrenginį“ ir nuskenuokite ten rodomą kodą</string>
     <string name="multidevice_receiver_scanning_ask">Kopijuoti profilį iš kito įrenginio į šį įrenginį?</string>
-    <string name="multidevice_receiver_needs_update">Profilis, kurį norite importuoti, yra iš naujesnės Delta Chat versijos.\n\nNorėdami tęsti ir nustatyti antrąjį įrenginį, atnaujinkite šiame įrenginyje Delta Chat į naujausią versiją.</string>
+    <string name="multidevice_receiver_needs_update">Profilis, kurį norite importuoti, yra iš naujesnės eid.chat versijos.\n\nNorėdami tęsti ir nustatyti antrąjį įrenginį, atnaujinkite šiame įrenginyje eid.chat į naujausią versiją.</string>
     <string name="multidevice_abort">Nutraukti antrojo įrenginio paruošimą?</string>
     <string name="multidevice_abort_will_invalidate_copied_qr">Tai padarys į iškarpinę nukopijuotą QR kodą negaliojantį.</string>
     <string name="multidevice_transfer_done_devicemsg">ℹ️ Profilis perduotas į jūsų antrąjį įrenginį.</string>
@@ -948,7 +948,7 @@
     <string name="ImageEditorHud_flip">Apversti</string>
     <string name="ImageEditorHud_rotate">Pasukti</string>
 
-    <string name="welcome_desktop">Sveiki atvykę į Delta Chat</string>
+    <string name="welcome_desktop">Sveiki atvykę į eid.chat</string>
     <string name="global_menu_preferences_language_desktop">Kalba</string>
     <!-- The "File" menu in desktop apps. For referring to a file or document object (manual.pdf, readme.txt and so on), see the strings "file" or "files" -->
     <string name="global_menu_file_desktop">Failas</string>
@@ -967,8 +967,8 @@
     <string name="delta_chat_homepage">Delta Chat internetinė svetainė</string>
     <string name="contribute">Talkinti</string>
     <string name="global_menu_help_report_desktop">Pranešti apie klaidą</string>
-    <string name="global_menu_help_about_desktop">Apie Delta Chat</string>
-    <string name="global_menu_file_open_desktop">Atverti Delta Chat</string>
+    <string name="global_menu_help_about_desktop">Apie eid.chat</string>
+    <string name="global_menu_file_open_desktop">Atverti eid.chat</string>
     <string name="global_menu_minimize_to_tray">Suskleisti</string>
     <string name="no_account_selected">Pasirinkite arba susikurkite naują profilį</string>
     <string name="no_chat_selected_suggestion_desktop">Pasirinkite arba sukurkite naują pokalbį</string>
@@ -986,7 +986,7 @@
     <string name="message_detail_received_desktop">Gauta</string>
     <string name="menu.view.developer.open.log.folder">Atverti žurnalų aplanką</string>
     <string name="menu.view.developer.open.current.log.file">Atverti dabartinį žurnalo failą</string>
-    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">Dėklo piktograma negali būti išjungta, nes Delta Chat buvo paleista naudojant --minimized parinktį.</string>
+    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">Dėklo piktograma negali būti išjungta, nes eid.chat buvo paleista naudojant --minimized parinktį.</string>
     <string name="show_window">Rodyti langą</string>
     <!-- title of the "keybindings" dialog (for the keybindings names as such, where possible the normal command strings are used) -->
     <string name="keybindings">Spartieji klavišai</string>
@@ -1028,22 +1028,22 @@
     <string name="disabled_in_system_settings">Išjungta sistemos nustatymuose</string>
     <string name="system_settings">Sistemos nustatymai</string>
     <!-- iOS permissions, copy from "deltachat-ios/Info.plist", which is used on missing translations in "deltachat-ios/LANG.lproj/InfoPlist.strings" -->
-    <string name="InfoPlist_NSCameraUsageDescription">Delta Chat naudoja kamerą, kad fotografuotų, filmuotų ir siųstų nuotraukas bei vaizdo įrašus, o taip pat skenuotų QR kodus.</string>
-    <string name="InfoPlist_NSLocationAlwaysAndWhenInUseUsageDescription">Delta Chat reikia leidimo bendrinti jūsų vietovę tą laikotarpį, kurį esate jįungę vietovės bendrinimą.</string>
-    <string name="InfoPlist_NSLocationWhenInUseUsageDescription">Delta Chat reikia leidimo bendrinti jūsų vietovę tą laikotarpį, kurį esate jįungę vietovės bendrinimą.</string>
-    <string name="InfoPlist_NSMicrophoneUsageDescription">Delta Chat naudoja mikrofoną, kad įrašytų ir siųstų balso žinutes bei vaizdo įrašus su garsu.</string>
-    <string name="InfoPlist_NSPhotoLibraryUsageDescription">Delta Chat leis jums pasirinkti, kurias nuotraukas iš savo kolekcijos išsiųsti.</string>
-    <string name="InfoPlist_NSPhotoLibraryAddUsageDescription">Delta Chat nori įrašyti paveikslus į jūsų nuotraukų kolekciją.</string>
+    <string name="InfoPlist_NSCameraUsageDescription">eid.chat naudoja kamerą, kad fotografuotų, filmuotų ir siųstų nuotraukas bei vaizdo įrašus, o taip pat skenuotų QR kodus.</string>
+    <string name="InfoPlist_NSLocationAlwaysAndWhenInUseUsageDescription">eid.chat reikia leidimo bendrinti jūsų vietovę tą laikotarpį, kurį esate jįungę vietovės bendrinimą.</string>
+    <string name="InfoPlist_NSLocationWhenInUseUsageDescription">eid.chat reikia leidimo bendrinti jūsų vietovę tą laikotarpį, kurį esate jįungę vietovės bendrinimą.</string>
+    <string name="InfoPlist_NSMicrophoneUsageDescription">eid.chat naudoja mikrofoną, kad įrašytų ir siųstų balso žinutes bei vaizdo įrašus su garsu.</string>
+    <string name="InfoPlist_NSPhotoLibraryUsageDescription">eid.chat leis jums pasirinkti, kurias nuotraukas iš savo kolekcijos išsiųsti.</string>
+    <string name="InfoPlist_NSPhotoLibraryAddUsageDescription">eid.chat nori įrašyti paveikslus į jūsų nuotraukų kolekciją.</string>
     <!-- android specific strings, developers: please take care to remove strings that are no longer used! -->
     <string name="pref_instant_delivery">Greitas pristatymas</string>
     <string name="pref_background_notifications">Naudoti foninį ryšį</string>
     <string name="pref_reliable_service">Priverstinai naudoti foninį ryšį</string>
     <string name="pref_reliable_service_explain">Rodo pastovų pranešimą</string>
 
-    <string name="pref_background_notifications_rationale">Norėdami palaikyti ryšį su savo el. pašto serveriu ir gauti žinutes fone, kitame žingsnyje nepaisykite akumuliatoriaus optimizavimų (leiskite vykdyti programą fone).\n\nDelta Chat naudoja nedaug išteklių ir rūpinasi, kad neeikvotų jūsų akumuliatoriaus energijos.</string>
+    <string name="pref_background_notifications_rationale">Norėdami palaikyti ryšį su savo el. pašto serveriu ir gauti žinutes fone, kitame žingsnyje nepaisykite akumuliatoriaus optimizavimų (leiskite vykdyti programą fone).\n\neid.chat naudoja nedaug išteklių ir rūpinasi, kad neeikvotų jūsų akumuliatoriaus energijos.</string>
     <!-- disabling "Reliable service" will hide the maybe annoying permanent-notification with the drawback that new-message-notifications get potentially unreliable -->
-    <string name="perm_enable_bg_reminder_title">Bakstelėkite čia, norėdami gauti žinutes, kol Delta Chat veikia fone.</string>
-    <string name="perm_enable_bg_already_done">Jūs jau leidote Delta Chat gauti žinutes fone.\n\nJei žinutės vis tiek nepristatomos fone, patikrinkite taip pat savo sistemos nustatymus.</string>
+    <string name="perm_enable_bg_reminder_title">Bakstelėkite čia, norėdami gauti žinutes, kol eid.chat veikia fone.</string>
+    <string name="perm_enable_bg_already_done">Jūs jau leidote eid.chat gauti žinutes fone.\n\nJei žinutės vis tiek nepristatomos fone, patikrinkite taip pat savo sistemos nustatymus.</string>
 
     <string name="update_2_6_end">Jei galite, paremkite mus, kad padėtumėte mums išlikti nepriklausomiems bei toliau teikti patobulinimus ❤️ https://delta.chat/donate</string>
 

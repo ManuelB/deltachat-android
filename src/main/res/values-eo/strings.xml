@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <!-- common strings without special context -->
-    <string name="app_name">Delta Chat</string>
+    <string name="app_name">eid.chat</string>
     <string name="ok">Bone</string>
     <string name="cancel">Nuligi</string>
     <string name="clear_search">Forviŝi Serĉon</string>
@@ -327,7 +327,7 @@
     <string name="share_invite_link_explain">Ajnulo per tiu ligilo povas rigardi vian profilon kaj eki babiladon kun vi. Kunhavigu nur kun fidindaj homoj.</string>
     <string name="invite_friends">Invitu amikojn</string>
     <!-- %1$s is replaced by the user's invitation link ("https://i.delta.chat/...") -->
-    <string name="invite_friends_text">Kontaktu min per Delta Chat:\n%1$s</string>
+    <string name="invite_friends_text">Kontaktu min per eid.chat:\n%1$s</string>
     <string name="menu_copy_selection_to_clipboard">Kopii tion, kion vi elstarigis</string>
     <string name="menu_copy_link_to_clipboard">Kopii Ligilon</string>
     <string name="menu_copy_text_to_clipboard">Kopii Tekston</string>
@@ -379,7 +379,7 @@
     <string name="title_share_location">Konigi lokon al ĉiuj grupanoj</string>
     <string name="device_talk">Aparataj mesaĝoj</string>
     <string name="device_talk_subtitle">Loke generitaj mesaĝoj</string>
-    <string name="device_talk_explain">Mesaĝoj en tiu ĉi babilo estas surloke generataj de via Delta Chat apo. Ĝiaj kreintoj uzas ilin por informi pri apaj ĝisdatigoj kaj problemoj dum uzado.</string>
+    <string name="device_talk_explain">Mesaĝoj en tiu ĉi babilo estas surloke generataj de via eid.chat apo. Ĝiaj kreintoj uzas ilin por informi pri apaj ĝisdatigoj kaj problemoj dum uzado.</string>
     <string name="device_talk_welcome_message2">Konektiĝu!\n\n🙌 Tuŝetu \"QR-kodo\" ĉe la ĉefa ekrano de ambaŭ la aparatoj. Elektu \"Skanu QR-Kodon\" sur la unua aparato, kaj celumu ĝin kontraŭ la alian\n\n🌍 Se ne en la sama ĉambro, skanu per videovoko aŭ kunhavigu invitilon el \"Skanu QR-kodon\"\n\nPoste: Ĝuu via malcentra babila sperto. Male ol alia populara apoj, sen centrigita kontrolo aŭ spuradon aŭ vendi vin, amikojn, kolegojn aŭ familion al grandaj organizoj.  </string>
     <string name="edit_contact">Redakti kontakton</string>
     <!-- Verb "to pin", making something sticky, not a noun or abbreviation for "pin number". -->
@@ -642,7 +642,7 @@
     <!-- permissions -->
     <string name="perm_required_title">Permeso bezonata</string>
     <string name="perm_continue">Daŭrigi</string>
-    <string name="welcome_desktop">Bonvenon al Delta Chat</string>
+    <string name="welcome_desktop">Bonvenon al eid.chat</string>
     <string name="global_menu_preferences_language_desktop">Lingvo</string>
     <!-- The "File" menu in desktop apps. For referring to a file or document object (manual.pdf, readme.txt and so on), see the strings "file" or "files" -->
     <string name="global_menu_file_desktop">Dosiero</string>

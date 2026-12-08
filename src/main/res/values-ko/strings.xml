@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <!-- common strings without special context -->
-    <string name="app_name">Delta Chat</string>
+    <string name="app_name">eid.chat</string>
     <string name="ok">확인</string>
     <string name="cancel">취소</string>
     <string name="clear_search">검색 지우기</string>
@@ -39,7 +39,7 @@
     <!-- Verb "to mute". used to mute a chat, so that it is silenced e.g. does not make noise or cause notifications -->
     <string name="mute">음소거</string>
     <string name="ephemeral_messages">사라지는 메시지</string>
-    <string name="ephemeral_messages_hint">Delta Chat을 사용하는 경우 이 대화의 모든 구성원에게 적용되며, 메시지를 복사, 저장 및 회송하거나 다른 전자우편 클라이언트를 사용할 수 있습니다.</string>
+    <string name="ephemeral_messages_hint">eid.chat을 사용하는 경우 이 대화의 모든 구성원에게 적용되며, 메시지를 복사, 저장 및 회송하거나 다른 전자우편 클라이언트를 사용할 수 있습니다.</string>
     <string name="save">저장</string>
     <string name="chat">채팅</string>
     <string name="media">매체</string>
@@ -641,7 +641,7 @@
     <string name="ImageEditorHud_flip">뒤집기</string>
     <string name="ImageEditorHud_rotate">돌리기</string>
 
-    <string name="welcome_desktop">Delta Chat에 오신 것을 환영합니다.</string>
+    <string name="welcome_desktop">eid.chat에 오신 것을 환영합니다.</string>
     <string name="global_menu_preferences_language_desktop">언어</string>
     <!-- The "File" menu in desktop apps. For referring to a file or document object (manual.pdf, readme.txt and so on), see the strings "file" or "files" -->
     <string name="global_menu_file_desktop">파일</string>
@@ -658,8 +658,8 @@
     <string name="global_menu_view_developer_tools_desktop">개발자 도구</string>
     <string name="global_menu_help_desktop">도움말</string>
     <string name="global_menu_help_report_desktop">문제 보고</string>
-    <string name="global_menu_help_about_desktop">Delta Chat에 대해</string>
-    <string name="global_menu_file_open_desktop">Delta Chat 열기</string>
+    <string name="global_menu_help_about_desktop">eid.chat에 대해</string>
+    <string name="global_menu_file_open_desktop">eid.chat 열기</string>
     <string name="global_menu_minimize_to_tray">최소화</string>
     <string name="no_chat_selected_suggestion_desktop">채팅 선택 또는 새로운 채팅 생성</string>
     <string name="write_message_desktop">메시지 작성</string>
@@ -704,15 +704,15 @@
     <string name="disabled_in_system_settings">환경설정에서 비활성화됨</string>
     <string name="bg_app_refresh_disabled">시스템 설정에서 \"백그라운드 앱 새로 고침\"이 비활성화됨</string>
     <!-- iOS permissions, copy from "deltachat-ios/Info.plist", which is used on missing translations in "deltachat-ios/LANG.lproj/InfoPlist.strings" -->
-    <string name="InfoPlist_NSCameraUsageDescription">Delta Chat은 카메라를 사용하여 사진과 비디오를 찍고 전송하고 QR 코드를 스캔합니다.</string>
-    <string name="InfoPlist_NSLocationAlwaysAndWhenInUseUsageDescription">Delta Chat 에서는 위치 공유를 사용하도록 설정한 기간 동안 사용자의 위치를 공유할 수 있는 권한이 필요합니다.</string>
-    <string name="InfoPlist_NSLocationWhenInUseUsageDescription">Delta Chat 에서는 위치 공유를 사용하도록 설정한 기간 동안 사용자의 위치를 공유할 수 있는 권한이 필요합니다.</string>
-    <string name="InfoPlist_NSMicrophoneUsageDescription">Delta Chat 은 마이크를 사용하여 음성 메시지와 비디오를 소리와 함께 녹음하고 전송합니다.</string>
-    <string name="InfoPlist_NSPhotoLibraryUsageDescription">Delta Chat 을 통해 라이브러리에서 보낼 사진을 선택할 수 있습니다.</string>
-    <string name="InfoPlist_NSPhotoLibraryAddUsageDescription">Delta Chat 에서 사진 라이브러리에 이미지를 저장하려고 합니다.</string>
-    <string name="pref_background_notifications_rationale">이메일 서버에 대한 연결을 유지하고 백그라운드에서 메시지를 수신하려면 다음 단계에서 배터리 최적화를 무시하십시오.\n\nDelta Chat은 리소스를 거의 사용하지 않으며 배터리가 소모되지 않도록 주의합니다.</string>
+    <string name="InfoPlist_NSCameraUsageDescription">eid.chat은 카메라를 사용하여 사진과 비디오를 찍고 전송하고 QR 코드를 스캔합니다.</string>
+    <string name="InfoPlist_NSLocationAlwaysAndWhenInUseUsageDescription">eid.chat 에서는 위치 공유를 사용하도록 설정한 기간 동안 사용자의 위치를 공유할 수 있는 권한이 필요합니다.</string>
+    <string name="InfoPlist_NSLocationWhenInUseUsageDescription">eid.chat 에서는 위치 공유를 사용하도록 설정한 기간 동안 사용자의 위치를 공유할 수 있는 권한이 필요합니다.</string>
+    <string name="InfoPlist_NSMicrophoneUsageDescription">eid.chat 은 마이크를 사용하여 음성 메시지와 비디오를 소리와 함께 녹음하고 전송합니다.</string>
+    <string name="InfoPlist_NSPhotoLibraryUsageDescription">eid.chat 을 통해 라이브러리에서 보낼 사진을 선택할 수 있습니다.</string>
+    <string name="InfoPlist_NSPhotoLibraryAddUsageDescription">eid.chat 에서 사진 라이브러리에 이미지를 저장하려고 합니다.</string>
+    <string name="pref_background_notifications_rationale">이메일 서버에 대한 연결을 유지하고 백그라운드에서 메시지를 수신하려면 다음 단계에서 배터리 최적화를 무시하십시오.\n\neid.chat은 리소스를 거의 사용하지 않으며 배터리가 소모되지 않도록 주의합니다.</string>
     <!-- disabling "Reliable service" will hide the maybe annoying permanent-notification with the drawback that new-message-notifications get potentially unreliable -->
-    <string name="perm_enable_bg_reminder_title">Delta Chat이 백그라운드에 있는 동안 메시지를 받으려면 여기를 누르십시오.</string>
-    <string name="perm_enable_bg_already_done">이미 Delta Chat 에서 백그라운드로 메시지를 수신하도록 허용했습니다.\n\n메시지가 여전히 백그라운드로 도착하지 않으면 시스템 설정도 확인하십시오.</string>
+    <string name="perm_enable_bg_reminder_title">eid.chat이 백그라운드에 있는 동안 메시지를 받으려면 여기를 누르십시오.</string>
+    <string name="perm_enable_bg_already_done">이미 eid.chat 에서 백그라운드로 메시지를 수신하도록 허용했습니다.\n\n메시지가 여전히 백그라운드로 도착하지 않으면 시스템 설정도 확인하십시오.</string>
 
     </resources>

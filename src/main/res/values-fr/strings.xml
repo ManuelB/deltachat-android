@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <!-- common strings without special context -->
-    <string name="app_name">Delta Chat</string>
+    <string name="app_name">eid.chat</string>
     <string name="ok">OK</string>
     <string name="cancel">Annuler</string>
     <string name="clear_search">Effacer la recherche</string>
@@ -276,7 +276,7 @@
     <string name="webxdc_perm_ask_location">Autoriser \"%1$s\" à accéder à votre position?</string>
     <!-- The placeholder is replaced by the name of a Mini App that wants to have access to motion/orientation sensors. -->
     <string name="webxdc_perm_ask_sensors">Autoriser \"%1$s\" à accéder aux capteurs de mouvements ?</string>
-    <string name="webxdc_perm_denied_settings">Permissions manquantes pour Delta Chat. Veuillez donner les autorisations nécessaires à Delta Chat dans les paramètres d\'Android.</string>
+    <string name="webxdc_perm_denied_settings">Permissions manquantes pour eid.chat. Veuillez donner les autorisations nécessaires à eid.chat dans les paramètres d\'Android.</string>
     <string name="webxdc_perm_reset">Réinitialiser les permissions</string>
     <string name="home">Accueil</string>
     <string name="games">Jeux</string>
@@ -358,7 +358,7 @@
     <string name="share_invite_link_explain">Toute personne disposant de ce lien peut voir votre profil et démarrer une discussion avec vous. Ne le partagez qu\'avec des personnes en qui vous avez confiance.</string>
     <string name="invite_friends">Inviter des amis</string>
     <!-- %1$s is replaced by the user's invitation link ("https://i.delta.chat/...") -->
-    <string name="invite_friends_text">Contactez-moi sur Delta Chat :\n%1$s</string>
+    <string name="invite_friends_text">Contactez-moi sur eid.chat :\n%1$s</string>
     <string name="menu_copy_selection_to_clipboard">Copier la sélection</string>
     <string name="menu_copy_link_to_clipboard">Copier le lien</string>
     <string name="menu_copy_text_to_clipboard">Copier le texte</string>
@@ -412,7 +412,7 @@
     <string name="title_share_location">Partager la position avec tous les membres du groupe</string>
     <string name="device_talk">Messages de l\'appareil</string>
     <string name="device_talk_subtitle">Messages générés localement</string>
-    <string name="device_talk_explain">Les messages dans cette discussion sont générés localement par votre application Delta Chat. Cela vous permet de recevoir des informations concernant les mises à jour et problèmes rencontrés à l\'utilisation.</string>
+    <string name="device_talk_explain">Les messages dans cette discussion sont générés localement par votre application eid.chat. Cela vous permet de recevoir des informations concernant les mises à jour et problèmes rencontrés à l\'utilisation.</string>
     <string name="device_talk_welcome_message2">Entrez en contact !\n\n🙌 Appuyez sur « code QR » sur l\'écran principal des deux appareils. Sélectionnez « Scanner le code QR » sur l\'un des appareils et positionnez les deux appareils l\'un vers l\'autre\n\n🌍 Si vous n\'êtes pas dans la même pièce, vous pouvez scanner le code QR pendant un appel vidéo ou partager un lien d\'invitation à partir de « Scanner le code QR ».\n\nEnsuite, profitez de votre expérience de messagerie décentralisée ! Contrairement aux autres applications populaires, tout cela sans contrôle centralisé, suivi ou revente à de grandes entreprises de vos données, ni de celles de vos amis, de vos collègues ou de votre famille .</string>
     <string name="edit_contact">Mettre à jour le contact</string>
     <!-- Verb "to pin", making something sticky, not a noun or abbreviation for "pin number". -->
@@ -657,13 +657,13 @@
     <string name="multidevice_this_creates_a_qr_code">Crée un code QR que vous pouvez scanner avec le deuxième appareil pour copier le profil.\n\nAssurez-vous qu\'aucun observateur ou caméra indésirable ne puisse voir la fenêtre suivante.</string>
     <string name="multidevice_install_dc_on_other_device">Installer Delta Chat sur votre autre appareil (https://get.delta.chat)</string>
     <!-- "I Already Have a Profile / Add as Second Device” should be the same text as defined by the keys onboarding_alternative_logins and multidevice_receiver_title -->
-    <string name="multidevice_tap_scan_on_other_device">Lancez Delta Chat, appuyez sur « J\'ai déjà un profil/Ajouter comme deuxième appareil » et scannez le code affiché ici.</string>
+    <string name="multidevice_tap_scan_on_other_device">Lancez eid.chat, appuyez sur « J\'ai déjà un profil/Ajouter comme deuxième appareil » et scannez le code affiché ici.</string>
     <!-- Shown inside a "QR code card" with very limited space; please formulate the text as short as possible therefore. The placeholder will be replaced by the profile name eg. "Scan to set up second device for Alice" -->
     <string name="multidevice_qr_subtitle">Scanner pour configurer un deuxième appareil pour %1$s</string>
     <string name="multidevice_receiver_title">Ajouter comme deuxième appareil</string>
-    <string name="multidevice_open_settings_on_other_device">Sur le premier appareil, ouvrez Delta Chat, allez dans « Paramètres/Ajouter un deuxième appareil » et scannez le code qui s\'affiche</string>
+    <string name="multidevice_open_settings_on_other_device">Sur le premier appareil, ouvrez eid.chat, allez dans « Paramètres/Ajouter un deuxième appareil » et scannez le code qui s\'affiche</string>
     <string name="multidevice_receiver_scanning_ask">Copier le profil de l\'autre appareil sur celui-ci ?</string>
-    <string name="multidevice_receiver_needs_update">Le profil que vous voulez importer provient d\'une version plus récente de Delta Chat.\n\nPour continuer la configuration du deuxième appareil, mettez Delta Chat à jour.</string>
+    <string name="multidevice_receiver_needs_update">Le profil que vous voulez importer provient d\'une version plus récente de eid.chat.\n\nPour continuer la configuration du deuxième appareil, mettez eid.chat à jour.</string>
     <string name="multidevice_abort">Abandonner la configuration du deuxième appareil ?</string>
     <string name="multidevice_abort_will_invalidate_copied_qr">Révoque le code QR copié dans le presse-papiers.</string>
     <string name="multidevice_transfer_done_devicemsg">ℹ️ Profil transféré sur votre deuxième appareil.</string>
@@ -1116,7 +1116,7 @@
 
     <!-- location streaming -->
     <string name="location_streaming_notification_text">Vous partagez actuellement votre localisation</string>
-    <string name="location_rationale">Pour partager votre position en temps réel avec les membres de la discussion, autorisez Delta Chat à utiliser vos données de localisation.\n\nPour que la position en temps réel fonctionne sans interruption, les données de localisation sont utilisées même lorsque l\'application est fermée ou pas en cours d\'utilisation.</string>
+    <string name="location_rationale">Pour partager votre position en temps réel avec les membres de la discussion, autorisez eid.chat à utiliser vos données de localisation.\n\nPour que la position en temps réel fonctionne sans interruption, les données de localisation sont utilisées même lorsque l\'application est fermée ou pas en cours d\'utilisation.</string>
 
     <!-- permissions -->
     <string name="perm_required_title">Autorisation requise</string>
@@ -1126,8 +1126,8 @@
     <string name="perm_explain_access_to_mic_denied">Pour envoyer des messages audio, rendez-vous dans les paramètres de l\'application ou du système, sélectionnez « Autorisations » ou « Sécurité et confidentialité », et activez « Microphone ».</string>
     <string name="perm_explain_access_to_storage_denied">Pour recevoir ou envoyer des fichiers, aller dans les Paramètres de l\'application, sélectionner \"Autorisations\" et autoriser \"Stockage\".</string>
     <string name="perm_explain_access_to_location_denied">Pour joindre une position, aller au menu paramètres de l\'application, sélectionnez \"Autorisations\" et activez \"Position\".</string>
-    <string name="perm_explain_access_to_notifications_denied">Pour recevoir les notifications, accédez à \"Paramètres système / Applications / Delta Chat\" et activez les \"Notifications\".</string>
-    <string name="perm_explain_local_network_denied">Delta Chat a besoin de la permission \"Appareil à proximité\" pour se connecter à des appareils sur le réseau local. Vous pouvez la définir dans Applications / Delta Chat / Autorisations.</string>
+    <string name="perm_explain_access_to_notifications_denied">Pour recevoir les notifications, accédez à \"Paramètres système / Applications / eid.chat\" et activez les \"Notifications\".</string>
+    <string name="perm_explain_local_network_denied">eid.chat a besoin de la permission \"Appareil à proximité\" pour se connecter à des appareils sur le réseau local. Vous pouvez la définir dans Applications / eid.chat / Autorisations.</string>
 
     <!-- ImageEditorHud -->
     <string name="ImageEditorHud_draw_anywhere_to_blur">Dessinez n\'importe où pour flouter</string>
@@ -1139,7 +1139,7 @@
     <string name="ImageEditorHud_flip">Tourner</string>
     <string name="ImageEditorHud_rotate">Pivoter</string>
 
-    <string name="welcome_desktop">Bienvenue sur Delta Chat</string>
+    <string name="welcome_desktop">Bienvenue sur eid.chat</string>
     <string name="global_menu_preferences_language_desktop">Choisissez la langue...</string>
     <!-- The "File" menu in desktop apps. For referring to a file or document object (manual.pdf, readme.txt and so on), see the strings "file" or "files" -->
     <string name="global_menu_file_desktop">Fichier</string>
@@ -1158,8 +1158,8 @@
     <string name="delta_chat_homepage">Page d\'accueil de Delta Chat</string>
     <string name="contribute">Contribuer</string>
     <string name="global_menu_help_report_desktop">Signaler un problème</string>
-    <string name="global_menu_help_about_desktop">À propos de Delta Chat</string>
-    <string name="global_menu_file_open_desktop">Ouvrir Delta Chat</string>
+    <string name="global_menu_help_about_desktop">À propos de eid.chat</string>
+    <string name="global_menu_file_open_desktop">Ouvrir eid.chat</string>
     <string name="global_menu_minimize_to_tray">Minimiser</string>
     <string name="no_account_selected">Sélectionnez un profil, ou créez un nouveau profil.</string>
     <string name="no_chat_selected_suggestion_desktop">Sélectionner une discussion ou en créer une nouvelle</string>
@@ -1179,9 +1179,9 @@
     <string name="message_detail_received_desktop">Reçu</string>
     <string name="menu.view.developer.open.log.folder">Ouvrir le dossier Journal</string>
     <string name="menu.view.developer.open.current.log.file">Ouvrir le fichier Journal courant</string>
-    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">L\'icône système ne peut pas être enlevé car Delta Chat a été démarré avec l\'option --minimized.</string>
+    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">L\'icône système ne peut pas être enlevé car eid.chat a été démarré avec l\'option --minimized.</string>
     <string name="show_window">Afficher la fenêtre</string>
-    <string name="data_found_other_installation_message">Les profils d\'une autre installation de Delta Chat ne sont pas accessibles - différentes installations ne sauvegardent pas leurs données au même endroit.\n\nPour garder vos profils existants :\n1. Quittez maintenant l\'application\n2. Ouvrez l\'autre installation - si nécessaire, réinstallez la depuis %1$s\n3. Exportez une sauvegarde de chaque profil dans \"Paramètres/Discussions\"\n4. Relancez cette version\n5. Restaurez les sauvegardes en passant par \"Ajouter un profil > J\'ai déjà un profil\"\n\nContinuer sans vos profils existants ?</string>
+    <string name="data_found_other_installation_message">Les profils d\'une autre installation de eid.chat ne sont pas accessibles - différentes installations ne sauvegardent pas leurs données au même endroit.\n\nPour garder vos profils existants :\n1. Quittez maintenant l\'application\n2. Ouvrez l\'autre installation - si nécessaire, réinstallez la depuis %1$s\n3. Exportez une sauvegarde de chaque profil dans \"Paramètres/Discussions\"\n4. Relancez cette version\n5. Restaurez les sauvegardes en passant par \"Ajouter un profil > J\'ai déjà un profil\"\n\nContinuer sans vos profils existants ?</string>
 
     <!-- title of the "keybindings" dialog (for the keybindings names as such, where possible the normal command strings are used) -->
     <string name="keybindings">Raccourcis clavier</string>
@@ -1231,19 +1231,19 @@
     <!-- use the same translation for "Shortcuts" as the system is using, often the term "Shortcut" stays untranslated; check eg. how the "Shortcuts" system app is called in your locale -->
     <string name="shortcuts_widget_title">Raccourcis</string>
     <!-- use the same translation for "Widget" as the system is using; often the term "Widget" stays untranslated -->
-    <string name="shortcuts_widget_description">Utiliser la fonction « Ajouter au Widget » de Delta Chat pour ajouter des éléments</string>
+    <string name="shortcuts_widget_description">Utiliser la fonction « Ajouter au Widget » de eid.chat pour ajouter des éléments</string>
     <!-- use the same translation for "Widget" as the system is using; often the term "Widget" stays untranslated -->
     <string name="remove_from_widget">Retirer du Widget</string>
     <!-- use the same translation for "Widget" as the system is using; often the term "Widget" stays untranslated -->
     <string name="add_to_widget">Ajouter au Widget</string>
     <!-- iOS permissions, copy from "deltachat-ios/Info.plist", which is used on missing translations in "deltachat-ios/LANG.lproj/InfoPlist.strings" -->
-    <string name="InfoPlist_NSCameraUsageDescription">Delta Chat utilise votre appareil photo pour prendre des photos et des vidéos et les envoyer, ainsi que pour scanner des QR codes.</string>
-    <string name="InfoPlist_NSLocationAlwaysAndWhenInUseUsageDescription">Delta Chat a besoin de votre autorisation pour partager votre position pour la durée d\'activation du partage de position.</string>
-    <string name="InfoPlist_NSLocationWhenInUseUsageDescription">Delta Chat a besoin de votre autorisation pour partager votre position pour la durée d\'activation du partage de position.</string>
-    <string name="InfoPlist_NSMicrophoneUsageDescription">Delta Chat utilise votre micro pour enregistrer et envoyer des messages vocaux et des vidéos.</string>
-    <string name="InfoPlist_NSPhotoLibraryUsageDescription">Delta Chat vous laisse choisir quelles photos envoyer de votre photothèque. </string>
-    <string name="InfoPlist_NSPhotoLibraryAddUsageDescription">Delta Chat veut enregistrer les images dans votre bibliothèque photo.</string>
-    <string name="InfoPlist_NSFaceIDUsageDescription">Delta Chat peut utiliser Face ID pour protéger votre profil local, la création de sauvegardes et la configuration d\'un deuxième appareil.</string>
+    <string name="InfoPlist_NSCameraUsageDescription">eid.chat utilise votre appareil photo pour prendre des photos et des vidéos et les envoyer, ainsi que pour scanner des QR codes.</string>
+    <string name="InfoPlist_NSLocationAlwaysAndWhenInUseUsageDescription">eid.chat a besoin de votre autorisation pour partager votre position pour la durée d\'activation du partage de position.</string>
+    <string name="InfoPlist_NSLocationWhenInUseUsageDescription">eid.chat a besoin de votre autorisation pour partager votre position pour la durée d\'activation du partage de position.</string>
+    <string name="InfoPlist_NSMicrophoneUsageDescription">eid.chat utilise votre micro pour enregistrer et envoyer des messages vocaux et des vidéos.</string>
+    <string name="InfoPlist_NSPhotoLibraryUsageDescription">eid.chat vous laisse choisir quelles photos envoyer de votre photothèque. </string>
+    <string name="InfoPlist_NSPhotoLibraryAddUsageDescription">eid.chat veut enregistrer les images dans votre bibliothèque photo.</string>
+    <string name="InfoPlist_NSFaceIDUsageDescription">eid.chat peut utiliser Face ID pour protéger votre profil local, la création de sauvegardes et la configuration d\'un deuxième appareil.</string>
 
     <!-- android specific strings, developers: please take care to remove strings that are no longer used! -->
     <string name="pref_instant_delivery"> Distribution immédiate</string>
@@ -1252,10 +1252,10 @@
     <string name="pref_reliable_service">Forcer la connexion en arrière-plan</string>
     <string name="pref_reliable_service_explain">Entraîne une notification permanente.</string>
 
-    <string name="pref_background_notifications_rationale">Pour maintenir une connexion constante et recevoir les messages en arrière-plan, ignorez les optimisations de batterie à l\'étape suivante.\n\nDelta Chat utilise peu de ressources et prend soin d’économiser votre batterie.</string>
+    <string name="pref_background_notifications_rationale">Pour maintenir une connexion constante et recevoir les messages en arrière-plan, ignorez les optimisations de batterie à l\'étape suivante.\n\neid.chat utilise peu de ressources et prend soin d’économiser votre batterie.</string>
     <!-- disabling "Reliable service" will hide the maybe annoying permanent-notification with the drawback that new-message-notifications get potentially unreliable -->
-    <string name="perm_enable_bg_reminder_title">Cliquez ici pour recevoir des messages lorsque Delta Chat est en arrière-plan.</string>
-    <string name="perm_enable_bg_already_done">Vous avez déjà autorisé Delta Chat à recevoir des messages en arrière plan.\n\nSi vous ne les recevez toujours pas, vérifiez les paramètres de votre système.</string>
+    <string name="perm_enable_bg_reminder_title">Cliquez ici pour recevoir des messages lorsque eid.chat est en arrière-plan.</string>
+    <string name="perm_enable_bg_already_done">Vous avez déjà autorisé eid.chat à recevoir des messages en arrière plan.\n\nSi vous ne les recevez toujours pas, vérifiez les paramètres de votre système.</string>
 
     <!-- device messages for updates -->
     <string name="update_2_6">Découvrez les nouveautés !\n\n🌐 Vos messages voyagent plus intelligemment : avec plusieurs relais, si l\'un d\'entre eux tombe vos messages ne seront pas bloqués\n\n📞 Les appels ne sont plus une fonctionnalité expérimentale\n\n📢 Les canaux deviennent interactifs avec des réactions\n\n✍️ Ajoutez une description à chaque discussion, pour plus de clarté\n\n👌 Les images envoyés sont de meilleure qualité\n\n🔵 Marquez vos discussions comme \"non lues\" pour ne pas les oublier</string>
@@ -1269,5 +1269,5 @@
     <!-- The placeholder will be replaced by a version name, e.g. "Downloading v2.50.0 …" -->
     <string name="update_downloading">Téléchargement de %1$s …</string>
     <string name="update_now">Mettre à jour maintenant</string>
-    <string name="update_install_permission_explain">Pour installer la mise à jour, veuillez d\'abord, dans les paramètres systèmes, autoriser Delta Chat à installer des applications.</string>
+    <string name="update_install_permission_explain">Pour installer la mise à jour, veuillez d\'abord, dans les paramètres systèmes, autoriser eid.chat à installer des applications.</string>
 </resources>
