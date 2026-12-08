@@ -21,7 +21,7 @@
         android:ellipsize="none"
         style="@style/Signal.Text.Body"
         android:text="00:00.0"
-        android:textColor="?conversation_item_outgoing_text_primary_color"
+        android:textColor="?attr/eid_text_primary"
         android:singleLine="true"
         android:visibility="gone"
         tools:visibility="visible" />

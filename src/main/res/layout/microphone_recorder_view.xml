@@ -37,7 +37,7 @@
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="10dp"
             android:contentDescription="@string/lock_recording"
-            android:tint="?conversation_item_outgoing_text_primary_color"
+            android:tint="?attr/eid_text_primary"
             app:srcCompat="@drawable/ic_lock" />
 
         <androidx.appcompat.widget.AppCompatImageView
@@ -46,7 +46,7 @@
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="6dp"
             android:contentDescription="@string/lock_recording"
-            android:tint="?conversation_item_outgoing_text_primary_color"
+            android:tint="?attr/eid_text_primary"
             app:srcCompat="@drawable/ic_chevron_up" />
     </LinearLayout>
 
