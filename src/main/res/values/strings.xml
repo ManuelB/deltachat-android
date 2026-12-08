@@ -1526,4 +1526,34 @@
     <string name="eid_identity_va_summary">Proof with a driver\'s license or ID card of Virginia</string>
     <string name="eid_identity_privacy">Your contacts only see that your name is verified and with which proof. The data of your ID stays on this device.</string>
     <string name="eid_send">Send</string>
+    <string name="eid_nav_agents">AI Agent</string>
+    <string name="eid_agent_setup_title">Set up your agent</string>
+    <string name="eid_agent_setup_text">An agent acts for you within the limits you give it. Above the limit it asks you.</string>
+    <string name="eid_agent_setup_button">Set Up Agent</string>
+    <string name="eid_agent_default_name">Shopping</string>
+    <string name="eid_agent_default_purpose">Orders and pays for groceries</string>
+    <string name="eid_agent_name">Name</string>
+    <string name="eid_agent_purpose">What the agent is for</string>
+    <string name="eid_agent_limit_payment">Limit per payment in €</string>
+    <string name="eid_agent_limit_month">Limit per month in €</string>
+    <string name="eid_agent_invalid">Enter a name and two amounts; the limit per payment must not be above the limit per month.</string>
+    <string name="eid_agent_mode_active">Active</string>
+    <string name="eid_agent_mode_ask">Always asks</string>
+    <string name="eid_agent_mode_paused">Paused</string>
+    <string name="eid_agent_mode_active_hint">Pays up to the limit without asking</string>
+    <string name="eid_agent_mode_ask_hint">Every payment needs your approval</string>
+    <string name="eid_agent_mode_paused_hint">The agent does nothing</string>
+    <!-- %1$s and %2$s are amounts, e.g. "86 € of 200 € this month" -->
+    <string name="eid_agent_spent_of_month">%1$s of %2$s this month</string>
+    <string name="eid_agent_per_payment">Per payment</string>
+    <string name="eid_agent_per_payment_hint">Above it the agent asks you</string>
+    <string name="eid_agent_per_month">Per month</string>
+    <string name="eid_agent_mode_label">Mode</string>
+    <string name="eid_agent_apply">Apply</string>
+    <string name="eid_agent_edit">Edit</string>
+    <string name="eid_agent_remove">Remove</string>
+    <string name="eid_agent_remove_confirm">Remove the agent and its limits from this profile?</string>
+    <string name="eid_agent_note_title">The agent cannot pay yet</string>
+    <string name="eid_agent_note_text">You set its rules here. Paying on its own and a key of its own, signed with your eID, are not part of the app yet.</string>
+    <string name="eid_agent_open_url">Open this address in the browser?</string>
 </resources>

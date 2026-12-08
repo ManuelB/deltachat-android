@@ -51,4 +51,23 @@
             android:focusable="false"
             android:text="@string/eid_nav_payments" />
     </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/eid_nav_agents"
+        style="@style/Eid.NavItem"
+        android:layout_marginStart="4dp"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/Eid.NavItem"
+            android:layout_width="wrap_content"
+            android:layout_weight="0"
+            android:background="@null"
+            android:clickable="false"
+            android:drawableStart="@drawable/eid_ic_agent"
+            app:drawableTint="@color/eid_nav_item_text"
+            android:duplicateParentState="true"
+            android:focusable="false"
+            android:text="@string/eid_nav_agents" />
+    </LinearLayout>
 </LinearLayout>

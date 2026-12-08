@@ -6,18 +6,20 @@ import android.view.View;
 import androidx.annotation.NonNull;
 import org.thoughtcrime.securesms.ConversationListActivity;
 import org.thoughtcrime.securesms.R;
+import org.thoughtcrime.securesms.agents.AgentsActivity;
 import org.thoughtcrime.securesms.payments.WalletActivity;
 import org.thoughtcrime.securesms.util.ViewUtil;
 
 /**
  * The bottom navigation of the main screens, see the layout {@code eid_bottom_nav}: the chats and
- * the wallet.
+ * the wallet and the AI agent.
  */
 public final class EidBottomNav {
 
   public enum Tab {
     CONTACTS,
-    PAYMENTS
+    PAYMENTS,
+    AGENTS
   }
 
   private EidBottomNav() {}
@@ -39,6 +41,8 @@ public final class EidBottomNav {
     View payments = nav.findViewById(R.id.eid_nav_payments);
     contacts.setSelected(selected == Tab.CONTACTS);
     payments.setSelected(selected == Tab.PAYMENTS);
+    View agents = nav.findViewById(R.id.eid_nav_agents);
+    agents.setSelected(selected == Tab.AGENTS);
 
     contacts.setOnClickListener(
         v -> {
@@ -53,9 +57,24 @@ public final class EidBottomNav {
     payments.setOnClickListener(
         v -> {
           if (selected != Tab.PAYMENTS) {
-            activity.startActivity(new Intent(activity, WalletActivity.class));
-            activity.overridePendingTransition(0, 0);
+            open(activity, selected, WalletActivity.class);
           }
         });
+    agents.setOnClickListener(
+        v -> {
+          if (selected != Tab.AGENTS) {
+            open(activity, selected, AgentsActivity.class);
+          }
+        });
+  }
+
+  /** Opens another main screen; only the chats stay below it. */
+  private static void open(
+      @NonNull Activity activity, @NonNull Tab selected, @NonNull Class<?> target) {
+    activity.startActivity(new Intent(activity, target));
+    if (selected != Tab.CONTACTS) {
+      activity.finish();
+    }
+    activity.overridePendingTransition(0, 0);
   }
 }

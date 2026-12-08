@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingLeft="24dp"
+    android:paddingTop="8dp"
+    android:paddingRight="24dp">
+
+    <EditText
+        android:id="@+id/agent_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/eid_agent_name"
+        android:inputType="textCapSentences"
+        android:maxLength="40" />
+
+    <EditText
+        android:id="@+id/agent_purpose"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/eid_agent_purpose"
+        android:inputType="textCapSentences"
+        android:maxLength="120" />
+
+    <EditText
+        android:id="@+id/agent_limit_payment"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/eid_agent_limit_payment"
+        android:inputType="numberDecimal"
+        android:digits="0123456789.," />
+
+    <EditText
+        android:id="@+id/agent_limit_month"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/eid_agent_limit_month"
+        android:inputType="numberDecimal"
+        android:digits="0123456789.," />
+</LinearLayout>

@@ -1,0 +1,69 @@
+/* The components of openui.js in the eid.chat design. */
+:root {
+  --page: #F2F2F7; --card: #FFFFFF; --ink: #100030; --muted: #5D5D63; --primary: #5F29EF;
+  --primary-text: #5F29EF; --lavender: #EBE3FC; --tint-text: #350791; --yellow: #F7EA5A;
+  --yellow-light: #FCF7CE; --hairline: rgba(16, 0, 48, .12); --text: #100030;
+}
+body.dark {
+  --page: #0B0914; --card: #1A1724; --muted: #A9A5B8; --primary-text: #B79CFF;
+  --lavender: #2A2440; --tint-text: #D9CCFF; --hairline: rgba(255, 255, 255, .14); --text: #FFFFFF;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--page); color: var(--text);
+  font-family: Roboto, sans-serif; font-size: 15px; line-height: 20px; }
+#app { padding: 4px 20px 128px; }
+.stack { display: flex; }
+.stack.column { flex-direction: column; }
+.stack.row { flex-direction: row; }
+.stack.row > * { flex: 1; min-width: 0; }
+.gap-none { gap: 0; } .gap-s { gap: 8px; } .gap-m { gap: 12px; } .gap-l { gap: 16px; }
+.card { background: var(--card); border-radius: 20px; padding: 16px; display: flex;
+  flex-direction: column; gap: 12px; }
+.card.highlight { background: var(--yellow); color: #100030; border-radius: 28px; padding: 20px; }
+.card.highlight .muted { color: #100030; }
+.card.ink { background: #100030; color: #FFFFFF; }
+.card.ink .muted { color: rgba(255, 255, 255, .72); }
+.card.tint { background: var(--lavender); color: var(--tint-text); }
+.card-header .line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.title { font-weight: 700; font-size: 16px; }
+h2 { margin: 0; font-size: 22px; line-height: 26px; font-weight: 700; }
+.header { display: flex; flex-direction: column; gap: 4px; }
+.muted { color: var(--muted); font-size: 13px; line-height: 18px; }
+.small { font-size: 12px; line-height: 16px; }
+.text.title { font-size: 18px; }
+.text.overline { font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--muted); }
+.text.body, .description { white-space: pre-wrap; }
+.tag { flex: none; font-weight: 700; font-size: 11px; line-height: 14px; padding: 4px 8px;
+  border-radius: 999px; background: var(--page); color: var(--muted); }
+.tag.primary { background: var(--lavender); color: var(--tint-text); }
+.tag.highlight { background: var(--yellow); color: #100030; }
+.callout { border-radius: 20px; padding: 16px; background: var(--lavender); color: var(--tint-text);
+  display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 18px; }
+.callout.warning { background: var(--yellow-light); color: #100030; }
+.callout .title { font-size: 14px; }
+.progress { display: flex; flex-direction: column; gap: 6px; }
+.progress .bar { height: 4px; border-radius: 999px; background: var(--page); overflow: hidden; }
+.progress .fill { height: 4px; border-radius: 999px; background: var(--primary); }
+.stat { gap: 4px; }
+.stat .value { font-size: 22px; line-height: 26px; font-weight: 700; }
+.buttons { display: flex; gap: 8px; }
+.buttons.column { flex-direction: column; }
+.buttons.row > * { flex: 1; min-width: 0; }
+.button { height: 44px; border: none; border-radius: 999px; padding: 0 20px; font: inherit;
+  font-weight: 700; font-size: 14px; background: var(--primary); color: #FFFFFF; }
+.button:active { opacity: .7; }
+.button.secondary { background: transparent; color: var(--text); border: 1.5px solid var(--text); }
+.card.highlight .button.secondary { color: #100030; border-color: #100030; }
+.button.highlight { background: var(--yellow); color: #100030; }
+.button.ink { background: #100030; color: #FFFFFF; }
+body.dark .button.ink { background: #FFFFFF; color: #100030; }
+.button.text, .link { background: transparent; color: var(--primary-text); border: none;
+  font: inherit; font-weight: 700; padding: 0; text-align: start; }
+.table-card { padding: 4px 0; }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th { text-align: start; font-size: 12px; color: var(--muted); padding: 10px 16px; }
+.table td { padding: 10px 16px; border-top: 1px solid var(--hairline); }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field input, .field select { height: 44px; border-radius: 14px; border: 1px solid var(--hairline);
+  background: var(--card); color: var(--text); font: inherit; padding: 0 12px; }
