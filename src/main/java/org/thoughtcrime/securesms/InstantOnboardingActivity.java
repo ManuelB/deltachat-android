@@ -58,9 +58,7 @@ import org.thoughtcrime.securesms.qr.RegistrationQrActivity;
 import org.thoughtcrime.securesms.relay.EditRelayActivity;
 import org.thoughtcrime.securesms.relay.RelayListActivity;
 import org.thoughtcrime.securesms.scribbles.ScribbleActivity;
-import org.thoughtcrime.securesms.util.IntentUtils;
 import org.thoughtcrime.securesms.util.Prefs;
-import org.thoughtcrime.securesms.util.TextUtil;
 import org.thoughtcrime.securesms.util.Util;
 import org.thoughtcrime.securesms.util.ViewUtil;
 import org.thoughtcrime.securesms.util.views.ProgressDialog;
@@ -379,9 +377,11 @@ public class InstantOnboardingActivity extends BaseActionBarActivity
     // add padding to avoid content hidden behind system bars
     ViewUtil.applyWindowInsets(findViewById(R.id.container));
 
-    privacyPolicyBtn.setText(TextUtil.markAsExternal(getString(R.string.privacy_policy)));
-    final String URL = "https://delta.chat/privacy";
-    privacyPolicyBtn.setOnClickListener(view -> IntentUtils.showInBrowser(this, URL));
+    privacyPolicyBtn.setText(R.string.privacy_policy);
+    privacyPolicyBtn.setOnClickListener(
+        view -> LegalActivity.show(this, LegalActivity.PRIVACY_POLICY));
+    TextView termsBtn = findViewById(R.id.terms_of_service_button);
+    termsBtn.setOnClickListener(view -> LegalActivity.show(this, LegalActivity.TERMS_OF_SERVICE));
 
     findViewById(R.id.signup_button).setOnClickListener(view -> createProfile());
 

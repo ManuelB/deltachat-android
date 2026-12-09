@@ -558,8 +558,12 @@ public class ConversationItem extends BaseConversationItem {
     if (messageRecord.getType() == DcMsg.DC_MSG_CALL || text.isEmpty()) {
       bodyText.setVisibility(View.GONE);
     } else {
+      // the chat with oneself is the chat with the agent
       SpannableStringBuilder spannable =
-          Linkifier.linkify(new SpannableStringBuilder(text), batchSelected.isEmpty());
+          Linkifier.linkify(
+              new SpannableStringBuilder(text),
+              batchSelected.isEmpty(),
+              dcChat != null && dcChat.isSelfTalk());
       bodyText.setText(spannable);
       bodyText.setVisibility(View.VISIBLE);
 

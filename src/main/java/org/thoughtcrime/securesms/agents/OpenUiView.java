@@ -6,6 +6,7 @@ import android.os.SystemClock;
 import android.util.AttributeSet;
 import android.util.Log;
 import android.view.MotionEvent;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.webkit.JavascriptInterface;
@@ -47,6 +48,12 @@ public class OpenUiView extends WebView {
 
   private boolean pageReady;
   private long lastTouch;
+  private float downX;
+  private float downY;
+
+  /** Whether the finger went down on something that scrolls sideways, e.g. a wide table. */
+  private volatile boolean touchScrollsSideways;
+
   private boolean embedded;
   private @Nullable String program;
   private @Nullable Listener listener;
@@ -112,6 +119,22 @@ public class OpenUiView extends WebView {
   @Override
   public boolean dispatchTouchEvent(MotionEvent event) {
     lastTouch = SystemClock.uptimeMillis();
+    if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+      touchScrollsSideways = false;
+      downX = event.getX();
+      downY = event.getY();
+    } else if (event.getActionMasked() == MotionEvent.ACTION_MOVE && touchScrollsSideways) {
+      // a swipe to the side over a wide table scrolls the table: the list of the chat must not
+      // take it for a swipe on the message
+      float dx = Math.abs(event.getX() - downX);
+      float dy = Math.abs(event.getY() - downY);
+      if (dx > dy && dx > ViewConfiguration.get(getContext()).getScaledTouchSlop() / 2f) {
+        ViewParent parent = getParent();
+        if (parent != null) {
+          parent.requestDisallowInterceptTouchEvent(true);
+        }
+      }
+    }
     return super.dispatchTouchEvent(event);
   }
 
@@ -179,6 +202,11 @@ public class OpenUiView extends WebView {
               Log.w(TAG, "Cannot read the action", e);
             }
           });
+    }
+
+    @JavascriptInterface
+    public void onTouch(boolean scrollsSideways) {
+      touchScrollsSideways = scrollsSideways;
     }
 
     @JavascriptInterface

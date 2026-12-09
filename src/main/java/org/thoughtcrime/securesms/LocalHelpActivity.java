@@ -77,11 +77,6 @@ public class LocalHelpActivity extends WebViewActivity {
       item.setTitle(TextUtil.markAsExternal(getString(R.string.delta_chat_homepage)));
     }
 
-    item = menu.findItem(R.id.privacy_policy);
-    if (item != null) {
-      item.setTitle(TextUtil.markAsExternal(getString(R.string.privacy_policy)));
-    }
-
     item = menu.findItem(R.id.contribute);
     if (item != null) {
       item.setTitle(TextUtil.markAsExternal(getString(R.string.contribute)));
@@ -106,7 +101,10 @@ public class LocalHelpActivity extends WebViewActivity {
       openOnlineUrl("https://delta.chat");
       return true;
     } else if (itemId == R.id.privacy_policy) {
-      openOnlineUrl("https://delta.chat/privacy");
+      LegalActivity.show(this, LegalActivity.PRIVACY_POLICY);
+      return true;
+    } else if (itemId == R.id.terms_of_service) {
+      LegalActivity.show(this, LegalActivity.TERMS_OF_SERVICE);
       return true;
     } else if (itemId == R.id.contribute) {
       openOnlineUrl("https://delta.chat/contribute");

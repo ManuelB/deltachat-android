@@ -69,6 +69,8 @@ public class ApplicationPreferencesActivity extends PassphraseRequiredActionBarA
   private static final String PREFERENCE_CATEGORY_CONNECTIVITY = "preference_category_connectivity";
   private static final String PREFERENCE_CATEGORY_DONATE = "preference_category_donate";
   private static final String PREFERENCE_CATEGORY_HELP = "preference_category_help";
+  private static final String PREFERENCE_CATEGORY_TERMS = "preference_category_terms";
+  private static final String PREFERENCE_CATEGORY_PRIVACY = "preference_category_privacy";
 
   public static final int REQUEST_CODE_SET_BACKGROUND = 11;
 
@@ -203,6 +205,10 @@ public class ApplicationPreferencesActivity extends PassphraseRequiredActionBarA
 
       this.findPreference(PREFERENCE_CATEGORY_HELP)
           .setOnPreferenceClickListener(new CategoryClickListener(PREFERENCE_CATEGORY_HELP));
+      this.findPreference(PREFERENCE_CATEGORY_TERMS)
+          .setOnPreferenceClickListener(new CategoryClickListener(PREFERENCE_CATEGORY_TERMS));
+      this.findPreference(PREFERENCE_CATEGORY_PRIVACY)
+          .setOnPreferenceClickListener(new CategoryClickListener(PREFERENCE_CATEGORY_PRIVACY));
 
       DcHelper.getEventCenter(getActivity())
           .addObserver(DcContext.DC_EVENT_CONNECTIVITY_CHANGED, this);
@@ -334,6 +340,12 @@ public class ApplicationPreferencesActivity extends PassphraseRequiredActionBarA
             break;
           case PREFERENCE_CATEGORY_HELP:
             startActivity(new Intent(getActivity(), LocalHelpActivity.class));
+            break;
+          case PREFERENCE_CATEGORY_TERMS:
+            LegalActivity.show(requireActivity(), LegalActivity.TERMS_OF_SERVICE);
+            break;
+          case PREFERENCE_CATEGORY_PRIVACY:
+            LegalActivity.show(requireActivity(), LegalActivity.PRIVACY_POLICY);
             break;
           default:
             throw new AssertionError();

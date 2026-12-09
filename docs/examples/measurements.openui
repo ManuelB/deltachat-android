@@ -1,0 +1,13 @@
+root = Stack([Header("Messreihe 2026", "Beispieldaten"), Tabs([Tab("Zusammenhang", [sc, ln]), Tab("Verteilung", [hi, bx, eb]), Tab("Flüsse", [sk])])])
+xs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+ya = [2.1, 3.9, 6.2, 7.8, 10.1, 12.2, 13.8, 16.1, 18.3, 19.7, 22.4, 23.8]
+yb = [1.6, 2.9, 3.3, 5.2, 5.1, 7.4, 7.0, 9.6, 9.1, 11.8, 11.2, 13.9]
+sc = ScatterChart([Points("Probe A", xs, ya), Points("Probe B", xs, yb)], "linear", "Dosis und Wirkung", "Dosis in mg", "Wirkung")
+ln = LineChart(["Jan", "Feb", "Mrz", "Apr", "Mai", "Jun"], [Series("Umsatz", [120, 135, 128, 150, 162, 171], [8, 6, 9, 7, 10, 8])], "line", "Umsatz mit Trend", "linear")
+kontrolle = [4.8, 5.1, 5.3, 4.9, 5.0, 5.6, 4.4, 5.2, 5.0, 4.7, 5.4, 5.1, 4.9, 5.3, 5.8, 4.6, 5.0, 5.2, 4.5, 5.1, 5.5, 4.9, 5.0, 4.8, 5.2, 5.7, 4.3, 5.1, 5.0, 4.9, 5.3, 5.2, 4.7, 5.4, 5.0, 6.1, 4.8, 5.1, 4.9, 5.2]
+dosis1 = [5.8, 6.1, 6.3, 5.9, 6.6, 6.0, 6.4, 6.2, 5.7, 6.5, 6.1, 6.9]
+dosis2 = [6.9, 7.4, 7.1, 7.8, 7.2, 6.5, 7.6, 7.3, 7.0, 7.5, 8.9, 7.2]
+hi = Histogram(kontrolle, null, "normal", "Messwerte der Kontrolle", "pH-Wert")
+bx = BoxPlot(["Kontrolle", "Dosis 1", "Dosis 2"], [kontrolle, dosis1, dosis2], "Verteilung je Gruppe", "pH-Wert")
+eb = BarChart(["Kontrolle", "Dosis 1", "Dosis 2"], [Series("Mittelwert", [kontrolle, dosis1, dosis2])], "grouped", "Mittelwert ± Standardabweichung")
+sk = Sankey([Flow("Solar", "Strom", 40), Flow("Wind", "Strom", 55), Flow("Gas", "Strom", 25), Flow("Gas", "Wärme", 60), Flow("Strom", "Haushalte", 50), Flow("Strom", "Industrie", 70), Flow("Wärme", "Haushalte", 45), Flow("Wärme", "Industrie", 15)], "Energiefluss", "TWh")

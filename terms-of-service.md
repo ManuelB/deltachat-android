@@ -18,7 +18,8 @@ Managing directors: Manuel Blechschmidt, David Matthaei
 The source code of the app is free software under the GNU General Public License, version 3 or
 later. That license governs your rights to the code and is not restricted by these terms.
 
-How personal data is handled is described in the [privacy policy](privacy-policy.md).
+How personal data is handled is described in the [privacy policy](privacy-policy.md). Both texts
+can be read in the app at any time under Settings.
 
 ## 2. What the app is
 
@@ -78,8 +79,9 @@ when the person is not identified or the wallet is not confirmed. The warnings a
 rest on data from third parties and from the other side and can be incomplete; the decision to
 pay is yours.
 
-**Networks and assets of third parties.** The Solana network is operated by its participants, and
-EURC is issued by Circle. We do not operate, issue or control either. We are not responsible for
+**Networks and assets of third parties.** The Solana network is operated by its participants.
+Tokens such as EURC are issued by their issuers (EURC by Circle), who can also freeze or redeem
+them under their own terms. We do not operate, issue or control either. We are not responsible for
 failures, fees, forks or changes of the network, for the acts of the issuer of an asset, or for
 the value of an asset. Fees of the network are paid to the network, not to us.
 
@@ -89,12 +91,21 @@ legal advice. You are responsible for the taxes on what you do with your assets.
 
 ## 8. Buying and selling digital assets
 
-Where the app offers to buy or sell digital assets for money, the service is provided by a third
-party such as MoonPay. For this you conclude a contract with the provider under its terms; we are
-not a party to it. The provider decides whether it accepts you as a customer and carries out the
-identity checks required by law. Prices, fees and limits are set and shown by the provider. The
-service may be unavailable in some countries. Questions and complaints about a purchase or sale
-are to be addressed to the provider.
+Where the app offers to buy digital assets for money or to sell them for money, the service is not
+provided by us but by an independent payment or crypto-asset service provider ("exchange
+provider"). Which exchange providers are offered can differ by country and can change; we may add,
+replace or remove them. Before you are handed over, the app names the exchange provider and links
+to its terms.
+
+For a purchase or sale you conclude a contract with the exchange provider under its terms; we are
+not a party to it and do not receive or hold the money or the assets at any time. The exchange
+provider decides whether it accepts you as a customer and carries out the identity checks required
+by law. Prices, exchange rates, fees and limits are set and shown by the exchange provider. A
+right of withdrawal, refunds and chargebacks are governed by its terms and the law that applies to
+it. The service may be unavailable in some countries.
+
+Naming an exchange provider in the app is not a recommendation of its prices or of an asset.
+Questions and complaints about a purchase or sale are to be addressed to the exchange provider.
 
 ## 9. AI agent
 
@@ -117,7 +128,8 @@ You may not use the app
 ## 11. Costs
 
 We provide the app free of charge. Third parties may charge for their services: your mobile
-provider, a relay, the blockchain network and the provider through which you buy or sell assets.
+provider, a relay, the blockchain network and the exchange provider through which you buy or sell
+assets.
 
 ## 12. Names and credits
 

@@ -1551,6 +1551,8 @@
     <string name="eid_agent_mode_label">Mode</string>
     <string name="eid_agent_apply">Apply</string>
     <string name="eid_agent_edit">Edit</string>
+    <string name="eid_terms_of_service">Terms of Service</string>
+    <string name="eid_legal_onboarding">By creating a profile you accept the terms of service. The privacy policy explains what happens with your data.</string>
     <string name="eid_agent_remove">Remove</string>
     <string name="eid_agent_remove_confirm">Remove the agent and its limits from this profile?</string>
     <string name="eid_agent_note_title">The agent cannot pay yet</string>

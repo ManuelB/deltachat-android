@@ -57,7 +57,12 @@ message, across the width of the screen:
 
 - **Charts**: bars (grouped, stacked, horizontal), lines, areas, pies and donuts. Tapping a bar,
   point or slice names its value.
-- **Tables**: plain tables, tables of records and pivot tables with totals.
+- **Scientific charts**: scatter plots, histograms, box plots, bars and lines with the standard
+  deviation as error bars, and Sankey diagrams. Models are fitted in the app: trend lines (linear,
+  polynomial, exponential, logarithmic, power) with their equation and R², and a normal or
+  log-normal distribution or a kernel density over a histogram.
+- **Tables**: plain tables, tables of records and pivot tables with totals. Cells may hold tags,
+  links and buttons; a table wider than the screen scrolls sideways.
 - **Layout**: cards, headers, tabs, accordions, lists, key-value rows, tags, callouts, progress bars.
 - **Input**: text fields, selections and checkboxes bound to `$variables` of the program.
 - **Buttons** answer the agent with a message: the text given with `@ToAssistant("…")`, otherwise
@@ -71,6 +76,8 @@ message, across the width of the screen:
 
 <img alt="Line chart, donut chart and horizontal bars" src="docs/images/eidchat/agent-charts.png" width="230" /> <img alt="Pivot table and table of records" src="docs/images/eidchat/agent-pivot.png" width="230" /> <img alt="An invoice with buttons and a link" src="docs/images/eidchat/agent-invoice.png" width="230" />
 
+<img alt="Scatter plot with fitted lines and a line chart with error bars and a trend" src="docs/images/eidchat/agent-science-fit.png" width="230" /> <img alt="Histogram with a fitted normal distribution and a box plot" src="docs/images/eidchat/agent-science-distribution.png" width="230" /> <img alt="Bars with the standard deviation and a Sankey diagram" src="docs/images/eidchat/agent-science-flow.png" width="230" />
+
 A program is rendered when it is the text of a message, a fenced block of code within the text, or
 an attached file whose name ends with `.openui`. This is limited to the chat with yourself:
 a program sent by someone else could dress up as something it is not. The page that renders a
@@ -78,7 +85,8 @@ program is part of the app, cannot load anything from the network and cannot nav
 
 The components and their arguments are described in [docs/openui.md](docs/openui.md);
 [docs/examples/household.openui](docs/examples/household.openui) is the dashboard of the
-screenshots.
+screenshots, [docs/examples/measurements.openui](docs/examples/measurements.openui) shows the
+scientific charts.
 
 The rules of the agent (what it is for, a limit per payment and per month, whether it has to ask)
 are set in the menu of that chat. They are a description for now: the agent cannot pay on its own
@@ -109,5 +117,11 @@ former Telegram-UI base in 2019; development has diverged in many areas since.
 ## License
 
 Licensed GPLv3+, see the LICENSE file for details.
+
+## Terms and privacy
+
+The [terms of service](terms-of-service.md) and the [privacy policy](privacy-policy.md) apply to
+the builds that are distributed as eid.chat. The app shows both under Settings, in the menu of
+the help and where a profile is created; the build copies the two files into the app.
 
 Copyright © Delta Chat contributors.

@@ -6,7 +6,8 @@
  * forward), the entry statement `root`, strings, numbers, booleans, null, arrays, objects,
  * references, `$variables`, member access (plucking on arrays), ternaries, the binary and unary
  * operators, component calls with positional arguments, the built-in functions (@Count, @Sum,
- * @Avg, @Min, @Max, @First, @Last, @Filter, @Sort, @Round, @Abs, @Floor, @Ceil, @Each) and the
+ * @Avg, @Mean, @Median, @Quantile, @Std, @Var, @Corr, @Min, @Max, @First, @Last, @Filter, @Sort,
+ * @Round, @Abs, @Floor, @Ceil, @Each) and the
  * actions @ToAssistant, @OpenUrl, @Set, @Reset, custom actions and Action([...]).
  *
  * Not supported: Query and Mutation (there are no tools to call); they evaluate to null.
@@ -193,11 +194,44 @@
     '>=': function (a, b) { return a >= b; }, '<=': function (a, b) { return a <= b; },
     'contains': function (a, b) { return String(a).indexOf(String(b)) >= 0; }
   };
-  function nums(a) { return (Array.isArray(a) ? a : []).map(Number).filter(function (x) { return !isNaN(x); }); }
+  function nums(a) {
+    return (Array.isArray(a) ? a : []).filter(function (x) { return x !== null && x !== '' && typeof x !== 'object'; })
+      .map(Number).filter(function (x) { return isFinite(x); });
+  }
+  function mean(v) { return v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : 0; }
+  /** The variance of a sample (n - 1). */
+  function variance(v) {
+    if (v.length < 2) return 0;
+    var m = mean(v);
+    return v.reduce(function (a, x) { return a + (x - m) * (x - m); }, 0) / (v.length - 1);
+  }
+  function sd(v) { return Math.sqrt(variance(v)); }
+  function sorted(v) { return v.slice().sort(function (a, b) { return a - b; }); }
+  /** The quantile of sorted numbers, interpolated linearly between the neighbours. */
+  function quantile(v, p) {
+    if (!v.length) return null;
+    var h = (v.length - 1) * Math.max(0, Math.min(1, p)), lo = Math.floor(h), hi = Math.ceil(h);
+    return v[lo] + (v[hi] - v[lo]) * (h - lo);
+  }
   var FUNCTIONS = {
     '@Count': function (a) { return Array.isArray(a) ? a.length : 0; },
     '@Sum': function (a) { return nums(a).reduce(function (x, y) { return x + y; }, 0); },
-    '@Avg': function (a) { var v = nums(a); return v.length ? FUNCTIONS['@Sum'](v) / v.length : 0; },
+    '@Avg': function (a) { return mean(nums(a)); },
+    '@Mean': function (a) { return mean(nums(a)); },
+    '@Median': function (a) { return quantile(sorted(nums(a)), .5); },
+    '@Quantile': function (a, p) { return quantile(sorted(nums(a)), Number(p)); },
+    '@Std': function (a) { return sd(nums(a)); },
+    '@Var': function (a) { return variance(nums(a)); },
+    '@Corr': function (a, b) {
+      var x = [], y = [];
+      (Array.isArray(a) ? a : []).forEach(function (v, i) {
+        var w = Array.isArray(b) ? b[i] : null;
+        if (v != null && w != null && isFinite(Number(v)) && isFinite(Number(w))) { x.push(Number(v)); y.push(Number(w)); }
+      });
+      var mx = mean(x), my = mean(y), sxy = 0, sxx = 0, syy = 0;
+      x.forEach(function (v, i) { sxy += (v - mx) * (y[i] - my); sxx += (v - mx) * (v - mx); syy += (y[i] - my) * (y[i] - my); });
+      return sxx && syy ? sxy / Math.sqrt(sxx * syy) : null;
+    },
     '@Min': function (a) { var v = nums(a); return v.length ? Math.min.apply(null, v) : null; },
     '@Max': function (a) { var v = nums(a); return v.length ? Math.max.apply(null, v) : null; },
     '@First': function (a) { return Array.isArray(a) && a.length ? a[0] : null; },
@@ -243,7 +277,9 @@
     switch (ast.k) {
       case 'lit': return ast.v;
       case 'arr':
-        // unresolved references and invalid components are dropped from arrays
+        // unresolved references and invalid components are dropped from arrays; the data of a
+        // chart or of a column keeps its gaps, so that a missing value does not move the others
+        if (this.raw) return ast.items.map(function (a) { var v = ev(a); return v === undefined ? null : v; });
         return ast.items.map(ev).filter(function (v) { return v !== undefined && v !== null; });
       case 'obj':
         var o = {};
@@ -330,7 +366,9 @@
         props[p.name] = {__state: args[i].n};
         continue;
       }
+      if (p.raw) this.raw = (this.raw || 0) + 1;
       var v = i < args.length ? ev(args[i]) : null;
+      if (p.raw) this.raw--;
       if (v === undefined) v = null;
       if (v === null && p.required) {
         this.error(i < args.length ? 'null-required' : 'missing-required', name + '.' + p.name);
@@ -413,7 +451,7 @@
     var e = document.createElement(tag);
     if (cls) e.className = cls;
     if (text == null) return e;
-    text = String(text);
+    text = typeof text === 'object' ? display(text) : String(text);
     LINK.lastIndex = 0;
     if (tag === 'button' || !LINK.test(text)) { e.textContent = text; return e; }
     // text with links: the links can be tapped
@@ -436,7 +474,8 @@
     return e;
   }
   function token(v, allowed, fallback) { return allowed.indexOf(v) >= 0 ? v : fallback; }
-  function P(name, required, bind) { return {name: name, required: !!required, bind: !!bind}; }
+  /** @param raw the lists of the argument keep their gaps: a missing value does not move the others */
+  function P(name, required, bind, raw) { return {name: name, required: !!required, bind: !!bind, raw: !!raw}; }
 
   // ---- charts and tables of data ----
 
@@ -451,7 +490,23 @@
   }
   function display(v) {
     if (typeof v === 'number') return isFinite(v) ? v.toLocaleString(undefined, {maximumFractionDigits: 2}) : '';
-    return v == null ? '' : String(v);
+    if (v == null) return '';
+    if (typeof v !== 'object') return String(v);
+    // a list or a component where a text is expected: its texts, never "[object Object]"
+    if (Array.isArray(v)) return v.map(display).filter(Boolean).join(', ');
+    if (v.__action) return '';
+    if (v.__component) {
+      var q = v.props;
+      return display(q.label != null ? q.label : q.text != null ? q.text : q.title != null ? q.title : q.name);
+    }
+    return Object.keys(v).map(function (k) { return k + ': ' + display(v[k]); }).join(', ');
+  }
+  /** Three significant digits, for the parameters of a fitted model. */
+  function sig(v) {
+    if (!isFinite(v)) return '–';
+    var a = Math.abs(v);
+    if (a !== 0 && (a < 0.001 || a >= 1e7)) return v.toExponential(2).replace('e', ' · 10^').replace('^+', '^');
+    return Number(v.toPrecision(3)).toLocaleString(undefined, {maximumSignificantDigits: 3});
   }
   function compact(v) {
     var a = Math.abs(v);
@@ -475,19 +530,36 @@
   function chartData(labels, series) {
     labels = Array.isArray(labels) ? labels : [];
     var list = Array.isArray(series) ? series : [series];
-    if (list.length && list.every(function (v) { return typeof v === 'number' || typeof v === 'string'; })) {
+    // a plain list is a single series: of numbers, or of samples (a list of numbers for every label)
+    if (list.length && list.every(function (v) { return typeof v === 'number' || typeof v === 'string' || Array.isArray(v); })) {
       list = [{name: '', values: list}];
     }
     list = list.map(function (s) {
-      if (s && s.__component === 'Series') return {name: display(s.props.name), values: s.props.values};
-      if (s && typeof s === 'object' && !s.__component) return {name: display(s.name || s.label), values: s.values || s.data};
+      if (s && s.__component === 'Series') return {name: display(s.props.name), values: s.props.values, errors: s.props.errors};
+      if (s && typeof s === 'object' && !s.__component) return {name: display(s.name || s.label), values: s.values || s.data, errors: s.errors};
       return null;
     }).filter(function (s) { return s && Array.isArray(s.values); });
-    list.forEach(function (s) { s.values = labels.map(function (_, i) { return num(s.values[i]); }); });
+    list.forEach(function (s) {
+      var given = Array.isArray(s.errors) ? s.errors : null, errors = [], any = false;
+      s.values = labels.map(function (_, i) {
+        var v = s.values[i];
+        if (Array.isArray(v)) {
+          // samples: the mean, with the standard deviation as the error
+          var sample = nums(v);
+          errors[i] = sd(sample);
+          any = any || sample.length > 1;
+          return mean(sample);
+        }
+        errors[i] = given ? Math.abs(num(given[i])) : 0;
+        any = any || errors[i] > 0;
+        return num(v);
+      });
+      s.errors = any ? errors : null;
+    });
     if (list.length > SERIES_MAX) {
       var rest = list.slice(SERIES_MAX - 1);
       list = list.slice(0, SERIES_MAX - 1);
-      list.push({name: '…', values: labels.map(function (_, i) {
+      list.push({name: '…', errors: null, values: labels.map(function (_, i) {
         return rest.reduce(function (a, s) { return a + s.values[i]; }, 0);
       })});
     }
@@ -521,10 +593,143 @@
       mark.addEventListener('click', show);
       mark.addEventListener('pointerenter', show);
     };
-    e.__finish = function (plot) { e.appendChild(plot); e.appendChild(tip); return e; };
+    var notes = [];
+    /** A line below the plot, e.g. the equation of a fitted model. */
+    e.__note = function (text, cls) {
+      var note = el('div', 'chart-note');
+      if (cls) note.appendChild(el('span', 'swatch ' + cls));
+      note.appendChild(el('span', null, text));
+      notes.push(note);
+    };
+    e.__finish = function (plot) {
+      e.appendChild(plot);
+      notes.forEach(function (n) { e.appendChild(n); });
+      e.appendChild(tip);
+      return e;
+    };
     return e;
   }
-  function tipText(label, name, value) { return label + (name ? ' · ' + name : '') + ': ' + display(value); }
+  function tipText(label, name, value, error) {
+    return label + (name ? ' · ' + name : '') + ': ' + display(value) + (error ? ' ± ' + display(error) : '');
+  }
+
+  // ---- fitted models ----
+
+  /** Solves the linear system A·x = b, null if it has no single solution. */
+  function solve(A, b) {
+    var n = b.length, i, j, k;
+    for (i = 0; i < n; i++) {
+      var best = i;
+      for (j = i + 1; j < n; j++) if (Math.abs(A[j][i]) > Math.abs(A[best][i])) best = j;
+      if (Math.abs(A[best][i]) < 1e-12) return null;
+      var row = A[i]; A[i] = A[best]; A[best] = row;
+      var value = b[i]; b[i] = b[best]; b[best] = value;
+      for (j = i + 1; j < n; j++) {
+        var f = A[j][i] / A[i][i];
+        for (k = i; k < n; k++) A[j][k] -= f * A[i][k];
+        b[j] -= f * b[i];
+      }
+    }
+    var x = [];
+    for (i = n - 1; i >= 0; i--) {
+      var sum = b[i];
+      for (k = i + 1; k < n; k++) sum -= A[i][k] * x[k];
+      x[i] = sum / A[i][i];
+    }
+    return x;
+  }
+  /** Least squares: the coefficients of x^0 … x^degree, null if the points do not determine them. */
+  function polyfit(xs, ys, degree) {
+    var n = degree + 1, mx = mean(xs), scale = sd(xs) || 1, A = [], B = [], i, j;
+    if (xs.length < n) return null;
+    // fitted in a centred and scaled x, which keeps the system well conditioned
+    var us = xs.map(function (x) { return (x - mx) / scale; });
+    for (i = 0; i < n; i++) {
+      A[i] = [];
+      for (j = 0; j < n; j++) A[i][j] = us.reduce(function (a, u) { return a + Math.pow(u, i + j); }, 0);
+      B[i] = us.reduce(function (a, u, k) { return a + ys[k] * Math.pow(u, i); }, 0);
+    }
+    var c = solve(A, B);
+    if (!c) return null;
+    var out = [0];
+    for (var d = degree; d >= 0; d--) {
+      var next = out.map(function () { return 0; }).concat([0]);
+      out.forEach(function (v, k) { next[k] -= v * mx / scale; next[k + 1] += v / scale; });
+      next[0] += c[d];
+      out = next;
+    }
+    return out.slice(0, n);
+  }
+  function signed(v) { return (v < 0 ? ' − ' : ' + ') + sig(Math.abs(v)); }
+  function polynomial(degree) {
+    return function (xs, ys) {
+      var c = polyfit(xs, ys, degree);
+      if (!c) return null;
+      var powers = ['', 'x', 'x²', 'x³'], text = 'y = ' + sig(c[degree]) + powers[degree];
+      for (var d = degree - 1; d >= 0; d--) text += signed(c[d]) + powers[d];
+      return {text: text, f: function (x) { return c.reduce(function (a, v, k) { return a + v * Math.pow(x, k); }, 0); }};
+    };
+  }
+  function positive(v) { return v.every(function (x) { return x > 0; }); }
+  var FITS = {
+    linear: polynomial(1), quadratic: polynomial(2), cubic: polynomial(3),
+    exponential: function (xs, ys) {
+      var c = positive(ys) && polyfit(xs, ys.map(Math.log), 1);
+      if (!c) return null;
+      var a = Math.exp(c[0]);
+      return {text: 'y = ' + sig(a) + ' · e^(' + sig(c[1]) + 'x)', f: function (x) { return a * Math.exp(c[1] * x); }};
+    },
+    logarithmic: function (xs, ys) {
+      var c = positive(xs) && polyfit(xs.map(Math.log), ys, 1);
+      if (!c) return null;
+      return {text: 'y = ' + sig(c[1]) + ' · ln x' + signed(c[0]), f: function (x) { return x > 0 ? c[0] + c[1] * Math.log(x) : NaN; }};
+    },
+    power: function (xs, ys) {
+      var c = positive(xs) && positive(ys) && polyfit(xs.map(Math.log), ys.map(Math.log), 1);
+      if (!c) return null;
+      var a = Math.exp(c[0]);
+      return {text: 'y = ' + sig(a) + ' · x^' + sig(c[1]), f: function (x) { return x > 0 ? a * Math.pow(x, c[1]) : NaN; }};
+    }
+  };
+  /** The model of the kind fitted to the points with its R², null if it cannot be fitted. */
+  function fitModel(kind, xs, ys) {
+    if (kind === true || kind === 'trend') kind = 'linear';
+    if (typeof kind !== 'string' || !FITS.hasOwnProperty(kind)) return null;
+    var m = FITS[kind](xs, ys);
+    if (!m) return null;
+    var my = mean(ys), res = 0, tot = 0;
+    ys.forEach(function (y, i) { var d = y - m.f(xs[i]); res += d * d; tot += (y - my) * (y - my); });
+    m.r2 = tot ? 1 - res / tot : 1;
+    m.text += ' · R² = ' + (Math.round(m.r2 * 1000) / 1000).toLocaleString(undefined, {maximumFractionDigits: 3});
+    return m;
+  }
+  function gauss(z) { return Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI); }
+  /**
+   * The distribution of the kind fitted to the values: `f` is its density. Kinds: normal, lognormal
+   * and kde, an estimate of the density with a Gaussian kernel.
+   */
+  function fitDistribution(kind, v) {
+    if (kind === true) kind = 'normal';
+    if (v.length < 2) return null;
+    var m = mean(v), s = sd(v), n = v.length;
+    if (kind === 'normal' && s > 0) {
+      return {text: 'μ = ' + sig(m) + ' · σ = ' + sig(s) + ' · n = ' + n, f: function (x) { return gauss((x - m) / s) / s; }};
+    }
+    if (kind === 'lognormal' && positive(v)) {
+      var logs = v.map(Math.log), lm = mean(logs), ls = sd(logs);
+      if (!(ls > 0)) return null;
+      return {text: 'ln x: μ = ' + sig(lm) + ' · σ = ' + sig(ls) + ' · n = ' + n,
+        f: function (x) { return x > 0 ? gauss((Math.log(x) - lm) / ls) / (ls * x) : 0; }};
+    }
+    if (kind === 'kde' && s > 0) {
+      // the bandwidth after Silverman
+      var q = sorted(v), spread = Math.min(s, (quantile(q, .75) - quantile(q, .25)) / 1.34) || s;
+      var h = 0.9 * spread * Math.pow(n, -0.2);
+      return {text: 'KDE · h = ' + sig(h) + ' · n = ' + n,
+        f: function (x) { return v.reduce(function (a, xi) { return a + gauss((x - xi) / h); }, 0) / (n * h); }};
+    }
+    return null;
+  }
 
   var W = 320, H = 190, LEFT = 40, RIGHT = 6, TOP = 14, BOTTOM = 22;
   function axes(plot, sc, labels, band) {
@@ -543,19 +748,70 @@
     });
     return {y: y, step: step};
   }
+  var clips = 0;
+  /** Keeps what is drawn with the returned `clip-path` within the rectangle. */
+  function clip(plot, x, y, w, h) {
+    var id = 'openui-clip-' + (++clips), path = svg('clipPath', {id: id});
+    path.appendChild(svg('rect', {x: x, y: y, width: Math.max(0, w), height: Math.max(0, h)}));
+    plot.appendChild(path);
+    return 'url(#' + id + ')';
+  }
+  /** The line of a function between two values of x; px and py map values to the plot. */
+  function curve(f, lo, hi, px, py, attrs) {
+    var d = '', pen = false;
+    for (var i = 0; i <= 64; i++) {
+      var xv = lo + (hi - lo) * i / 64, yv = f(xv);
+      if (!isFinite(yv)) { pen = false; continue; }
+      var y = Math.max(-1e4, Math.min(1e4, py(yv)));
+      d += (pen ? 'L' : 'M') + px(xv).toFixed(1) + ',' + y.toFixed(1);
+      pen = true;
+    }
+    attrs.d = d;
+    return svg('path', attrs);
+  }
+  /** The standard deviation or another error of a value: a line with a cap at both ends. */
+  function errorBar(plot, x, yLow, yHigh) {
+    plot.appendChild(svg('path', {'class': 'error', d: 'M' + x + ',' + yLow + 'V' + yHigh +
+      'M' + (x - 3) + ',' + yLow + 'H' + (x + 3) + 'M' + (x - 3) + ',' + yHigh + 'H' + (x + 3)}));
+  }
+  /** The lowest and highest value of the series, with their errors. */
+  function extent(series, all) {
+    series.forEach(function (s) {
+      s.values.forEach(function (v, i) {
+        var e = s.errors ? s.errors[i] : 0;
+        all.push(v - e, v + e);
+      });
+    });
+    return all;
+  }
+  /**
+   * Fits a model to every series of a chart over labels, the labels counted from 1, and draws it.
+   * `xAt(i)` is the place of the label with the index i, also between two labels.
+   */
+  function fitOverLabels(frame, plot, data, kind, xAt, y) {
+    if (!kind || data.labels.length < 2) return;
+    var area = clip(plot, LEFT, TOP, W - LEFT - RIGHT, H - TOP - BOTTOM), n = data.labels.length;
+    data.series.forEach(function (s, k) {
+      var m = fitModel(kind, s.values.map(function (_, i) { return i + 1; }), s.values);
+      if (!m) return;
+      plot.appendChild(curve(m.f, 1, n, function (v) { return xAt(v - 1); }, y, {'class': 'fit s' + k, 'clip-path': area}));
+      frame.__note((s.name ? s.name + ': ' : '') + m.text, data.series.length > 1 ? 's' + k : null);
+    });
+  }
+
   /** A bar with rounded corners at the end of the data, square at the baseline. */
   function barPath(x, y0, y1, w) {
     var r = Math.min(4, w / 2, Math.abs(y1 - y0)), d = y1 < y0 ? 1 : -1;
     return 'M' + x + ',' + y0 + 'V' + (y1 + d * r) + 'Q' + x + ',' + y1 + ' ' + (x + r) + ',' + y1 +
       'H' + (x + w - r) + 'Q' + (x + w) + ',' + y1 + ' ' + (x + w) + ',' + (y1 + d * r) + 'V' + y0 + 'Z';
   }
-  function barsVertical(data, title, stacked) {
+  function barsVertical(data, title, stacked, fit) {
     var frame = chartFrame(title, data.series), plot = svg('svg', {viewBox: '0 0 ' + W + ' ' + H, 'class': 'plot'});
     var all = [0];
     data.labels.forEach(function (_, i) {
       if (stacked) all.push(data.series.reduce(function (a, s) { return a + Math.max(0, s.values[i]); }, 0));
-      else data.series.forEach(function (s) { all.push(s.values[i]); });
     });
+    if (!stacked) extent(data.series, all);
     var sc = scale(Math.min.apply(null, all), Math.max.apply(null, all)), ax = axes(plot, sc, data.labels, true);
     var groupW = Math.min(ax.step * .72, 56), n = data.series.length;
     data.labels.forEach(function (label, i) {
@@ -572,16 +828,19 @@
         } else {
           bar = svg('path', {d: barPath(x0 + w * k + (n > 1 ? 1 : 0), ax.y(0), ax.y(v), w - (n > 1 ? 2 : 0)), 'class': 's' + k});
         }
-        frame.__tip(bar, tipText(label, s.name, s.values[i]));
+        var error = !stacked && s.errors ? s.errors[i] : 0;
+        frame.__tip(bar, tipText(label, s.name, s.values[i], error));
         plot.appendChild(bar);
+        if (error) errorBar(plot, x0 + w * (k + .5), ax.y(v - error), ax.y(v + error));
       });
       // one series with few bars: the values are written on the bars
-      if (n === 1 && data.labels.length <= 8) {
+      if (n === 1 && data.labels.length <= 8 && !data.series[0].errors && !fit) {
         var v1 = data.series[0].values[i];
         plot.appendChild(svg('text', {x: LEFT + ax.step * (i + .5), y: ax.y(v1) + (v1 < 0 ? 11 : -4),
           'text-anchor': 'middle', 'class': 'tick value'}, compact(v1)));
       }
     });
+    if (!stacked) fitOverLabels(frame, plot, data, fit, function (i) { return LEFT + ax.step * (i + .5); }, ax.y);
     return frame.__finish(plot);
   }
   function barsHorizontal(data, title) {
@@ -605,10 +864,9 @@
     });
     return frame.__finish(list);
   }
-  function lines(data, title, area) {
+  function lines(data, title, area, fit) {
     var frame = chartFrame(title, data.series), plot = svg('svg', {viewBox: '0 0 ' + W + ' ' + H, 'class': 'plot'});
-    var all = area ? [0] : [];
-    data.series.forEach(function (s) { all = all.concat(s.values); });
+    var all = extent(data.series, area ? [0] : []);
     if (!all.length) all = [0];
     var sc = scale(Math.min.apply(null, all), Math.max.apply(null, all)), ax = axes(plot, sc, data.labels, false);
     var x = function (i) { return LEFT + ax.step * i; };
@@ -624,12 +882,15 @@
     // the points are drawn last, each with a larger target for the finger
     data.series.forEach(function (s, k) {
       s.values.forEach(function (v, i) {
+        var error = s.errors ? s.errors[i] : 0;
+        if (error) errorBar(plot, x(i), ax.y(v - error), ax.y(v + error));
         if (data.labels.length <= 24) plot.appendChild(svg('circle', {cx: x(i), cy: ax.y(v), r: 3, 'class': 'dot s' + k}));
         var hit = svg('circle', {cx: x(i), cy: ax.y(v), r: 12, 'class': 'hit'});
-        frame.__tip(hit, tipText(data.labels[i], s.name, v));
+        frame.__tip(hit, tipText(data.labels[i], s.name, v, error));
         plot.appendChild(hit);
       });
     });
+    fitOverLabels(frame, plot, data, fit, x, ax.y);
     return frame.__finish(plot);
   }
   function pie(labels, values, variant, title) {
@@ -666,18 +927,352 @@
     wrap.appendChild(legend);
     return frame.__finish(wrap);
   }
+  // ---- charts over numbers: scatter plot, histogram, box plot ----
+
+  /**
+   * A plot with numbers on both axes. Returns the plot, the functions `x` and `y` that map a value
+   * to it, and `area`, a clip-path for what must not leave the area between the axes.
+   */
+  function numericPlot(sx, sy, xLabel, yLabel, xTicks) {
+    var top = TOP + (yLabel ? 14 : 0), bottom = BOTTOM + (xLabel ? 14 : 0), h = H + (xLabel ? 14 : 0) + (yLabel ? 14 : 0);
+    var plot = svg('svg', {viewBox: '0 0 ' + W + ' ' + h, 'class': 'plot'});
+    var x = function (v) { return LEFT + (W - LEFT - RIGHT) * (v - sx.lo) / (sx.hi - sx.lo); };
+    var y = function (v) { return top + (h - top - bottom) * (1 - (v - sy.lo) / (sy.hi - sy.lo)); };
+    sy.ticks.forEach(function (t) {
+      plot.appendChild(svg('line', {x1: LEFT, x2: W - RIGHT, y1: y(t), y2: y(t), 'class': t === 0 && sy.lo < 0 ? 'axis' : 'grid'}));
+      plot.appendChild(svg('text', {x: LEFT - 6, y: y(t) + 3.5, 'text-anchor': 'end', 'class': 'tick'}, compact(t)));
+    });
+    plot.appendChild(svg('line', {x1: LEFT, x2: W - RIGHT, y1: h - bottom, y2: h - bottom, 'class': 'axis'}));
+    (xTicks || sx.ticks).forEach(function (t) {
+      var px = x(t);
+      plot.appendChild(svg('line', {x1: px, x2: px, y1: h - bottom, y2: h - bottom + 3, 'class': 'axis'}));
+      plot.appendChild(svg('text', {x: px, y: h - bottom + 14, 'text-anchor': px > W - RIGHT - 12 ? 'end' : 'middle', 'class': 'tick'}, compact(t)));
+    });
+    if (xLabel) plot.appendChild(svg('text', {x: (LEFT + W - RIGHT) / 2, y: h - 4, 'text-anchor': 'middle', 'class': 'tick axis-title'}, shorten(xLabel, 48)));
+    if (yLabel) plot.appendChild(svg('text', {x: 2, y: 10, 'class': 'tick axis-title'}, shorten(yLabel, 56)));
+    return {plot: plot, x: x, y: y, area: clip(plot, LEFT, top, W - LEFT - RIGHT, h - top - bottom)};
+  }
+
+  /** The series of a scatter plot: Points(name, x, y), objects of that shape, or pairs [x, y]. */
+  function scatterData(points) {
+    var list = Array.isArray(points) ? points : [points];
+    function isSeries(s) {
+      return s && (s.__component === 'Points' || (!Array.isArray(s) && !s.__component && typeof s === 'object' && Array.isArray(s.x)));
+    }
+    if (list.some(isSeries)) {
+      list = list.filter(isSeries).map(function (s) {
+        var q = s.__component ? s.props : s, ys = Array.isArray(q.y) ? q.y : [];
+        return {name: display(q.name), points: (Array.isArray(q.x) ? q.x : []).map(function (x, i) { return [x, ys[i]]; })};
+      });
+    } else {
+      list = [{name: '', points: list.map(function (p) {
+        return Array.isArray(p) ? [p[0], p[1]] : p && typeof p === 'object' ? [p.x, p.y] : null;
+      })}];
+    }
+    list.forEach(function (s) {
+      s.points = s.points.filter(function (p) {
+        return p && p[0] != null && p[1] != null && p[0] !== '' && p[1] !== '' && isFinite(Number(p[0])) && isFinite(Number(p[1]));
+      }).map(function (p) { return [Number(p[0]), Number(p[1])]; });
+    });
+    return list.filter(function (s) { return s.points.length; }).slice(0, SERIES_MAX);
+  }
+  function empty(frame) { return frame.__finish(el('div', 'muted', '–')); }
+
+  function scatter(points, fit, title, xLabel, yLabel) {
+    var series = scatterData(points), frame = chartFrame(title, series), xs = [], ys = [];
+    series.forEach(function (s) { s.points.forEach(function (p) { xs.push(p[0]); ys.push(p[1]); }); });
+    if (!xs.length) return empty(frame);
+    var sx = scale(Math.min.apply(null, xs), Math.max.apply(null, xs)), sy = scale(Math.min.apply(null, ys), Math.max.apply(null, ys));
+    var p = numericPlot(sx, sy, xLabel, yLabel), few = xs.length <= 80;
+    // the models lie below the points
+    series.forEach(function (s, k) {
+      var px = s.points.map(function (q) { return q[0]; }), m = fit && fitModel(fit, px, s.points.map(function (q) { return q[1]; }));
+      if (!m) return;
+      p.plot.appendChild(curve(m.f, Math.min.apply(null, px), Math.max.apply(null, px), p.x, p.y, {'class': 'fit s' + k, 'clip-path': p.area}));
+      frame.__note((s.name ? s.name + ': ' : '') + m.text, series.length > 1 ? 's' + k : null);
+    });
+    series.forEach(function (s, k) {
+      s.points.forEach(function (q) {
+        var dot = svg('circle', {cx: p.x(q[0]), cy: p.y(q[1]), r: few ? 4 : 2.5, 'class': 'point s' + k});
+        p.plot.appendChild(dot);
+        var text = (s.name ? s.name + ' · ' : '') + (xLabel ? xLabel + ' ' : 'x ') + display(q[0]) + ' · ' + (yLabel ? yLabel + ' ' : 'y ') + display(q[1]);
+        if (!few) { frame.__tip(dot, text); return; }
+        var hit = svg('circle', {cx: p.x(q[0]), cy: p.y(q[1]), r: 11, 'class': 'hit'});
+        frame.__tip(hit, text);
+        p.plot.appendChild(hit);
+      });
+    });
+    return frame.__finish(p.plot);
+  }
+
+  function histogram(values, bins, fit, title, xLabel) {
+    var v = sorted(nums(values)), frame = chartFrame(title, null), edges = [], i;
+    if (!v.length) return empty(frame);
+    var min = v[0], max = v[v.length - 1];
+    if (Array.isArray(bins) && nums(bins).length > 1) {
+      edges = sorted(nums(bins));
+    } else if (Number(bins) >= 1) {
+      // as many bins as asked for
+      var count = Math.min(100, Math.round(Number(bins))), width = (max - min) / count || 1;
+      for (i = 0; i <= count; i++) edges.push(min + width * i);
+    } else {
+      // the width after Freedman and Diaconis, rounded to a step that reads well
+      var raw = 2 * (quantile(v, .75) - quantile(v, .25)) / Math.pow(v.length, 1 / 3);
+      var wanted = raw > 0 ? (max - min) / raw : Math.log(v.length) / Math.LN2 + 1;
+      wanted = Math.max(5, Math.min(30, Math.ceil(wanted)));
+      var target = (max - min) / wanted || 1, mag = Math.pow(10, Math.floor(Math.log(target) / Math.LN10)), n = target / mag;
+      var step = (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * mag, lo = Math.floor(min / step) * step;
+      for (i = 0; i < 200; i++) {
+        edges.push(Math.round((lo + step * i) / step) * step);
+        if (i && edges[i] > max) break;
+      }
+    }
+    var last = edges.length - 1, counts = edges.slice(0, last).map(function () { return 0; }), total = 0;
+    v.forEach(function (x) {
+      if (x < edges[0] || x > edges[last]) return;
+      var b = last - 1;
+      for (var k = 0; k < last; k++) if (x < edges[k + 1]) { b = k; break; }
+      counts[b]++; total++;
+    });
+    var meanWidth = (edges[last] - edges[0]) / last;
+    // the density of the model, scaled to the counts of the bars
+    var model = fit ? fitDistribution(fit, v) : null, peak = 0;
+    function expected(x) { return model.f(x) * total * meanWidth; }
+    if (model) for (i = 0; i <= 64; i++) peak = Math.max(peak, expected(edges[0] + (edges[last] - edges[0]) * i / 64) || 0);
+    var every = Math.ceil(edges.length / 7), ticks = edges.filter(function (_, k) { return k % every === 0; });
+    var sy = scale(0, Math.max(peak, Math.max.apply(null, counts)));
+    var p = numericPlot({lo: edges[0], hi: edges[last]}, sy, xLabel, null, ticks);
+    counts.forEach(function (c, k) {
+      var x0 = p.x(edges[k]), x1 = p.x(edges[k + 1]), gap = x1 - x0 > 4 ? 1 : 0;
+      var bar = svg('path', {d: barPath(x0 + gap, p.y(0), p.y(c), x1 - x0 - 2 * gap), 'class': 's0'});
+      frame.__tip(bar, display(edges[k]) + ' – ' + display(edges[k + 1]) + ': ' + display(c));
+      p.plot.appendChild(bar);
+    });
+    if (model) {
+      p.plot.appendChild(curve(expected, edges[0], edges[last], p.x, p.y, {'class': 'fit model', 'clip-path': p.area}));
+      frame.__note(model.text, null);
+    }
+    return frame.__finish(p.plot);
+  }
+
+  /** The five numbers of a box, after Tukey: the whiskers end at the last value within 1.5 IQR. */
+  function boxStats(sample) {
+    if (Array.isArray(sample)) {
+      var v = sorted(nums(sample));
+      if (!v.length) return null;
+      var q1 = quantile(v, .25), q3 = quantile(v, .75), reach = 1.5 * (q3 - q1);
+      var inside = v.filter(function (x) { return x >= q1 - reach && x <= q3 + reach; });
+      return {q1: q1, median: quantile(v, .5), q3: q3, lo: inside[0], hi: inside[inside.length - 1], mean: mean(v), n: v.length,
+        outliers: v.filter(function (x) { return x < q1 - reach || x > q3 + reach; })};
+    }
+    if (!sample || typeof sample !== 'object' || sample.__component || sample.median == null) return null;
+    function pick(a, b, fallback) { return sample[a] != null ? num(sample[a]) : sample[b] != null ? num(sample[b]) : fallback; }
+    var median = num(sample.median), first = pick('q1', 'lower', median), third = pick('q3', 'upper', median);
+    return {q1: first, median: median, q3: third, lo: pick('min', 'lo', first), hi: pick('max', 'hi', third),
+      mean: sample.mean == null ? null : num(sample.mean), n: sample.n == null ? null : num(sample.n), outliers: nums(sample.outliers)};
+  }
+  function boxPlot(labels, samples, title, yLabel) {
+    labels = (Array.isArray(labels) ? labels : [labels]).map(display);
+    samples = Array.isArray(samples) ? samples : [];
+    // a single sample is a list of numbers, not a list of samples
+    if (labels.length === 1 && samples.length && typeof samples[0] !== 'object') samples = [samples];
+    var frame = chartFrame(title, null), boxes = labels.map(function (_, i) { return boxStats(samples[i]); }), all = [];
+    boxes.forEach(function (b) { if (b) all = all.concat([b.lo, b.hi], b.outliers); });
+    if (!all.length) return empty(frame);
+    var top = yLabel ? 14 : 0, plot = svg('svg', {viewBox: '0 ' + (-top) + ' ' + W + ' ' + (H + top), 'class': 'plot'});
+    var ax = axes(plot, scale(Math.min.apply(null, all), Math.max.apply(null, all)), labels, true), w = Math.min(ax.step * .5, 44);
+    if (yLabel) plot.appendChild(svg('text', {x: 2, y: 10 - top, 'class': 'tick axis-title'}, shorten(yLabel, 56)));
+    boxes.forEach(function (b, i) {
+      if (!b) return;
+      var cx = LEFT + ax.step * (i + .5), x0 = cx - w / 2;
+      plot.appendChild(svg('path', {'class': 'whisker', d: 'M' + cx + ',' + ax.y(b.hi) + 'V' + ax.y(b.q3) + 'M' + cx + ',' + ax.y(b.q1) + 'V' + ax.y(b.lo) +
+        'M' + (cx - w / 4) + ',' + ax.y(b.hi) + 'H' + (cx + w / 4) + 'M' + (cx - w / 4) + ',' + ax.y(b.lo) + 'H' + (cx + w / 4)}));
+      plot.appendChild(svg('rect', {x: x0, y: ax.y(b.q3), width: w, height: Math.max(1, ax.y(b.q1) - ax.y(b.q3)), rx: 3, 'class': 'box'}));
+      plot.appendChild(svg('line', {x1: x0, x2: x0 + w, y1: ax.y(b.median), y2: ax.y(b.median), 'class': 'median'}));
+      if (b.mean != null) plot.appendChild(svg('circle', {cx: cx, cy: ax.y(b.mean), r: 2.5, 'class': 'mean'}));
+      b.outliers.forEach(function (o) { plot.appendChild(svg('circle', {cx: cx, cy: ax.y(o), r: 2.5, 'class': 'outlier'})); });
+      var hit = svg('rect', {x: LEFT + ax.step * i, y: TOP, width: ax.step, height: H - TOP - BOTTOM, 'class': 'hit'});
+      frame.__tip(hit, labels[i] + ': ' + display(b.lo) + ' | ' + display(b.q1) + ' | ' + display(b.median) + ' | ' + display(b.q3) + ' | ' + display(b.hi) +
+        (b.mean != null ? ' · x̄ ' + display(b.mean) : '') + (b.n ? ' · n = ' + b.n : ''));
+      plot.appendChild(hit);
+    });
+    return frame.__finish(plot);
+  }
+
+  // ---- Sankey diagram ----
+
+  /** The flows of a Sankey diagram: Flow(source, target, value), objects of that shape, or lists. */
+  function sankeyData(links) {
+    var names = [], index = Object.create(null), list = [];
+    function id(name) {
+      name = display(name);
+      if (!(name in index)) { index[name] = names.length; names.push(name); }
+      return index[name];
+    }
+    (Array.isArray(links) ? links : []).forEach(function (l) {
+      var s, t, v;
+      if (Array.isArray(l)) { s = l[0]; t = l[1]; v = l[2]; }
+      else if (l && l.__component === 'Flow') { s = l.props.source; t = l.props.target; v = l.props.value; }
+      else if (l && typeof l === 'object' && !l.__component) {
+        s = l.source != null ? l.source : l.from; t = l.target != null ? l.target : l.to; v = l.value != null ? l.value : l.amount;
+      }
+      v = num(v);
+      if (s == null || t == null || !(v > 0) || display(s) === display(t)) return;
+      list.push({s: id(s), t: id(t), v: v});
+    });
+    // a flow that closes a circle cannot be drawn from left to right and is left out
+    var out = names.map(function () { return []; }), state = names.map(function () { return 0; });
+    list.forEach(function (l) { out[l.s].push(l); });
+    function visit(n) {
+      state[n] = 1;
+      out[n].forEach(function (l) { if (state[l.t] === 1) l.back = true; else if (!state[l.t]) visit(l.t); });
+      state[n] = 2;
+    }
+    names.forEach(function (_, n) { if (!state[n]) visit(n); });
+    return {names: names, links: list.filter(function (l) { return !l.back; })};
+  }
+  function sankey(links, title, unit) {
+    var data = sankeyData(links), frame = chartFrame(title, null), flows = data.links;
+    if (!flows.length) return empty(frame);
+    var suffix = unit ? ' ' + display(unit) : '';
+    var nodes = data.names.map(function (name) { return {name: name, column: 0, sum: [0, 0], from: [], to: []}; });
+    // the column of a node: the longest way to it; a node where everything ends stands at the right
+    for (var changed = true; changed;) {
+      changed = false;
+      flows.forEach(function (l) {
+        if (nodes[l.t].column < nodes[l.s].column + 1) { nodes[l.t].column = nodes[l.s].column + 1; changed = true; }
+      });
+    }
+    flows.forEach(function (l) { nodes[l.s].sum[1] += l.v; nodes[l.t].sum[0] += l.v; nodes[l.s].to.push(l); nodes[l.t].from.push(l); });
+    nodes = nodes.filter(function (n) { return n.from.length || n.to.length; });
+    var lastColumn = Math.max.apply(null, nodes.map(function (n) { return n.column; }));
+    var columns = [];
+    nodes.forEach(function (n) {
+      if (!n.to.length) n.column = lastColumn;
+      n.value = Math.max(n.sum[0], n.sum[1]);
+      (columns[n.column] = columns[n.column] || []).push(n);
+    });
+    for (var c = 0; c <= lastColumn; c++) columns[c] = columns[c] || [];
+    var rows = Math.max.apply(null, columns.map(function (col) { return col.length; }));
+    var NODE = 10, PAD = 10, height = Math.max(150, Math.min(440, rows * 34)), unitHeight = Infinity;
+    columns.forEach(function (col) {
+      var sum = col.reduce(function (a, n) { return a + n.value; }, 0);
+      if (sum > 0) unitHeight = Math.min(unitHeight, (height - 8 - PAD * (col.length - 1)) / sum);
+    });
+    function stack(col) {
+      var used = col.reduce(function (a, n) { return a + n.value * unitHeight; }, 0) + PAD * (col.length - 1), y = (height - used) / 2;
+      col.forEach(function (n) { n.y = y; n.h = Math.max(1, n.value * unitHeight); y += n.h + PAD; });
+    }
+    function centre(n) { return n.y + n.h / 2; }
+    function order(col, side) {
+      col.forEach(function (n, i) {
+        var list = side ? n.to : n.from, weight = 0, sum = 0;
+        list.forEach(function (l) { var other = nodeOf[side ? l.t : l.s]; weight += l.v; sum += l.v * centre(other); });
+        n.sort = weight ? sum / weight : centre(n);
+        n.rank = i;
+      });
+      col.sort(function (a, b) { return a.sort - b.sort || a.rank - b.rank; });
+      stack(col);
+    }
+    var nodeOf = {};
+    data.names.forEach(function (name, i) { nodeOf[i] = null; });
+    nodes.forEach(function (n) { nodeOf[data.names.indexOf(n.name)] = n; });
+    columns.forEach(stack);
+    // nodes move towards what they are connected with, so that the bands cross less
+    for (var pass = 0; pass < 4; pass++) {
+      for (c = 1; c <= lastColumn; c++) order(columns[c], 0);
+      for (c = lastColumn - 1; c >= 0; c--) order(columns[c], 1);
+    }
+    var plot = svg('svg', {viewBox: '0 0 ' + W + ' ' + height, 'class': 'plot sankey'});
+    var gap = (W - NODE) / Math.max(1, lastColumn);
+    // the nodes at the left have a color of their own, and so have the flows that leave them
+    var colored = columns[0].length <= SERIES_MAX;
+    columns[0].forEach(function (n, i) { n.cls = 's' + (colored ? i : 0); });
+    nodes.forEach(function (n) {
+      n.x = n.column * gap;
+      n.cls = n.cls || 'neutral';
+      n.to.sort(function (a, b) { return centre(nodeOf[a.t]) - centre(nodeOf[b.t]); });
+      n.from.sort(function (a, b) { return centre(nodeOf[a.s]) - centre(nodeOf[b.s]); });
+      var y = n.y;
+      n.to.forEach(function (l) { l.y0 = y + l.v * unitHeight / 2; y += l.v * unitHeight; });
+      y = n.y;
+      n.from.forEach(function (l) { l.y1 = y + l.v * unitHeight / 2; y += l.v * unitHeight; });
+    });
+    flows.forEach(function (l) {
+      var a = nodeOf[l.s], b = nodeOf[l.t], x0 = a.x + NODE, x1 = b.x, mid = (x0 + x1) / 2;
+      var band = svg('path', {'class': 'flow ' + a.cls, 'stroke-width': Math.max(1, l.v * unitHeight),
+        d: 'M' + x0 + ',' + l.y0 + 'C' + mid + ',' + l.y0 + ' ' + mid + ',' + l.y1 + ' ' + x1 + ',' + l.y1});
+      frame.__tip(band, a.name + ' → ' + b.name + ': ' + display(l.v) + suffix);
+      plot.appendChild(band);
+    });
+    columns.forEach(function (col, ci) {
+      var lowest = -Infinity, atEnd = ci === lastColumn && lastColumn > 0;
+      // the names stand beside the nodes, towards the middle of the diagram
+      var room = Math.floor((ci === lastColumn - 1 || atEnd ? gap / 2 : gap) / 5.6);
+      col.forEach(function (n) {
+        var rect = svg('rect', {x: n.x, y: n.y, width: NODE, height: n.h, rx: Math.min(3, n.h / 2), 'class': 'node ' + n.cls});
+        frame.__tip(rect, n.name + ': ' + display(n.value) + suffix);
+        plot.appendChild(rect);
+        var y = Math.max(8, Math.min(height - 3, centre(n) + 3.5));
+        if (y - lowest < 11) return;
+        var before = lowest;
+        lowest = y;
+        var value = compact(n.value) + suffix, x = atEnd ? n.x - 5 : n.x + NODE + 5;
+        var label = svg('text', {x: x, y: y, 'text-anchor': atEnd ? 'end' : 'start', 'class': 'tick node-label'});
+        if (n.name.length + value.length < room) {
+          label.appendChild(svg('tspan', {'class': 'node-name'}, n.name + ' '));
+          label.appendChild(svg('tspan', null, value));
+        } else if (n.h >= 26 && y - 6 - before >= 11) {
+          // no room beside the name: the value stands below it
+          label.setAttribute('y', y - 6);
+          label.appendChild(svg('tspan', {'class': 'node-name'}, shorten(n.name, room)));
+          label.appendChild(svg('tspan', {x: x, dy: 12}, value));
+          lowest = y + 6;
+        } else {
+          label.appendChild(svg('tspan', {'class': 'node-name'}, shorten(n.name, room)));
+        }
+        plot.appendChild(label);
+      });
+    });
+    return frame.__finish(plot);
+  }
+
+  /** How a cell of a table is set: amounts at the right, short codes and dates in one line. */
+  var AMOUNT = /^[+\-−]?\s?\d[\d.,'’\s]*\s?(%|‰|[€$£¥]|[A-Za-z]{2,5})$|^[€$£¥]\s?\d[\d.,'’\s]*$/;
+  function cellClass(v) {
+    if (typeof v === 'number') return 'number';
+    if (v == null || typeof v === 'object') return null;
+    var text = String(v).trim();
+    if (text.length <= 22 && AMOUNT.test(text)) return 'number';
+    if (text.length <= 24 && (!/\s/.test(text) || /^[\d\s.,:;/+\-–−]+$/.test(text))) return 'nowrap';
+    return text.length > 36 ? 'long' : null;
+  }
+  function isComponent(v) {
+    return !!v && (v.__component || (Array.isArray(v) && v.some(function (x) { return x && x.__component; })));
+  }
+
   /** A table of data: numbers at the right, the first `headers` columns and the foot emphasized. */
-  function grid(title, head, body, foot, headers) {
+  function grid(title, head, body, foot, headers, ctx) {
     var wrap = el('div', 'card table-card'), scroll = el('div', 'scroll'), table = el('table', 'table grid' + (foot ? ' pivot' : ''));
     // a column of numbers has its heading at the right as well
-    var numeric = head.map(function (_, i) { return body.some(function (cells) { return typeof cells[i] === 'number'; }); });
+    var numeric = head.map(function (_, i) {
+      var filled = body.filter(function (cells) { return cells[i] != null && cells[i] !== ''; });
+      return filled.length > 0 && filled.every(function (cells) { return cellClass(cells[i]) === 'number'; });
+    });
     if (title) wrap.appendChild(el('div', 'title table-title', title));
     function row(cells, tag, cls) {
       var tr = el('tr', cls);
       cells.forEach(function (v, i) {
-        var cell = el(i < headers && tag === 'td' ? 'th' : tag, typeof v === 'number' ? 'number' : null, v == null ? (i ? '–' : '') : display(v));
-        if (v == null && i) cell.className = 'number muted-cell';
-        if (cls === 'head' && numeric[i]) cell.className = 'number';
+        var cell;
+        if (isComponent(v) && ctx) {
+          // a component in a cell, e.g. a tag or a button
+          cell = el(tag, 'cell-components');
+          ctx.children(v).forEach(function (c) { cell.appendChild(c); });
+        } else {
+          cell = el(i < headers && tag === 'td' ? 'th' : tag, cls === 'head' ? null : cellClass(v), v == null ? (i && foot ? '–' : '') : display(v));
+          if (v == null && i && foot) cell.className = 'number muted-cell';
+          if (numeric[i] && (cls === 'head' || cellClass(v) === 'nowrap')) cell.className = 'number';
+        }
         tr.appendChild(cell);
       });
       table.appendChild(tr);
@@ -695,6 +1290,12 @@
    * arguments. `render(props, ctx)` returns a DOM node; `ctx.children(list)` renders components,
    * `ctx.act(action, label)` runs an action, `ctx.get/set` read and write a bound `$variable`.
    */
+  function valueEl(v, ctx) {
+    if (!isComponent(v)) return el('div', 'value', v == null ? '' : display(v));
+    var e = el('div', 'value cell-components');
+    ctx.children(v).forEach(function (c) { e.appendChild(c); });
+    return e;
+  }
   var LIBRARY = {
     __root: 'Stack',
     Stack: {
@@ -808,29 +1409,17 @@
     },
     Table: {
       props: [P('columns', true)],
-      render: function (p) {
+      render: function (p, ctx) {
         var cols = (Array.isArray(p.columns) ? p.columns : []).filter(function (c) { return c && c.__component === 'Col'; });
-        var table = el('table', 'table'), head = el('tr');
-        var rows = 0;
-        cols.forEach(function (c) {
-          head.appendChild(el('th', null, c.props.label));
-          if (Array.isArray(c.props.values)) rows = Math.max(rows, c.props.values.length);
-        });
-        table.appendChild(head);
+        var rows = 0, body = [];
+        cols.forEach(function (c) { if (Array.isArray(c.props.values)) rows = Math.max(rows, c.props.values.length); });
         for (var r = 0; r < rows; r++) {
-          var tr = el('tr');
-          cols.forEach(function (c) {
-            var v = Array.isArray(c.props.values) ? c.props.values[r] : null;
-            tr.appendChild(el('td', null, v == null ? '' : v));
-          });
-          table.appendChild(tr);
+          body.push(cols.map(function (c) { return Array.isArray(c.props.values) ? c.props.values[r] : null; }));
         }
-        var wrap = el('div', 'card table-card');
-        wrap.appendChild(table);
-        return wrap;
+        return grid(null, cols.map(function (c) { return c.props.label; }), body, null, 0, ctx);
       }
     },
-    Col: {props: [P('label', true), P('values')], render: function () { return null; }},
+    Col: {props: [P('label', true), P('values', false, false, true)], render: function () { return null; }},
     Input: {
       props: [P('label'), P('value', false, true), P('placeholder'), P('type')],
       render: function (p, ctx) {
@@ -868,10 +1457,10 @@
     Divider: {props: [], render: function () { return el('div', 'divider'); }},
     KeyValue: {
       props: [P('label', true), P('value')],
-      render: function (p) {
+      render: function (p, ctx) {
         var e = el('div', 'key-value');
         e.appendChild(el('div', 'muted', p.label));
-        e.appendChild(el('div', 'value', p.value == null ? '' : display(p.value)));
+        e.appendChild(valueEl(p.value, ctx));
         return e;
       }
     },
@@ -890,12 +1479,12 @@
     },
     ListItem: {
       props: [P('title', true), P('subtitle'), P('value')],
-      render: function (p) {
+      render: function (p, ctx) {
         var e = el('div', 'list-item'), text = el('div', 'grow');
         text.appendChild(el('div', null, p.title));
         if (p.subtitle) text.appendChild(el('div', 'muted', p.subtitle));
         e.appendChild(text);
-        if (p.value != null) e.appendChild(el('div', 'value', display(p.value)));
+        if (p.value != null) e.appendChild(valueEl(p.value, ctx));
         return e;
       }
     },
@@ -952,20 +1541,38 @@
       }
     },
     Tab: {props: [P('label', true), P('children')], render: function () { return null; }},
-    Series: {props: [P('name', true), P('values', true)], render: function () { return null; }},
+    Series: {props: [P('name', true), P('values', true, false, true), P('errors')], render: function () { return null; }},
+    Points: {props: [P('name', true), P('x', true, false, true), P('y', true, false, true)], render: function () { return null; }},
+    Flow: {props: [P('source', true), P('target', true), P('value', true)], render: function () { return null; }},
     BarChart: {
-      props: [P('labels', true), P('series', true), P('variant'), P('title')],
+      props: [P('labels', true), P('series', true, false, true), P('variant'), P('title'), P('fit')],
       render: function (p) {
         var variant = token(p.variant, ['grouped', 'stacked', 'horizontal'], 'grouped');
         var data = chartData(p.labels, p.series);
-        return variant === 'horizontal' ? barsHorizontal(data, p.title) : barsVertical(data, p.title, variant === 'stacked');
+        return variant === 'horizontal' ? barsHorizontal(data, p.title) : barsVertical(data, p.title, variant === 'stacked', p.fit);
       }
     },
     LineChart: {
-      props: [P('labels', true), P('series', true), P('variant'), P('title')],
+      props: [P('labels', true), P('series', true, false, true), P('variant'), P('title'), P('fit')],
       render: function (p) {
-        return lines(chartData(p.labels, p.series), p.title, token(p.variant, ['line', 'area'], 'line') === 'area');
+        return lines(chartData(p.labels, p.series), p.title, token(p.variant, ['line', 'area'], 'line') === 'area', p.fit);
       }
+    },
+    ScatterChart: {
+      props: [P('points', true, false, true), P('fit'), P('title'), P('xLabel'), P('yLabel')],
+      render: function (p) { return scatter(p.points, p.fit, p.title, p.xLabel, p.yLabel); }
+    },
+    Histogram: {
+      props: [P('values', true), P('bins'), P('fit'), P('title'), P('xLabel')],
+      render: function (p) { return histogram(p.values, p.bins, p.fit, p.title, p.xLabel); }
+    },
+    BoxPlot: {
+      props: [P('labels', true), P('samples', true, false, true), P('title'), P('yLabel')],
+      render: function (p) { return boxPlot(p.labels, p.samples, p.title, p.yLabel); }
+    },
+    Sankey: {
+      props: [P('links', true), P('title'), P('unit')],
+      render: function (p) { return sankey(p.links, p.title, p.unit); }
     },
     AreaChart: {
       props: [P('labels', true), P('series', true), P('title')],
@@ -977,13 +1584,13 @@
     },
     DataTable: {
       props: [P('rows', true), P('columns'), P('title')],
-      render: function (p) {
+      render: function (p, ctx) {
         var rows = (Array.isArray(p.rows) ? p.rows : []).filter(function (r) { return r && typeof r === 'object'; });
         var cols = Array.isArray(p.columns) && p.columns.length ? p.columns : distinct(rows.reduce(function (a, r) { return a.concat(Object.keys(r)); }, []));
         cols = cols.map(function (c) { return c && typeof c === 'object' ? {field: c.field, label: c.label || c.field} : {field: c, label: c}; });
         var head = cols.map(function (c) { return c.label; });
         var body = rows.map(function (r) { return cols.map(function (c) { return r[c.field]; }); });
-        return grid(p.title, head, body, null, 0);
+        return grid(p.title, head, body, null, 0, ctx);
       }
     },
     PivotTable: {

@@ -19,6 +19,11 @@
         app:showAsAction="never" />
 
     <item
+        android:title="@string/eid_terms_of_service"
+        android:id="@+id/terms_of_service"
+        app:showAsAction="never" />
+
+    <item
         android:title="@string/contribute"
         android:id="@+id/contribute"
         app:showAsAction="never" />

@@ -13,12 +13,15 @@ body.dark {
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--page); color: var(--text);
-  font-family: Roboto, sans-serif; font-size: 15px; line-height: 20px; }
+  font-family: Roboto, sans-serif; font-size: 15px; line-height: 20px; overflow-x: hidden; }
 #app { padding: 4px 20px 128px; }
 .stack { display: flex; }
 .stack.column { flex-direction: column; }
 .stack.row { flex-direction: row; }
 .stack.row > * { flex: 1; min-width: 0; }
+/* nothing is wider than the screen: what is too wide scrolls within its card */
+.stack > *, .card > *, .tabs > * { min-width: 0; max-width: 100%; }
+.text, .title, .muted, .description, h2 { overflow-wrap: break-word; }
 .gap-none { gap: 0; } .gap-s { gap: 8px; } .gap-m { gap: 12px; } .gap-l { gap: 16px; }
 .card { background: var(--card); border-radius: 20px; padding: 16px; display: flex;
   flex-direction: column; gap: 12px; }
@@ -37,7 +40,7 @@ h2 { margin: 0; font-size: 22px; line-height: 26px; font-weight: 700; }
 .text.overline { font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: .08em;
   text-transform: uppercase; color: var(--muted); }
 .text.body, .description { white-space: pre-wrap; }
-.tag { flex: none; font-weight: 700; font-size: 11px; line-height: 14px; padding: 4px 8px;
+.tag { flex: none; white-space: nowrap; font-weight: 700; font-size: 11px; line-height: 14px; padding: 4px 8px;
   border-radius: 999px; background: var(--page); color: var(--muted); }
 .tag.primary { background: var(--lavender); color: var(--tint-text); }
 .tag.highlight { background: var(--yellow); color: #100030; }
@@ -52,9 +55,11 @@ h2 { margin: 0; font-size: 22px; line-height: 26px; font-weight: 700; }
 .stat .value { font-size: 22px; line-height: 26px; font-weight: 700; }
 .buttons { display: flex; gap: 8px; }
 .buttons.column { flex-direction: column; }
-.buttons.row > * { flex: 1; min-width: 0; }
-.button { height: 44px; border: none; border-radius: 999px; padding: 0 20px; font: inherit;
-  font-weight: 700; font-size: 14px; background: var(--primary); color: #FFFFFF; }
+/* buttons that do not fit in a row go on in the next one, a long label takes several lines */
+.buttons.row { flex-wrap: wrap; }
+.buttons.row > * { flex: 1 1 auto; min-width: 0; max-width: 100%; }
+.button { min-height: 44px; border: none; border-radius: 22px; padding: 8px 20px; font: inherit;
+  font-weight: 700; font-size: 14px; line-height: 18px; background: var(--primary); color: #FFFFFF; }
 .button:active { opacity: .7; }
 .button.secondary { background: transparent; color: var(--text); border: 1.5px solid var(--text); }
 .card.highlight .button.secondary { color: #100030; border-color: #100030; }
@@ -64,9 +69,13 @@ body.dark .button.ink { background: #FFFFFF; color: #100030; }
 .button.text, .link { background: transparent; color: var(--primary-text); border: none;
   font: inherit; font-weight: 700; padding: 0; text-align: start; }
 .table-card { padding: 4px 0; }
-.table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.table th { text-align: start; font-size: 12px; color: var(--muted); padding: 10px 16px; }
-.table td { padding: 10px 16px; border-top: 1px solid var(--hairline); }
+/* a table within a card uses the width of the card */
+.card > .table-card { margin: 0 -16px; padding: 0; background: transparent; border-radius: 0; max-width: none; }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 19px; }
+.table th { text-align: start; font-size: 12px; color: var(--muted); padding: 10px 8px; vertical-align: bottom; }
+.table td { padding: 10px 8px; border-top: 1px solid var(--hairline); vertical-align: top; }
+.table th:first-child, .table td:first-child { padding-inline-start: 16px; }
+.table th:last-child, .table td:last-child { padding-inline-end: 16px; }
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field input, .field select { height: 44px; border-radius: 14px; border: 1px solid var(--hairline);
   background: var(--card); color: var(--text); font: inherit; padding: 0 12px; }
@@ -133,9 +142,42 @@ body.embedded #app { padding: 12px; border-radius: 14px; background: var(--page)
 /* tables of data */
 .scroll { overflow-x: auto; }
 .table-title { padding: 10px 16px 2px; }
-.grid th, .grid td { white-space: nowrap; }
-.grid .number { text-align: end; font-variant-numeric: tabular-nums; }
+.grid tr.head th, .grid .nowrap { white-space: nowrap; }
+.grid .number { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* a long text keeps a width that reads well; the table scrolls sideways if it has to */
+.grid .long { min-width: 11em; }
+.cell-components { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+td.cell-components, th.cell-components { display: table-cell; }
+td.cell-components > * { margin: 2px 6px 2px 0; vertical-align: middle; }
+td.cell-components > .tag { display: inline-block; }
+td.cell-components .button { min-height: 32px; padding: 6px 12px; font-size: 13px; }
 .grid td.muted-cell { color: var(--muted); }
 .grid tr:not(.head) th { font-size: 14px; color: var(--text); font-weight: 700; border-top: 1px solid var(--hairline); }
 .grid tr.foot td, .grid tr.foot th { font-weight: 700; border-top: 1.5px solid var(--text); }
 .grid.pivot td:last-child { font-weight: 700; }
+
+/* charts over numbers: scatter plot, histogram, box plot, Sankey diagram */
+.plot .axis-title { font-weight: 700; }
+.plot .point { stroke: var(--card); stroke-width: 1; fill-opacity: .82; }
+.plot .error { fill: none; stroke: var(--text); stroke-width: 1.25; }
+/* a fitted model: a dashed line in the color of its series, of the text if there is one series */
+.plot .fit { fill: none; background: none; stroke-width: 1.75; stroke-dasharray: 5 3; stroke-linecap: round; }
+.fit.s0 { stroke: var(--s0); } .fit.s1 { stroke: var(--s1); } .fit.s2 { stroke: var(--s2); }
+.fit.s3 { stroke: var(--s3); } .fit.s4 { stroke: var(--s4); } .fit.s5 { stroke: var(--s5); }
+.plot .fit.model { stroke: var(--text); }
+.plot .box { fill: var(--s0); fill-opacity: .22; stroke: var(--s0); stroke-width: 1.75; }
+.plot .whisker { fill: none; stroke: var(--s0); stroke-width: 1.75; }
+.plot .median { stroke: var(--text); stroke-width: 2; stroke-linecap: round; }
+.plot .mean { fill: var(--card); stroke: var(--text); stroke-width: 1.5; }
+.plot .outlier { fill: none; stroke: var(--muted); stroke-width: 1.25; }
+.chart-note { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px;
+  font-variant-numeric: tabular-nums; }
+.sankey .flow { fill: none; background: none; stroke-opacity: .34; }
+.flow.s0 { stroke: var(--s0); } .flow.s1 { stroke: var(--s1); } .flow.s2 { stroke: var(--s2); }
+.flow.s3 { stroke: var(--s3); } .flow.s4 { stroke: var(--s4); } .flow.s5 { stroke: var(--s5); }
+.flow.neutral { stroke: var(--muted); stroke-opacity: .26; }
+.node.neutral { fill: var(--muted); }
+/* the names of the nodes lie on the flows: a rim of the color of the card keeps them readable */
+.sankey .node-label { fill: var(--text); paint-order: stroke; stroke: var(--card); stroke-width: 3px;
+  stroke-linejoin: round; }
+.sankey .node-name { font-weight: 700; }

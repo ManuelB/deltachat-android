@@ -1541,6 +1541,8 @@
     <string name="eid_agent_mode_label">Modus</string>
     <string name="eid_agent_apply">Übernehmen</string>
     <string name="eid_agent_edit">Bearbeiten</string>
+    <string name="eid_terms_of_service">Nutzungsbedingungen</string>
+    <string name="eid_legal_onboarding">Mit dem Anlegen eines Profils akzeptierst du die Nutzungsbedingungen. Die Datenschutzerklärung erklärt, was mit deinen Daten geschieht.</string>
     <string name="eid_agent_remove">Entfernen</string>
     <string name="eid_agent_remove_confirm">Den Agenten und seine Limits aus diesem Profil entfernen?</string>
     <string name="eid_agent_note_title">Der Agent kann noch nicht zahlen</string>

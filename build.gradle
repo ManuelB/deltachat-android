@@ -161,6 +161,10 @@ android {
     sourceSets {
         main {
             jniLibs.srcDirs = ['libs']
+            // the privacy policy and the terms of service, see copyLegalTexts
+            assets.srcDirs += [
+                layout.buildDirectory.dir('generated/legal-assets').get().asFile
+            ]
         }
     }
 
@@ -303,3 +307,13 @@ String getNdkArch() {
     if (arch == null) return "\"\""
     return "\"$arch\""
 }
+
+// The app shows the privacy policy and the terms of service that are in the root of the
+// repository: there is one source for both.
+tasks.register('copyLegalTexts', Copy) {
+    from(rootDir) {
+        include 'privacy-policy.md', 'terms-of-service.md'
+    }
+    into layout.buildDirectory.dir('generated/legal-assets/legal')
+}
+preBuild.dependsOn 'copyLegalTexts'

@@ -61,6 +61,18 @@
             android:icon="@drawable/ic_help_24dp"
             android:layout="@layout/preference_item" />
 
+        <Preference
+            android:key="preference_category_terms"
+            android:title="@string/eid_terms_of_service"
+            android:icon="@drawable/eid_ic_legal_24dp"
+            android:layout="@layout/preference_item" />
+
+        <Preference
+            android:key="preference_category_privacy"
+            android:title="@string/privacy_policy"
+            android:icon="@drawable/eid_ic_legal_24dp"
+            android:layout="@layout/preference_item" />
+
     </PreferenceCategory>
 
 </PreferenceScreen>

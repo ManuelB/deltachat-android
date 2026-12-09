@@ -99,6 +99,42 @@ public class Linkifier {
 
   public static SpannableStringBuilder linkify(
       SpannableStringBuilder messageBody, boolean clickable) {
+    return linkify(messageBody, clickable, false);
+  }
+
+  /** Whether the text of a link names an address of the web by itself, not only by its ending. */
+  static boolean isWrittenAsWebAddress(String text) {
+    String lower = text.toLowerCase(java.util.Locale.ROOT);
+    return lower.startsWith("http://") || lower.startsWith("https://") || lower.startsWith("www.");
+  }
+
+  /**
+   * @param strict for the text of an AI agent, which is full of paths, names of files and addresses
+   *     of hosts: only what is written as an address of the web (http://, https://, www.) and
+   *     addresses of mail become links. `/usr/share` is no command, `report.md` and `10.1.2.1` are
+   *     no websites, and a number of an invoice is no phone number.
+   */
+  public static SpannableStringBuilder linkify(
+      SpannableStringBuilder messageBody, boolean clickable, boolean strict) {
+    if (strict) {
+      if (clickable
+          && Linkify.addLinks(messageBody, PaymentRequestLink.PATTERN, null, null, null)) {
+        replaceURLSpan(messageBody, false, clickable);
+      }
+      if (Linkify.addLinks(messageBody, Linkify.EMAIL_ADDRESSES | Linkify.WEB_URLS)) {
+        for (URLSpan span : messageBody.getSpans(0, messageBody.length(), URLSpan.class)) {
+          int start = messageBody.getSpanStart(span);
+          int end = messageBody.getSpanEnd(span);
+          boolean mail = span.getURL().startsWith("mailto:");
+          if (!mail && !isWrittenAsWebAddress(messageBody.subSequence(start, end).toString())) {
+            messageBody.removeSpan(span);
+          }
+        }
+        replaceURLSpan(messageBody, true, clickable);
+      }
+      return messageBody;
+    }
+
     // linkify commands such as `/echo` -
     // do this first to avoid `/xkcd_123456` to be treated partly as a phone number
     if (clickable && Linkify.addLinks(messageBody, CMD_PATTERN, "cmd:", null, null)) {

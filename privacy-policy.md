@@ -20,7 +20,8 @@ Managing directors: Manuel Blechschmidt, David Matthaei\
 Commercial register: Amtsgericht Berlin (Charlottenburg), HRB 214370
 
 ("we"). We are the controller in the sense of the General Data Protection Regulation (GDPR) for
-the processing described in sections 3 and 10. You reach our data protection officer at the
+the processing described in section 3. Everything else described here happens on your device or
+at the third parties named in the section concerned. You reach our data protection officer at the
 address above (please add "Datenschutzbeauftragter") or by e-mail with the subject "Datenschutz".
 
 ## 2. The short version
@@ -34,7 +35,7 @@ address above (please add "Datenschutzbeauftragter") or by e-mail with the subje
   of proof and the few details listed in section 5.
 - Payments are made on a public blockchain. What is written there is public and cannot be deleted
   by anyone, including us.
-- Some functions use services of third parties (section 4 to 9). These third parties are
+- Some functions use services of third parties (sections 5 to 10). These third parties are
   responsible for what they do with the data they receive.
 
 ## 3. Data that we process ourselves
@@ -145,12 +146,22 @@ website of the explorer in your browser.
 
 ## 8. Buying and selling digital assets
 
-Where the app offers to buy or sell digital assets for money in a bank account or on a card, this
-service is provided by a third party such as MoonPay, not by us. The app passes on your wallet
-address and the asset and amount you selected. Everything else you enter directly with the
-provider: contact details, identity documents for the checks the provider is obliged to make, and
-payment details. The provider is responsible for this processing and its privacy policy applies.
-We do not receive your identity documents, card or bank details from the provider.
+Where the app offers to buy digital assets for money or to sell them for money, this service is
+not provided by us but by an independent payment or crypto-asset service provider ("exchange
+provider"). Which exchange providers are offered can differ by country and can change. Before you
+are handed over, the app names the exchange provider and links to its terms and its privacy
+policy.
+
+When you choose an exchange provider, the app opens its page and passes on your wallet address and
+the asset and amount you selected. Nothing is passed on before you choose. The exchange provider
+then also receives the data every website receives, such as your IP address and technical data of
+your device. Everything else you enter directly with the exchange provider: contact details,
+identity documents for the checks it is obliged to make, and payment details.
+
+The exchange provider is the controller for this processing; its privacy policy applies and your
+rights concerning this data are exercised against it. It may be located, or process data, outside
+the European Economic Area. We do not receive your identity documents, card or bank details from
+the exchange provider.
 
 ## 9. Other functions
 
@@ -170,7 +181,8 @@ use of the app. It is switched off unless you switch it on. If you do, the stati
 Delta Chat project as described in the app, not to us.
 
 **Apps in chats.** Small apps attached to messages (webxdc) and the programs your agent sends
-(OpenUI) run inside the app without access to the internet.
+(OpenUI) run inside the app without access to the internet. A link in such a program opens in your
+browser only after you confirmed it.
 
 **Permissions.** The app asks for a permission when a function needs it: camera (QR codes,
 identity documents, photos, video calls), microphone (voice messages, calls), NFC (passport),
@@ -206,8 +218,8 @@ based on legitimate interests. A consent can be withdrawn at any time for the fu
 these rights, write to the address in section 1.
 
 Because we do not hold your messages, keys, proofs or wallet, we cannot access, correct or delete
-them for you; you do this in the app. Data on a relay, with Governikus, with a provider for
-buying and selling, or with another third party is handled by that party. Data on the blockchain
+them for you; you do this in the app. Data on a relay, with Governikus, with an exchange provider
+or with another third party is handled by that party. Data on the blockchain
 cannot be deleted.
 
 You can complain to a data protection authority. The authority responsible for us is the Berliner
@@ -221,4 +233,5 @@ The app is intended for adults. We do not knowingly process data of persons unde
 
 We update this policy when the app or the law changes. The current version and all earlier
 versions are in the
-[repository of the project](https://github.com/ManuelB/deltachat-android/commits/main/docs/privacy-policy.md).
+[repository of the project](https://github.com/ManuelB/deltachat-android/commits/main/privacy-policy.md).
+The app contains the version that was current when your build was made.

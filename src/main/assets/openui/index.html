@@ -22,6 +22,29 @@ function showProgram(source, dark, embedded) {
 new ResizeObserver(function () {
   EidHost.onHeight(Math.ceil(document.getElementById('app').getBoundingClientRect().height));
 }).observe(document.getElementById('app'));
+/*
+ * A table that is wider than the screen scrolls sideways. The app is told, so that it leaves the
+ * swipe to the page, and the page moves the table itself: within a message of a chat the WebView
+ * does not scroll it on its own.
+ */
+var pan = null;
+document.addEventListener('touchstart', function (event) {
+  var scroller = null;
+  for (var t = event.target; t && t.nodeType === 1 && t !== document.body; t = t.parentNode) {
+    if (t.scrollWidth > t.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(t).overflowX)) { scroller = t; break; }
+  }
+  var touch = event.touches[0];
+  pan = scroller && event.touches.length === 1
+    ? {scroller: scroller, x: touch.clientX, y: touch.clientY, left: scroller.scrollLeft, sideways: null} : null;
+  EidHost.onTouch(!!scroller);
+}, {passive: true});
+document.addEventListener('touchmove', function (event) {
+  if (!pan) return;
+  var dx = event.touches[0].clientX - pan.x, dy = event.touches[0].clientY - pan.y;
+  // the first few pixels decide whether the finger moves sideways or along the chat
+  if (pan.sideways === null && Math.abs(dx) + Math.abs(dy) > 6) pan.sideways = Math.abs(dx) > Math.abs(dy);
+  if (pan.sideways) pan.scroller.scrollLeft = pan.left - dx;
+}, {passive: true});
 EidHost.onReady();
 </script>
 </body>
