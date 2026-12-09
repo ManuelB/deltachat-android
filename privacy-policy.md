@@ -31,6 +31,8 @@ address above (please add "Datenschutzbeauftragter") or by e-mail with the subje
 - Your profile, chats, keys and wallet are stored on your device.
 - Messages are end-to-end encrypted and travel over e-mail relays that you choose.
 - The app contains no advertising, no trackers and no analytics.
+- If you ask a language model in the app, it is Gemini Nano or Gemma 4 running on your device.
+  What you write to it stays on the device (section 9).
 - The data of an identity document stays on your device. Contacts learn only your name, the kind
   of proof and the few details listed in section 5.
 - Payments are made on a public blockchain. What is written there is public and cannot be deleted
@@ -58,6 +60,7 @@ The app stores the following on your device, in the database of your profile:
 - your wallet: its secret key, the wallet addresses your contacts told you and the history that
   the app shows,
 - the rules you set for your AI agent,
+- your conversation with the language model on your device,
 - your settings.
 
 You can delete all of it by deleting the profile in the app or by uninstalling the app. A backup
@@ -165,10 +168,20 @@ the exchange provider.
 
 ## 9. Other functions
 
-**AI agent.** The app contains no AI model and sends nothing to an AI service on its own. The
-agent is a program that you choose and to which you give access to your mailbox. It can read what
-arrives in the chat with yourself. Whoever operates that program is responsible for what it does
-with the messages.
+**AI agent.** The agent is a program that you choose and to which you give access to your
+mailbox. It can read what arrives in the chat with yourself. Whoever operates that program is
+responsible for what it does with the messages. The app itself sends nothing to an AI service; the
+only language models it uses run on your device, see the next paragraph.
+
+**Language model on your device.** If no agent answers a message, the app offers to ask a language
+model that runs on your device. What you write to it and what it answers is not sent anywhere; the
+conversation is stored in the database of your profile until you delete it. Which model it is
+depends on the device: Gemini Nano, which is part of the system of some devices and is run by a
+system service of Google on the device (only in the build for Google Play), or otherwise Gemma 4,
+which the app runs itself. The app does not contain Gemma 4. If you choose to download it, the app
+fetches the file (2.6 GB) with the download service of Android from huggingface.co, operated by
+Hugging Face, Inc. in the United States. Hugging Face learns your IP address and the technical
+data of the request, as with any download, but nothing about you or your messages.
 
 **Notifications.** In the build for Google Play, the app asks Firebase Cloud Messaging of Google
 for a token and gives it to your relay, so that the relay can wake the app when a message

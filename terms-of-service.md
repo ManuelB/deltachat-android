@@ -109,11 +109,19 @@ Questions and complaints about a purchase or sale are to be addressed to the exc
 
 ## 9. AI agent
 
-The app contains no AI model. The agent is a program that you choose and connect to your own
-mailbox. You are responsible for choosing it, for the access you give it and for what it does.
-What an agent answers can be wrong and is not advice from us. The rules you set for the agent in
-the app describe what you want it to do; they are not a technical limit, and the agent cannot
-make payments on its own in the current version.
+The agent is a program that you choose and connect to your own mailbox. You are responsible for
+choosing it, for the access you give it and for what it does. What an agent answers can be wrong
+and is not advice from us. The rules you set for the agent in the app describe what you want it
+to do; they are not a technical limit, and the agent cannot make payments on its own in the
+current version.
+
+If no agent answers, the app lets you ask a language model of Google that runs on your device:
+Gemini Nano, where the device comes with it, or otherwise Gemma 4, which you download once. The
+app does not contain these models, and we do not operate them. Gemini Nano is part of the system
+of your device and is provided by Google. Gemma 4 is published by Google under the Apache
+License 2.0; the app fetches it from Hugging Face. Such a model knows nothing about your
+messages, contacts or wallet and cannot act for you. What it answers can be wrong, outdated or
+made up and is not advice from us; check it before you rely on it.
 
 ## 10. What you may not do
 

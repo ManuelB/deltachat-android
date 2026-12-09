@@ -56,6 +56,10 @@
                 android:paddingEnd="16dp"
                 android:focusable="true" />
 
+            <include
+                layout="@layout/local_model_offer"
+                android:visibility="gone" />
+
             <include layout="@layout/conversation_input_panel" />
 
             <FrameLayout

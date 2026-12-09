@@ -87,6 +87,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
+import org.thoughtcrime.securesms.agents.AgentSilence;
+import org.thoughtcrime.securesms.agents.LocalChatActivity;
+import org.thoughtcrime.securesms.agents.LocalChatStore;
+import org.thoughtcrime.securesms.agents.LocalModels;
 import org.thoughtcrime.securesms.attachments.Attachment;
 import org.thoughtcrime.securesms.attachments.UriAttachment;
 import org.thoughtcrime.securesms.audio.AudioRecorder;
@@ -202,6 +206,11 @@ public class ConversationActivity extends PassphraseRequiredActionBarActivity
   private boolean isDefaultSms = true;
   private boolean isSecurityInitialized = false;
   private boolean isEditing = false;
+
+  // eid.chat: when no agent answers in the chat with oneself, the model on the device is offered
+  private View localModelOffer;
+  private final Runnable localModelOfferCheck = this::updateLocalModelOffer;
+  private int localModelOfferGeneration;
   private boolean switchedProfile = false;
 
   @Override
@@ -289,6 +298,10 @@ public class ConversationActivity extends PassphraseRequiredActionBarActivity
     eventCenter.addMultiAccountObserver(DcContext.DC_EVENT_CHAT_EPHEMERAL_TIMER_MODIFIED, this);
     eventCenter.addMultiAccountObserver(DcContext.DC_EVENT_CONTACTS_CHANGED, this);
 
+    if (dcChat.isSelfTalk()) {
+      // see updateLocalModelOffer()
+      eventCenter.addMultiAccountObserver(DcContext.DC_EVENT_MSGS_CHANGED, this);
+    }
     if (!isMultiUser()) {
       eventCenter.addMultiAccountObserver(DcContext.DC_EVENT_INCOMING_MSG, this);
       eventCenter.addMultiAccountObserver(DcContext.DC_EVENT_MSG_READ, this);
@@ -404,6 +417,7 @@ public class ConversationActivity extends PassphraseRequiredActionBarActivity
     }
 
     attachmentManager.onResume();
+    updateLocalModelOffer();
 
     VideoRecodeManager recodeManager = VideoRecodeManager.getInstance(context);
     recodeManager.addListener(recodeListener);
@@ -422,6 +436,7 @@ public class ConversationActivity extends PassphraseRequiredActionBarActivity
     }
 
     DcHelper.getNotificationCenter(this).clearVisibleChat();
+    localModelOffer.removeCallbacks(localModelOfferCheck);
     if (isFinishing()) overridePendingTransition(R.anim.fade_scale_in, R.anim.slide_to_right);
     inputPanel.onPause();
 
@@ -613,6 +628,7 @@ public class ConversationActivity extends PassphraseRequiredActionBarActivity
     menu.findItem(R.id.menu_request_money).setVisible(paymentChat);
     updatePayButton(paymentChat);
     menu.findItem(R.id.menu_agent_rules).setVisible(dcChat.isSelfTalk());
+    menu.findItem(R.id.menu_local_model).setVisible(dcChat.isSelfTalk());
 
     menu.findItem(R.id.menu_start_call)
         .setVisible(
@@ -740,6 +756,9 @@ public class ConversationActivity extends PassphraseRequiredActionBarActivity
       return true;
     } else if (itemId == R.id.menu_request_money) {
       PaymentFlows.requestMoney(this, chatId);
+      return true;
+    } else if (itemId == R.id.menu_local_model) {
+      LocalChatActivity.ask(this, "");
       return true;
     } else if (itemId == R.id.menu_agent_rules) {
       startActivity(new Intent(this, org.thoughtcrime.securesms.agents.AgentsActivity.class));
@@ -1093,6 +1112,7 @@ public class ConversationActivity extends PassphraseRequiredActionBarActivity
     quickAttachmentToggle = ViewUtil.findById(this, R.id.quick_attachment_toggle);
     inputPanel = ViewUtil.findById(this, R.id.bottom_panel);
     backgroundView = ViewUtil.findById(this, R.id.conversation_background);
+    localModelOffer = ViewUtil.findById(this, R.id.local_model_offer);
     messageRequestBottomView =
         ViewUtil.findById(this, R.id.conversation_activity_message_request_bottom_bar);
 
@@ -1964,6 +1984,10 @@ public class ConversationActivity extends PassphraseRequiredActionBarActivity
     if (event.getAccountId() != dcContext.getAccountId()) return;
 
     int eventId = event.getId();
+    if (eventId == DcContext.DC_EVENT_MSGS_CHANGED || eventId == DcContext.DC_EVENT_INCOMING_MSG) {
+      // a message was written, answered or deleted
+      updateLocalModelOffer();
+    }
     if ((eventId == DcContext.DC_EVENT_CHAT_MODIFIED && event.getData1Int() == chatId)
         || (eventId == DcContext.DC_EVENT_CHAT_EPHEMERAL_TIMER_MODIFIED
             && event.getData1Int() == chatId)
@@ -1987,6 +2011,92 @@ public class ConversationActivity extends PassphraseRequiredActionBarActivity
     } else if (eventId == DcContext.DC_EVENT_CHAT_DELETED && event.getData1Int() == chatId) {
       finish();
     }
+  }
+
+  /**
+   * eid.chat: shows or hides the offer to ask the model on the device. It is shown in the chat with
+   * oneself while the last message is a text of the user that no agent answered for a while, see
+   * {@link AgentSilence}.
+   */
+  private void updateLocalModelOffer() {
+    localModelOffer.removeCallbacks(localModelOfferCheck);
+    final int generation = ++localModelOfferGeneration;
+    if (!dcChat.isSelfTalk() || isFinishing()) {
+      localModelOffer.setVisibility(View.GONE);
+      return;
+    }
+    final int forChatId = chatId;
+    final DcContext dcContext = DcHelper.getContext(context);
+    LocalModels.whenUsable(
+        this,
+        () ->
+            Util.runOnAnyBackgroundThread(
+                () -> {
+                  int[] msgIds = dcContext.getChatMsgs(forChatId, 0, 0);
+                  final DcMsg last =
+                      msgIds.length == 0 ? null : dcContext.getMsg(msgIds[msgIds.length - 1]);
+                  final String text = last == null ? "" : last.getText().trim();
+                  // the agent writes from the own address, so its answers are outgoing as well:
+                  // what was written on this device was never received
+                  boolean writtenHere = false;
+                  if (last != null && last.isOutgoing()) {
+                    try {
+                      Integer received =
+                          rpc.getMessage(dcContext.getAccountId(), last.getId()).receivedTimestamp;
+                      writtenHere = received == null || received == 0;
+                    } catch (RpcException e) {
+                      Log.w(TAG, "Cannot tell who wrote the last message", e);
+                    }
+                  }
+                  final boolean unanswered = writtenHere;
+                  final boolean question =
+                      last != null
+                          && last.getType() == DcMsg.DC_MSG_TEXT
+                          && !text.isEmpty()
+                          && !last.isInfo()
+                          && !last.isForwarded()
+                          && last.getOriginalMsgId() == 0
+                          && last.getId() != LocalChatStore.getDeclinedMsgId(dcContext);
+                  final long dueIn =
+                      last == null
+                          ? AgentSilence.NEVER
+                          : AgentSilence.offerDueIn(
+                              unanswered,
+                              question,
+                              last.getTimestamp(),
+                              System.currentTimeMillis());
+                  Util.runOnMain(
+                      () -> {
+                        if (generation != localModelOfferGeneration || isFinishing()) {
+                          return;
+                        }
+                        if (dueIn != 0) {
+                          localModelOffer.setVisibility(View.GONE);
+                          if (dueIn > 0) {
+                            localModelOffer.postDelayed(localModelOfferCheck, dueIn);
+                          }
+                          return;
+                        }
+                        final int msgId = last.getId();
+                        localModelOffer.setVisibility(View.VISIBLE);
+                        localModelOffer
+                            .findViewById(R.id.local_model_offer_ask)
+                            .setOnClickListener(
+                                v -> {
+                                  declineLocalModelOffer(dcContext, msgId);
+                                  LocalChatActivity.ask(this, text);
+                                });
+                        localModelOffer
+                            .findViewById(R.id.local_model_offer_dismiss)
+                            .setOnClickListener(v -> declineLocalModelOffer(dcContext, msgId));
+                      });
+                }));
+  }
+
+  /** The offer is not made again for this message. */
+  private void declineLocalModelOffer(DcContext dcContext, int msgId) {
+    LocalChatStore.setDeclinedMsgId(dcContext, msgId);
+    localModelOffer.setVisibility(View.GONE);
   }
 
   // in-chat search
