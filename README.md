@@ -48,8 +48,17 @@ be filtered for verified contacts.
 ### AI agent
 
 The tab "AI Agent" opens the chat with yourself. The agent is a program of your choice that has
-access to your own mailbox, reads what you write there and answers. The app contains no AI model
-and sends nothing to an AI service on its own.
+access to your own mailbox, reads what you write there and answers. The app sends nothing to
+an AI service on its own.
+
+If nobody answers a message within half a minute, the chat offers to ask a language model that
+runs on the device, and you can go on chatting with it. That conversation is a screen of its own:
+it is neither sent nor synced, and the agent does not see it. The model is Gemini Nano on devices
+that come with it (build for Google Play, through
+[ML Kit](https://developers.google.com/ml-kit/genai/prompt/android)), otherwise
+[Gemma 4](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm), run by
+[LiteRT-LM](https://developers.google.com/edge/litert-lm/android). Gemma is not part of the app: it is downloaded
+once (2.6 GB) when you ask for it, and needs a 64-bit device with 6 GB of memory.
 
 Answers of the agent may be programs in
 [OpenUI Lang](https://www.openui.com/docs/openui-lang/specification). The app renders them in the

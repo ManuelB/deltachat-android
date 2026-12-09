@@ -1549,4 +1549,18 @@
     <string name="eid_agent_note_text">Hier legst du seine Regeln fest. Selbstständiges Zahlen und ein eigener Schlüssel, signiert mit deiner eID, sind noch nicht Teil der App.</string>
     <string name="eid_agent_open_url">Diese Adresse im Browser öffnen?</string>
     <string name="eid_agent_rules">Regeln des Agenten</string>
+    <string name="eid_local_model_offer">Kein Agent hat geantwortet.</string>
+    <string name="eid_local_model_offer_ask">Lokales Modell fragen</string>
+    <string name="eid_local_model_title">Lokales Modell</string>
+    <string name="eid_local_model_subtitle">%1$s · bleibt auf diesem Gerät</string>
+    <string name="eid_local_model_downloadable">%1$s muss auf dieses Gerät geladen werden, bevor es antworten kann.</string>
+    <string name="eid_local_model_downloading">%1$s wird heruntergeladen …</string>
+    <string name="eid_local_model_error">Das Modell auf dem Gerät konnte nicht antworten: %1$s</string>
+    <string name="eid_local_model_no_answer">Das Modell auf dem Gerät hat keine Antwort gegeben.</string>
+    <string name="eid_local_model_retry">Erneut versuchen</string>
+    <string name="eid_local_model_clear_confirm">Das Gespräch mit dem Modell auf diesem Gerät löschen?</string>
+    <string name="eid_local_model_downloadable_size">%1$s muss auf dieses Gerät geladen werden, bevor es antworten kann: einmalig %2$s. Am besten im WLAN.</string>
+    <string name="eid_local_model_unavailable">Dieses Gerät kann kein Sprachmodell ausführen.</string>
+    <string name="eid_local_model_download_error">Das Modell konnte nicht geladen werden: %1$s</string>
+    <string name="eid_local_model_no_space">Es fehlt freier Speicher. Gebraucht werden %1$s, frei sind %2$s.</string>
 </resources>

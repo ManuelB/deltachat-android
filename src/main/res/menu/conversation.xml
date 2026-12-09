@@ -68,6 +68,11 @@
         android:visible="false" />
 
     <item
+        android:id="@+id/menu_local_model"
+        android:title="@string/eid_local_model_title"
+        android:visible="false" />
+
+    <item
         android:id="@+id/menu_ephemeral_messages"
         android:title="@string/ephemeral_messages" />
 

@@ -140,6 +140,9 @@ android {
         }
         gplay {
             dimension "none"
+            // the libraries of Google for Gemini Nano (ML Kit GenAI) and the Play services they
+            // bring along need Android 7; the foss flavor still runs on Android 5
+            minSdkVersion 24
             applicationId "chat.delta"
             apply plugin: "com.google.gms.google-services"
             buildConfigField "boolean", "USE_PLAY_SERVICES", "true"
@@ -280,6 +283,10 @@ dependencies {
     gplayImplementation 'androidx.camera:camera-lifecycle:1.4.2'
     gplayImplementation 'androidx.camera:camera-view:1.4.2'
     gplayImplementation 'com.google.android.gms:play-services-mlkit-text-recognition:19.0.1' // model comes from Google Play services
+
+    // the language model on the device for the chat with the agent, see agents/LocalModels
+    implementation 'com.google.ai.edge.litertlm:litertlm-android:0.19.1' // runs Gemma; used from minSdkVersion 24 on. 0.20 needs Java 25 to build
+    gplayImplementation 'com.google.mlkit:genai-prompt:1.0.0' // Gemini Nano of the system; used from minSdkVersion 26 on
 
     testImplementation 'junit:junit:4.13.2'
 

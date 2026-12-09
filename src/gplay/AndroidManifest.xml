@@ -3,6 +3,10 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Gemini Nano needs Android 8; older devices do not use the library, see GeminiNanoModel.isSupported() -->
+    <uses-sdk
+        tools:overrideLibrary="androidx.core.telecom,im.conversations.webrtc,com.google.ai.edge.litertlm,com.google.mlkit.genai.prompt,com.google.mlkit.genai.common,com.google.mlkit.genai.schema" />
+
     <meta-data
         android:name="firebase_analytics_collection_deactivated"
         android:value="true" />

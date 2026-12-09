@@ -1559,4 +1559,25 @@
     <string name="eid_agent_note_text">You set its rules here. Paying on its own and a key of its own, signed with your eID, are not part of the app yet.</string>
     <string name="eid_agent_open_url">Open this address in the browser?</string>
     <string name="eid_agent_rules">Rules of the Agent</string>
+    <string name="eid_local_model_offer">No agent has answered.</string>
+    <string name="eid_local_model_offer_ask">Ask on-device model</string>
+    <string name="eid_local_model_title">On-Device Model</string>
+    <!-- %1$s is the name of a language model, e.g. "Gemini Nano" -->
+    <string name="eid_local_model_subtitle">%1$s · stays on this device</string>
+    <!-- %1$s is the name of a language model, e.g. "Gemini Nano" -->
+    <string name="eid_local_model_downloadable">%1$s has to be downloaded to this device before it can answer.</string>
+    <!-- %1$s is the name of a language model, e.g. "Gemini Nano" -->
+    <string name="eid_local_model_downloading">Downloading %1$s …</string>
+    <!-- %1$s is the technical reason -->
+    <string name="eid_local_model_error">The model on the device could not answer: %1$s</string>
+    <string name="eid_local_model_no_answer">The model on the device gave no answer.</string>
+    <string name="eid_local_model_retry">Try Again</string>
+    <string name="eid_local_model_clear_confirm">Delete the conversation with the model on this device?</string>
+    <!-- %1$s is the name of a language model, e.g. "Gemma 4", %2$s a size, e.g. "2.6 GB" -->
+    <string name="eid_local_model_downloadable_size">%1$s has to be downloaded to this device before it can answer: %2$s, once. Best done over Wi-Fi.</string>
+    <string name="eid_local_model_unavailable">This device cannot run a language model.</string>
+    <!-- %1$s is the technical reason -->
+    <string name="eid_local_model_download_error">The model could not be downloaded: %1$s</string>
+    <!-- %1$s and %2$s are sizes, e.g. "3.1 GB" -->
+    <string name="eid_local_model_no_space">not enough free storage. %1$s are needed, %2$s are free.</string>
 </resources>
